@@ -1372,12 +1372,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "CFG-008": (
-        "`crates/phairdlna-core/src/media/cache.rs::tests::the_cache_stays_inside_its_bound`,"
-        " `crates/phairdlna-core/tests/artwork.rs::an_embedded_cover_that_is_too_large_is_refused`"
-        " — the bound of the cache of the pictures is honoured and the oldest pictures are removed when it"
-        " is exceeded; the limit of the concurrent streams, the limit of the extraction time and the number"
-        " of the index workers are the work of M2.4",
-        "Implemented",
+        "`crates/phairdlna-core/tests/config_schema.rs::cfg_008_resource_limits_configuration_and_bounds`,"
+        " `crates/phairdlna-core/src/media/cache.rs::tests::the_cache_stays_inside_its_bound`,"
+        " `crates/phairdlna-core/tests/catalogue_metadata.rs::sec_062_metadata_extraction_time_limit_abandonment`"
+        " — typed and validated resource limits for concurrent streams, picture cache size, extraction timeout and index workers",
+        "Verified",
     ),
     "PLT-005": (
         "`crates/phairdlna-core/tests/catalogue_identity.rs::an_exact_byte_spelling_keeps_its_identity`,"

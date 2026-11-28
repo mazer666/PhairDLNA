@@ -53,3 +53,29 @@ trusted_clients = ["smart-tv-2018", "unknown-gadget-v1"]
         "error message must include known profiles like smart-tv-2018: {err_msg}"
     );
 }
+
+#[test]
+fn cfg_008_resource_limits_configuration_and_bounds() {
+    let toml = r#"
+schema_version = 1
+[limits]
+max_concurrent_streams = 12
+max_cache_bytes = 104857600
+metadata_timeout_seconds = 10
+index_workers = 4
+"#;
+    let config = Config::parse(toml).expect("parse custom resource limits");
+    assert_eq!(config.limits.max_concurrent_streams, 12);
+    assert_eq!(config.limits.max_cache_bytes, 100 * 1024 * 1024);
+    assert_eq!(config.limits.metadata_timeout_seconds, 10);
+    assert_eq!(config.limits.index_workers, 4);
+
+    // Validation ensures zero max_concurrent_streams is rejected
+    let invalid_zero_streams = r#"
+schema_version = 1
+[limits]
+max_concurrent_streams = 0
+"#;
+    let err = Config::parse(invalid_zero_streams).expect_err("0 streams must fail");
+    assert!(err.to_string().contains("limits.max_concurrent_streams"));
+}
