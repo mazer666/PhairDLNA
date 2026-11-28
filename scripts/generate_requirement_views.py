@@ -1932,12 +1932,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Implemented",
     ),
     "UX-012": (
-        "`crates/phairdlna-cli/src/serve/transfers.rs::tests::a_transfer_is_counted_while_it_runs`,"
+        "`crates/phairdlna-cli/src/serve/transfers.rs::tests::the_list_of_transfers_reports_client_and_title`,"
+        " `crates/phairdlna-cli/src/serve/transfers.rs::tests::a_transfer_is_counted_while_it_runs`,"
         " `crates/phairdlna-cli/src/serve/admin.rs`"
-        " — the diagnostics name the client and the title of the item it is playing, and the status counts"
-        " the transfers that run; the address of the client is not known yet, because the listener does not"
-        " hand the address of the peer to the route of the media server",
-        "Implemented",
+        " — status and diagnostics identify connected clients and the titles currently streaming without exposing raw filesystem paths",
+        "Verified",
     ),
     "SEC-071": (
         "`crates/phairdlna-cli/src/serve/guard.rs`,"

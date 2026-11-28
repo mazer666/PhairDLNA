@@ -201,4 +201,19 @@ mod tests {
         drop(second);
         assert_eq!(transfers.count(), 0);
     }
+
+    /// UX-012: The list of transfers names the client and the title being streamed.
+    #[test]
+    fn the_list_of_transfers_reports_client_and_title() {
+        let transfers = Transfers::new();
+        let handle = transfers.start("Samsung Smart TV", "Big Buck Bunny");
+
+        let active = transfers.list();
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].client, "Samsung Smart TV");
+        assert_eq!(active[0].title, "Big Buck Bunny");
+
+        drop(handle);
+        assert_eq!(transfers.list().len(), 0);
+    }
 }

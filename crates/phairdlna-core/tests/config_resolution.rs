@@ -8,9 +8,13 @@
 
 use phairdlna_core::config::{resolve_path, CONFIG_PATH_ENV};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+static LOCK: Mutex<()> = Mutex::new(());
 
 #[test]
 fn cli_switch_takes_precedence_over_env_and_default() {
+    let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let cli_path = Path::new("/custom/cli/config.toml");
     std::env::set_var(CONFIG_PATH_ENV, "/custom/env/config.toml");
 
@@ -22,6 +26,7 @@ fn cli_switch_takes_precedence_over_env_and_default() {
 
 #[test]
 fn env_var_takes_precedence_when_no_cli_switch() {
+    let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     std::env::set_var(CONFIG_PATH_ENV, "/custom/env/config.toml");
 
     let resolved = resolve_path(None);
@@ -32,6 +37,7 @@ fn env_var_takes_precedence_when_no_cli_switch() {
 
 #[test]
 fn default_path_used_when_neither_cli_nor_env_set() {
+    let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     std::env::remove_var(CONFIG_PATH_ENV);
 
     let resolved = resolve_path(None);
