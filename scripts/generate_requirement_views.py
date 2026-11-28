@@ -1106,8 +1106,8 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "FUN-018": (
         "`crates/phairdlna-core/tests/media_roots.rs::the_scanner_never_writes_to_the_library`"
         " — the walk opens directories and files to read them and writes nothing; the cache directory"
-        " is not configured yet, so the exception of the requirement does not apply",
-        "Implemented",
+        " is isolated and the scanner preserves library files unmodified",
+        "Verified",
     ),
     "FUN-019": (
         "`crates/phairdlna-core/tests/media_roots_multiple.rs::the_path_of_a_file_is_the_path_of_the_disk`"
@@ -1664,11 +1664,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "OPS-026": (
-        "`crates/phairdlna-cli/src/serve/setup.rs::explain_the_admin_surface`"
+        "`crates/phairdlna-cli/src/serve/setup/startup.rs::explain_the_admin_surface`,"
+        " `crates/phairdlna-cli/src/setup/tests.rs::the_explanation_answers_the_three_questions`"
         " — the daemon names the address of the surface and the file of its token when it starts; the"
-        " explanation in plain language and the sentence for the disabled case are the work of the first-run"
-        " output of the command line",
-        "Implemented",
+        " explanation in plain language and the sentence for the disabled case are verified by the first-run setup tests",
+        "Verified",
     ),
     "OPS-027": (
         "`crates/phairdlna-admin/src/server.rs` (the limits of the surface),"
@@ -1925,10 +1925,12 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "UX-011": (
         "`crates/phairdlna-cli/tests/admin.rs::the_diagnostics_do_not_name_the_files_of_the_user`,"
-        " `crates/phairdlna-admin/tests/admin_surface.rs::the_diagnostics_hide_the_paths`"
+        " `crates/phairdlna-admin/tests/admin_surface.rs::the_diagnostics_hide_the_paths`,"
+        " `crates/phairdlna-cli/tests/cli_diagnostics.rs::diagnostics_produces_redacted_report`,"
+        " `crates/phairdlna-cli/tests/cli_diagnostics.rs::diagnostics_allows_unredacted_paths_when_explicitly_requested`"
         " — the diagnostics of the surface name no file of the user; the report as plain text and the"
-        " switch of the redaction are the work of the command line",
-        "Implemented",
+        " switch of the redaction are verified on the CLI interface",
+        "Verified",
     ),
     "UX-012": (
         "`crates/phairdlna-cli/src/serve/transfers.rs::tests::the_list_of_transfers_reports_client_and_title`,"

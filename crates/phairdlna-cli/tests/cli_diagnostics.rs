@@ -134,3 +134,29 @@ device_name = "JSON Server"
     let content = fs::read_to_string(&export_file).expect("read export");
     assert!(content.contains("\"version\""));
 }
+
+/// UX-011: Diagnostics command allows unredacted output when flag is passed.
+#[test]
+fn diagnostics_allows_unredacted_paths_when_explicitly_requested() {
+    let toml = r#"
+schema_version = 1
+
+[server]
+device_name = "Unredacted Server"
+
+[[library.roots]]
+name = "Personal Music"
+path = "/Users/secretuser/Music/ExplicitPath"
+"#;
+    let path = write_config(toml);
+    let outcome = run(&Command::Diagnostics {
+        path: Some(path),
+        unredacted: true,
+        export: None,
+        json: false,
+    });
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.stdout);
+    assert!(outcome
+        .stdout
+        .contains("/Users/secretuser/Music/ExplicitPath"));
+}

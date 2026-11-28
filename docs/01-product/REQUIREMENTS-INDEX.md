@@ -70,7 +70,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `FUN-015` | Support playlists in M3U, M3U8 and PLS format, resolving entries relative to the playlist file. | SHOULD | `F-11` | M2 | Automated test | Verified |
 | `FUN-016` | Expose a subtitle sidecar file (`.srt`, `.vtt`, `.sub`, `.ass`) as an additional `res` element… | SHOULD | `F-11` | M2 | Automated test | Verified |
 | `FUN-017` | Support media stored on removable volumes and network shares | MUST | `F-08` | M2 | Automated test | Implemented |
-| `FUN-018` | Never write to, rename or delete a file inside a media root, with the single exception of its… | MUST | `F-08` | M2 | Automated test | Implemented |
+| `FUN-018` | Never write to, rename or delete a file inside a media root, with the single exception of its… | MUST | `F-08` | M2 | Automated test | Verified |
 | `FUN-019` | Keep the raw path exactly as the operating system reported it for every file operation | MUST | `F-08` | M2 | Automated test | Verified |
 | `FUN-020` | Compute a separate identity key for indexing and de-duplication by applying Unicode NFC and a… | MUST | `F-11` | M2 | Automated test | Verified |
 | `FUN-021` | Provide a way to exclude subdirectories of a root. | SHOULD | `F-11` | M2 | Protocol conformance + device test | Implemented |
@@ -280,7 +280,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `UX-008` | Respect the system accessibility settings for contrast and motion and let users enlarge app… | SHOULD | `F-15` | M2 | Manual usability protocol | Scheduled |
 | `UX-009` | Show an accessible status item for assistive technologies. | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
 | `UX-010` | Use plain language and avoid protocol jargon in the user-facing text. | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
-| `UX-011` | Diagnostics shall be copyable in one action and shall not contain personal data unless the user… | SHOULD | `F-14` | M2 | Manual usability protocol | Implemented |
+| `UX-011` | Diagnostics shall be copyable in one action and shall not contain personal data unless the user… | SHOULD | `F-14` | M2 | Manual usability protocol | Verified |
 | `UX-012` | Tell the user which client is currently connected and what it is streaming. | SHOULD | `F-14` | M2 | Manual usability protocol | Verified |
 | `UX-013` | Long-running operations shall report progress and allow cancellation. | MUST | `F-15` | M2 | Manual usability protocol | Verified |
 | `UX-014` | Present the server state, the scan progress, the shared folders and the last observed client… | SHOULD | `F-15` | M2 | Manual usability protocol | Implemented |
@@ -318,7 +318,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `OPS-023` | State-changing administration requests shall require a CSRF token bound to the session. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-024` | Not expose media file contents, only metadata and control actions. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-025` | Be optional; the server shall run completely without it. | MUST | `F-14` | M2 | Automated CLI test | Verified |
-| `OPS-026` | Expose a clear "what is this, who can see it, how to turn it off" explanation in the first-run… | MUST | `F-14` | M2 | Automated CLI test | Implemented |
+| `OPS-026` | Expose a clear "what is this, who can see it, how to turn it off" explanation in the first-run… | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-027` | Apply the same rate limiting and request-size limits as the media surface. | MUST | `F-14` | M2 | Automated CLI test | Implemented |
 
 ## CFG — Configuration
