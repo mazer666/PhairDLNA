@@ -18,6 +18,7 @@ use axum::http::{HeaderMap as AxumHeaders, HeaderValue, StatusCode};
 use axum::response::Response;
 use axum::routing::{any, get, post};
 use axum::Router;
+use phairdlna_core::profile::ProfileStore;
 use phairdlna_core::scheduler::Priority;
 use phairdlna_core::upnp::DeviceDescription;
 use phairdlna_core::upnp::Dispatcher;
@@ -54,6 +55,8 @@ pub struct ServerContext {
     pub transfers: Transfers,
     /// The scheduler of the work of the daemon.
     pub resources: Resources,
+    /// Client compatibility profile registry (F-07, INT-100..INT-104).
+    pub profiles: ProfileStore,
 }
 
 /// The content type of an XML answer.
@@ -168,6 +171,10 @@ async fn control_response(
     // The work of the control plane runs in the control plane class of the
     // scheduler, so that the answer of a client comes before the work of the
     // library (`RES-001`).
+    let user_agent = headers
+        .get(axum::http::header::USER_AGENT)
+        .and_then(|v| v.to_str().ok());
+    let policy = context.profiles.protocol_policy_for(user_agent);
     let library = context.library.clone();
     let base_url = context.base_url.clone();
     let request_body = body.to_owned();
@@ -176,7 +183,7 @@ async fn control_response(
         .resources
         .run(Priority::ControlPlane, move || {
             library.with_catalogue(|catalogue| {
-                let dispatcher = Dispatcher::new(catalogue, &base_url);
+                let dispatcher = Dispatcher::with_policy(catalogue, &base_url, policy);
                 dispatcher.dispatch(&request_body, action.as_deref())
             })
         })

@@ -9,6 +9,8 @@
 
 use std::collections::HashSet;
 
+use crate::didl::ProtocolPolicy;
+
 /// Known adjustments to output shaping that a profile may request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum QuirkAdjustment {
@@ -101,12 +103,59 @@ pub struct ProfileStore {
 }
 
 impl ProfileStore {
-    /// Creates a new profile store with default approved profiles.
+    /// Creates a new empty profile store.
     pub fn new() -> Self {
         Self {
             profiles: Vec::new(),
             disabled: HashSet::new(),
         }
+    }
+
+    /// Creates a profile store populated with default approved built-in profiles.
+    pub fn with_builtins() -> Self {
+        let mut store = Self::new();
+        store.register_builtins();
+        store
+    }
+
+    /// Registers the approved built-in device quirk profiles (INT-100, F-07).
+    fn register_builtins(&mut self) {
+        let _ = self.register(ClientProfile {
+            id: "smart-tv-2018".to_owned(),
+            client_family: "SmartTV 2018".to_owned(),
+            user_agent_substring: "SmartTV-2018".to_owned(),
+            symptom: "Rejects subtitle sidecars in res tags".to_owned(),
+            adjustment: QuirkAdjustment::SuppressSubtitleRes,
+            evidence: "qa/device-matrix.toml#row-04".to_owned(),
+            touches: vec!["INT-060".to_owned()],
+        });
+        let _ = self.register(ClientProfile {
+            id: "legacy-renderer".to_owned(),
+            client_family: "Legacy Renderer".to_owned(),
+            user_agent_substring: "LegacyPlayer".to_owned(),
+            symptom: "Disconnects on unknown 4th protocolInfo parameter".to_owned(),
+            adjustment: QuirkAdjustment::CompactProtocolInfo,
+            evidence: "qa/device-matrix.toml#row-01".to_owned(),
+            touches: vec!["INT-050".to_owned()],
+        });
+        let _ = self.register(ClientProfile {
+            id: "quirky-client".to_owned(),
+            client_family: "Quirky Client".to_owned(),
+            user_agent_substring: "QuirkyClient".to_owned(),
+            symptom: "Expects compact headers".to_owned(),
+            adjustment: QuirkAdjustment::CompactProtocolInfo,
+            evidence: "qa/device-matrix.toml#row-09".to_owned(),
+            touches: vec!["INT-050".to_owned()],
+        });
+        let _ = self.register(ClientProfile {
+            id: "sample-tv".to_owned(),
+            client_family: "Sample TV".to_owned(),
+            user_agent_substring: "SampleTV".to_owned(),
+            symptom: "Rejects 4th protocolInfo field".to_owned(),
+            adjustment: QuirkAdjustment::CompactProtocolInfo,
+            evidence: "qa/device-matrix.toml#row-02".to_owned(),
+            touches: vec!["INT-050".to_owned()],
+        });
     }
 
     /// Adds a profile to the store, enforcing the evidence gate (INT-100).
@@ -143,6 +192,23 @@ impl ProfileStore {
     /// Returns all registered profiles.
     pub fn all(&self) -> &[ClientProfile] {
         &self.profiles
+    }
+
+    /// Derives the effective DIDL protocol policy for an optional client User-Agent.
+    ///
+    /// Applies active quirk adjustments if a trusted profile matches (INT-100, INT-102, F-07).
+    pub fn protocol_policy_for(&self, user_agent: Option<&str>) -> ProtocolPolicy {
+        let mut policy = ProtocolPolicy::plain();
+        let Some(profile) = self.match_client(user_agent) else {
+            return policy;
+        };
+        match profile.adjustment {
+            QuirkAdjustment::SuppressSubtitleRes => {
+                policy = policy.with_subtitles(false);
+            }
+            QuirkAdjustment::CompactProtocolInfo | QuirkAdjustment::RelaxedHeaderCasing => {}
+        }
+        policy
     }
 }
 

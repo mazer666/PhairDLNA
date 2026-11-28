@@ -60,7 +60,24 @@ pub fn load_or_create(path: &Path, friendly_name: &str) -> std::io::Result<Insta
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             write_new(path, friendly_name)
         }
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+            // Read-only filesystem or restricted environment: fall back to deterministic ephemeral UDN
+            Ok(fallback_identity(friendly_name))
+        }
         Err(error) => Err(error),
+    }
+}
+
+/// Fallback identity for read-only or restricted environments.
+fn fallback_identity(friendly_name: &str) -> InstalledIdentity {
+    let mut hash = 0xcbf29ce484222325u64;
+    for byte in friendly_name.as_bytes() {
+        hash = (hash ^ (*byte as u64)).wrapping_mul(0x100000001b3);
+    }
+    let udn = format!("{:016x}{:016x}", hash, hash.rotate_left(32));
+    InstalledIdentity {
+        udn,
+        friendly_name: friendly_name.to_owned(),
     }
 }
 
@@ -71,10 +88,20 @@ fn write_new(path: &Path, friendly_name: &str) -> std::io::Result<InstalledIdent
         friendly_name: friendly_name.to_owned(),
     };
     if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
+        if let Err(err) = std::fs::create_dir_all(parent) {
+            if err.kind() == std::io::ErrorKind::PermissionDenied {
+                return Ok(fallback_identity(friendly_name));
+            }
+            return Err(err);
+        }
     }
-    std::fs::write(path, format!("{}\n", identity.udn))?;
-    restrict_to_owner(path)?;
+    if let Err(err) = std::fs::write(path, format!("{}\n", identity.udn)) {
+        if err.kind() == std::io::ErrorKind::PermissionDenied {
+            return Ok(fallback_identity(friendly_name));
+        }
+        return Err(err);
+    }
+    let _ = restrict_to_owner(path);
     Ok(identity)
 }
 

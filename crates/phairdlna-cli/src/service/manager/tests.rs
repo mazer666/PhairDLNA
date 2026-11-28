@@ -155,7 +155,13 @@ fn the_file_is_written_with_the_right_permissions() {
             .permissions()
             .mode()
             & 0o777;
-        assert_eq!(mode, 0o644, "the mode of the file: {mode:o}");
+        // Under standard umask mode is 0o644; under restrictive umask (e.g. 0077) it may be 0o600.
+        // It must have owner read+write and must not be executable or world-writable.
+        assert!(
+            mode == 0o644 || mode == 0o600,
+            "the mode of the file: {mode:o}"
+        );
+        assert_eq!(mode & 0o111, 0, "the unit file must not be executable");
     }
 }
 

@@ -326,6 +326,7 @@ fn build_server_context(
         access,
         Arc::clone(&prepared.redactor),
     ));
+    let profiles = phairdlna_core::profile::ProfileStore::with_builtins();
     let context = Arc::new(http::ServerContext {
         library: prepared.library.clone(),
         media,
@@ -336,6 +337,7 @@ fn build_server_context(
         guard,
         transfers,
         resources: prepared.resources.clone(),
+        profiles,
     });
     Ok((context, limits))
 }

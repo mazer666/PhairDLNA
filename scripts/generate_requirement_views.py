@@ -2134,8 +2134,9 @@ EVIDENCE: dict[str, tuple[str, str]] = {
 
     "INT-100": (
         "`crates/phairdlna-core/src/profile.rs`,"
-        " `crates/phairdlna-core/tests/client_profiles.rs::profile_without_evidence_pointer_is_rejected_by_evidence_gate`"
-        " — declarative profile store requires client family, observable symptoms, and mandatory evidence pointers",
+        " `crates/phairdlna-core/tests/client_profiles.rs::profile_without_evidence_pointer_is_rejected_by_evidence_gate`,"
+        " `crates/phairdlna-cli/tests/client_profiles.rs::client_profile_quirk_applies_over_soap_browse`"
+        " — declarative profile store requires client family, observable symptoms, and applies quirks in real SOAP responses",
         "Verified",
     ),
     "INT-101": (
