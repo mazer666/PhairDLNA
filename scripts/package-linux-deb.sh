@@ -95,16 +95,37 @@ chmod 755 "${STAGE_DIR}/usr/bin/phairdlna"
 cp "${REPO_DIR}/LICENSE" "${STAGE_DIR}/usr/share/doc/phairdlna/copyright"
 cp "${REPO_DIR}/README.md" "${STAGE_DIR}/usr/share/doc/phairdlna/"
 
-# 5. Build .deb package using dpkg-deb or fallback to ar/tar
+# 5. Build .deb package using dpkg-deb or fallback to standard ar writer
 if command -v dpkg-deb >/dev/null 2>&1; then
     dpkg-deb --build --root-owner-group "${STAGE_DIR}" "${OUTPUT_DIR}/${DEB_NAME}.deb"
 else
-    echo "dpkg-deb not present; building Debian archive layout with ar/tar..."
+    echo "dpkg-deb not present; building standard Debian archive layout with python ar writer..."
     cd "${STAGE_DIR}"
     echo "2.0" > "${STAGE_DIR}/debian-binary"
     tar -czf "${STAGE_DIR}/control.tar.gz" -C "${STAGE_DIR}/DEBIAN" .
     tar -czf "${STAGE_DIR}/data.tar.gz" --exclude="./DEBIAN" --exclude="./control.tar.gz" --exclude="./data.tar.gz" --exclude="./debian-binary" -C "${STAGE_DIR}" .
-    ar -rc "${OUTPUT_DIR}/${DEB_NAME}.deb" "${STAGE_DIR}/debian-binary" "${STAGE_DIR}/control.tar.gz" "${STAGE_DIR}/data.tar.gz"
+    python3 -c "
+import time
+
+def write_ar(filename, files):
+    with open(filename, 'wb') as out:
+        out.write(b'!<arch>\n')
+        for name, path in files:
+            with open(path, 'rb') as f:
+                data = f.read()
+            hdr = f'{name:<16}{int(time.time()):<12}0     0     100644  {len(data):<10}\x60\n'
+            out.write(hdr.encode('ascii'))
+            out.write(data)
+            if len(data) % 2 != 0:
+                out.write(b'\n')
+
+files = [
+    ('debian-binary', '${STAGE_DIR}/debian-binary'),
+    ('control.tar.gz', '${STAGE_DIR}/control.tar.gz'),
+    ('data.tar.gz', '${STAGE_DIR}/data.tar.gz'),
+]
+write_ar('${OUTPUT_DIR}/${DEB_NAME}.deb', files)
+"
 fi
 
 rm -rf "${REPO_DIR}/target/deb_staging"
