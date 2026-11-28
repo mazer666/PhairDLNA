@@ -311,7 +311,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `OPS-014` | Return a distinct exit code for configuration errors | SHOULD | `F-13` | M1 | Automated CLI test | Verified |
 | `OPS-015` | Never require root privileges to serve media from the user's own directories. | MUST | `F-13` | M1 | Automated CLI test | Verified |
 | `OPS-016` | Expose an unauthenticated route that serves the corresponding source of the exact running build | MUST | `F-14` | M2 | Automated CLI test | Verified |
-| `OPS-017` | Report the exact source revision it was built from in its status output and in the source offer. | MUST | `F-14` | M2 | Automated CLI test | Implemented |
+| `OPS-017` | Report the exact source revision it was built from in its status output and in the source offer. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-020` | Bind to the loopback interface only by default and shall refuse to start when configured… | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-021` | Require a per-installation random token for every state-changing request. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-022` | Validate the `Host` header against the loopback names to resist DNS-rebinding attacks. | MUST | `F-14` | M2 | Automated CLI test | Verified |
@@ -319,7 +319,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `OPS-024` | Not expose media file contents, only metadata and control actions. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-025` | Be optional; the server shall run completely without it. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 | `OPS-026` | Expose a clear "what is this, who can see it, how to turn it off" explanation in the first-run… | MUST | `F-14` | M2 | Automated CLI test | Verified |
-| `OPS-027` | Apply the same rate limiting and request-size limits as the media surface. | MUST | `F-14` | M2 | Automated CLI test | Implemented |
+| `OPS-027` | Apply the same rate limiting and request-size limits as the media surface. | MUST | `F-14` | M2 | Automated CLI test | Verified |
 
 ## CFG — Configuration
 

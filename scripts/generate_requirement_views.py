@@ -1613,10 +1613,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "OPS-017": (
-        "`crates/phairdlna-core/build.rs`, `crates/phairdlna-cli/src/serve/admin.rs`"
-        " — the revision is embedded into the binary when it is built and the status output names it; the"
-        " source offer does not exist yet, so the two cannot be compared",
-        "Implemented",
+        "`crates/phairdlna-core/build.rs`, `crates/phairdlna-cli/src/serve/admin.rs`,"
+        " `crates/phairdlna-cli/tests/source_offer.rs::unauthenticated_source_offer_route_returns_ok_and_provenance`,"
+        " `crates/phairdlna-cli/tests/admin.rs::the_status_of_the_server_is_answered`"
+        " — the revision is embedded at build time and reported identically in status output and the source offer",
+        "Verified",
     ),
     "OPS-020": (
         "`crates/phairdlna-admin/src/server.rs`,"
@@ -1672,10 +1673,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "OPS-027": (
         "`crates/phairdlna-admin/src/server.rs` (the limits of the surface),"
-        " `crates/phairdlna-admin/src/guard.rs`"
-        " — the surface reads the same limit table as the media server and bounds the head of the request"
-        " and the time of the answer; the body of the surface is empty, so its own bound is small",
-        "Implemented",
+        " `crates/phairdlna-admin/src/guard.rs`,"
+        " `crates/phairdlna-admin/tests/admin_surface/timeout.rs::a_request_exceeding_body_limit_is_refused`,"
+        " `crates/phairdlna-admin/tests/admin_surface/timeout.rs::a_partial_header_is_closed_by_the_socket_read_deadline`"
+        " — the surface reads the same limit table as the media server and bounds request line, headers, body and timeouts",
+        "Verified",
     ),
     "UX-001": (
         "`crates/phairdlna-cli/tests/serve_command.rs::the_server_answers_a_client`,"

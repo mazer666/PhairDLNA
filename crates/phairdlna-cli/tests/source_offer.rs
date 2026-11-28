@@ -1,4 +1,4 @@
-//! Acceptance tests for AGPL Corresponding Source Offer (SEC-070, OPS-016).
+//! Acceptance tests for AGPL Corresponding Source Offer (SEC-070, OPS-016, OPS-017).
 
 mod support;
 
@@ -21,6 +21,8 @@ fn unauthenticated_source_offer_route_returns_ok_and_provenance() {
     assert!(body.contains("cargo build --release"));
     assert!(body.contains("Dependency Tree"));
     assert!(body.contains("phairdlna-core"));
+    assert!(body.contains("Source Revision:"));
+    assert!(body.contains(phairdlna_core::SOURCE_REVISION));
 }
 
 #[test]
