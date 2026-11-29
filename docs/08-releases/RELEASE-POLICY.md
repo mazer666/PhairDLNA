@@ -35,9 +35,9 @@ which was created from commit `66e94c9`. Its notes describe the earlier Web Admi
 The tag ref was removed on 2026-11-29; only `v0.1.0-alpha.52` through
 `v0.1.0-alpha.56` are retained as Git tags. This historical release entry does not
 establish that current HEAD is release-ready or waive the checklist for a future release.
-The owner requested a new publication on 2026-11-29; that request supplies publication
-authorization, while all technical release criteria and exact version alignment still
-apply.
+The owner directed publication of `v0.1.0-alpha.57` on 2026-11-29, explicitly accepting
+a non-notarized macOS alpha despite the open evidence checklist. This exception applies
+to this alpha only; it does not claim the technical release criteria are complete.
 
 Under **DEC-083**, the next macOS release is to use Developer ID signing and notarization.
 The Mac currently has an Apple Development identity, which successfully signed a

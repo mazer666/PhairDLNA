@@ -50,13 +50,13 @@ the existing local configuration; runtime activation/restart is not yet accepted
 first-run folder setup and app-managed service lifecycle remain unaccepted. The
 current-source bundle is a developer build, not a release-verified installer. The
 latest published alpha release entry describes an earlier Web Admin workflow; its
-historical tag was removed during the 2026-11-29 tag cleanup. The five retained Git
-tags are `v0.1.0-alpha.52` through `v0.1.0-alpha.56`; none is a release of current
-`main`.
+historical tag was removed during the 2026-11-29 tag cleanup. The latest alpha is
+`v0.1.0-alpha.57`; it is an owner-directed prerelease with open acceptance gates and an
+ad-hoc signed, non-notarized macOS app. See the release notes and
+[current release checklist](docs/07-project/RELEASE-BLOCKERS.md).
 
-To build the Apple Silicon developer app bundle (currently ad-hoc signed; Developer ID
-signing and notarization are the release path, but signing credentials were not available
-on the checked build Mac):
+To build the Apple Silicon app bundle (ad-hoc signed; it is not notarized and Gatekeeper
+may reject it):
 
 ```bash
 BUILD_UNIVERSAL=0 ./scripts/package-macos-app.sh
@@ -65,9 +65,9 @@ open target/bundle/PhairDLNA.app
 
 The packaging script also supports a universal arm64/x86_64 bundle. See
 [Getting Started](docs/06-development/GETTING-STARTED.md) for CLI setup and run
-instructions. The project is **not release-ready**; open security, real-device,
-installation, accessibility and performance evidence is listed in the
-[release checklist](docs/07-project/RELEASE-BLOCKERS.md).
+instructions. This alpha was published at the owner’s direction while release evidence
+remains open. It is not production-ready or Apple-certified; consult the
+[release checklist](docs/07-project/RELEASE-BLOCKERS.md) before using it with a media library.
 
 ## Build, test and run the CLI
 

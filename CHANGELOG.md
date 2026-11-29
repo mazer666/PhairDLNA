@@ -5,6 +5,23 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.57] - 2026-11-29
+
+Owner-directed alpha publication with the refreshed native macOS overview, adaptive wide layout, settings button, localized tooltips and save feedback. This release includes ad-hoc signed macOS binaries; they are **not Developer ID signed or notarized**. Gatekeeper may reject the app. Treat this as an alpha for evaluation, not a verified production release.
+
+### Added
+
+- Dynamic two-column overview with a narrow-window fallback, clear status presentation and settings shown on demand.
+- Localized, more descriptive tooltips and visible feedback after saving server name and port.
+- Release bundle version now matches the alpha tag and the macOS About view reads its version from the package metadata.
+
+### Known limitations
+
+- Seven-day soak, remaining priority-device coverage, OD-15 folder-permission/revocation checks, OD-16 configuration activation review, installation/recovery acceptance and independent review of post-M4.5 changes remain open. See [`docs/07-project/RELEASE-BLOCKERS.md`](docs/07-project/RELEASE-BLOCKERS.md).
+- macOS bundle is not notarized; Apple Development signing was rejected by Gatekeeper in local assessment. The downloadable macOS build uses an ad-hoc signature.
+
+---
+
 ## [0.1.0-alpha.8] - 2026-11-27
 
 Eighth Alpha Release of PhairDLNA — native Linux Debian packaging (`.deb`), systemd service integration, automated multi-platform release bundle packaging, and documentation alignment.

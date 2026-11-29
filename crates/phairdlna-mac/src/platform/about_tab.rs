@@ -7,6 +7,7 @@ use objc2::rc::Retained;
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSTabViewItem, NSTextField, NSView};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
+use phairdlna_core::PROJECT_VERSION;
 
 /// The public GitHub repository URL of PhairDLNA.
 pub const REPO_URL: &str = "https://github.com/mazer666/PhairDLNA";
@@ -41,7 +42,7 @@ pub fn build_about_tab(
     desc_lbl.setFrame(desc_frame);
     view.addSubview(&desc_lbl);
 
-    let ver_str = strings.format("prefs.about_version", &[("version", "0.1.0")]);
+    let ver_str = strings.format("prefs.about_version", &[("version", PROJECT_VERSION)]);
     let ver_lbl = NSTextField::wrappingLabelWithString(&NSString::from_str(&ver_str), mtm);
     let version_frame = NSRect::new(NSPoint::new(20.0, 280.0), NSSize::new(560.0, 24.0));
     ver_lbl.setFrame(version_frame);
