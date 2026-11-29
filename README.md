@@ -52,12 +52,13 @@ confirms it; the app explains that a restart is required for the values to take 
 Per-folder exclusions and symlink overrides remain outside this form. The complete
 first-run folder setup and app-managed service lifecycle remain unaccepted. The
 current-source bundle is a developer build, not a release-verified installer. The latest
-alpha is [`v0.1.0-alpha.58`](CHANGELOG.md); it is an owner-directed prerelease with open acceptance gates
-and an ad-hoc signed, non-notarized macOS app. See the release notes and
+alpha is [`v0.1.0-alpha.58`](CHANGELOG.md); it is an owner-directed prerelease with open
+acceptance gates. Its downloadable macOS app is now Developer ID signed and notarized;
+see the release notes and
 [current release checklist](docs/07-project/RELEASE-BLOCKERS.md).
 
-To build the Apple Silicon app bundle (ad-hoc signed; it is not notarized and Gatekeeper
-may reject it):
+To build a local Apple Silicon app bundle with an explicit ad-hoc signature (this local
+build is not notarized and Gatekeeper may reject it):
 
 ```bash
 SIGN_IDENTITY=- BUILD_UNIVERSAL=0 ./scripts/package-macos-app.sh

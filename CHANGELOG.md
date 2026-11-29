@@ -11,8 +11,9 @@ Owner-directed alpha publication with a guided macOS expert-settings editor. The
 groups global, non-secret settings by topic, explains each value with localized visible
 help and tooltips, validates the complete candidate, checks the stopped-server state and
 requires explicit user confirmation before an atomic save. It reports that saved values
-take effect on the next server start. This remains an uncertified alpha: macOS acceptance,
-physical-device testing and the remaining project release gates are still open.
+take effect on the next server start. This remains an alpha with open macOS usability,
+physical-device and project release gates. The macOS release assets were subsequently
+replaced with Developer ID-signed, Apple-notarized builds; the app ticket is stapled.
 
 ### Added
 
@@ -33,7 +34,8 @@ physical-device testing and the remaining project release gates are still open.
   started with `serve --port` on another port is not detected automatically; stop it and
   confirm before saving. Edits from another process can still race the final atomic write.
 - GUI rendering, resizing, keyboard order and VoiceOver were not manually observed for
-  this release. The app is ad-hoc signed and not notarized.
+  this release, even though the downloadable macOS app is now Developer ID signed and
+  notarized.
 - Soak, device interoperability, service/folder-access security review, install/recovery
   acceptance and remaining release gates stay open; see `docs/07-project/RELEASE-BLOCKERS.md`.
 

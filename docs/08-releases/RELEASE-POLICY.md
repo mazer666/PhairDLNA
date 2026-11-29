@@ -1,7 +1,7 @@
 # Release policy — PhairDLNA
 
-Status: **Approved v1.0 baseline; current release notes v1.2 (2026-11-29)** · Owner role: Lead / Release Manager
-Version/date: 1.2 / 2026-11-29
+Status: **Approved v1.0 baseline; current release notes v1.3 (2026-11-29)** · Owner role: Lead / Release Manager
+Version/date: 1.3 / 2026-11-29
 Blockers: `../07-project/RELEASE-BLOCKERS.md` · Gates: `../05-quality/QUALITY-GATES.md`
 
 ---
@@ -37,18 +37,19 @@ The old Git tag ref was removed on 2026-11-29. Before the alpha.58 publication,
 `v0.1.0-alpha.53` was removed locally and remotely; only
 `v0.1.0-alpha.54` through `v0.1.0-alpha.58` remain.
 The alpha.57 release note records the earlier owner-directed exception and open acceptance checklist.
-The owner directed publication of `v0.1.0-alpha.58` on 2026-11-29, explicitly accepting
-a non-notarized macOS alpha despite the open evidence checklist. This exception applies
-to this alpha only; it does not claim the technical release criteria are complete.
+The owner directed publication of `v0.1.0-alpha.58` on 2026-11-29, initially accepting
+a non-notarized macOS alpha despite the open evidence checklist. After credentials became
+available, the GitHub app assets were replaced with notarized builds. The open technical
+acceptance checklist remains; notarization does not close those other release criteria.
 
-Under **DEC-083**, the next macOS release is to use Developer ID signing and notarization.
-The Mac currently has an Apple Development identity, which successfully signed a
-universal bundle but was rejected by Gatekeeper. No Developer ID Application identity
-or `PhairDLNA` notarytool profile is available. The guarded
+Under **DEC-083**, macOS releases use Developer ID signing and notarization. As of
+2026-11-29, the Mac has a valid Developer ID Application identity and the `PhairDLNA`
+notarytool profile. Submission `f23fc06b-a798-4580-8915-e95ca328d743` was accepted;
+the stapled app passed Gatekeeper assessment. The guarded
 `scripts/release-macos-app.sh` performs the Developer ID build, notarization submission,
-stapling, validation and checksum once credentials are provisioned.
+stapling, validation and checksum steps.
 
-To provision them, an **Account Holder** creates a **Developer ID Application**
+If those credentials need to be provisioned again, an **Account Holder** creates a **Developer ID Application**
 certificate for team `55R92LU54X` in Apple Developer → Certificates, Identifiers &
 Profiles. Create the CSR in Keychain Access (Certificate Assistant → Request a
 Certificate from a Certificate Authority, then choose “Saved to disk”), upload it when
@@ -132,3 +133,4 @@ requirement, not a hope.
 | --- | --- |
 | 1.1 / 2026-11-29 | Records the removed historical tag ref, publication authorization, DEC-083 signing direction and current credential limitation. |
 | 1.2 / 2026-11-29 | Records alpha.58 publication and the five-tag retention window. |
+| 1.3 / 2026-11-29 | Records the accepted notarization and replacement of alpha.58 macOS release assets. |

@@ -6,8 +6,9 @@ Status: **NOT RELEASE-READY** · Reconciled 2026-11-29 · Original approved base
 created from `66e94c9`; its notes describe the earlier Web Admin workflow. Its Git tag
 ref was removed on 2026-11-29. The owner directed publication of `v0.1.0-alpha.58` on
 2026-11-29 with an ad-hoc signed, non-notarized macOS bundle despite the open technical
-acceptance items below. This is an explicit alpha exception, not evidence that the release
-gates passed; review the exception before the next tagged release.
+acceptance items below. After Developer ID credentials became available, the GitHub app
+assets were replaced with notarized builds; the alpha's other technical acceptance gates
+remain open. This is not evidence that all release gates passed.
 
 This document distinguishes completed groundwork from remaining release acceptance.
 A checked task means the named evidence exists; it does **not** imply that all
@@ -44,16 +45,16 @@ release gates are cleared. See [project status](STATUS.md) and
       installation and manual macOS acceptance remain separate open blockers below.
 - [ ] Complete the source-distribution offer and review notices/provenance,
       third-party license obligations and final dependency set.
-- [ ] Make a **Developer ID Application** identity and notarization credentials available
-      to the release environment, then build, sign, notarize and verify the final macOS
-      artefacts under DEC-083. On 2026-11-29 the Mac reported one valid identity,
-      `Apple Development: volker.kowarsch@gmail.com (YJBJ4A7998)`, and the universal app
-      bundle built and passed strict signature verification with that certificate. This
-      is development-signing evidence only: no Developer ID Application identity was
-      listed, Gatekeeper assessment rejected the bundle, and `notarytool history` found
-      no `PhairDLNA` Keychain profile. `scripts/release-macos-app.sh` now enforces the
-      Developer ID + notary profile requirements and performs submit, staple, validation
-      and checksum steps. Provisioning credentials and running that release script remain open.
+- [x] Make a **Developer ID Application** identity and notarization credentials available
+      to the release environment, then build, sign, notarize and verify the macOS app
+      under DEC-083 (2026-11-29). `security find-identity` reports
+      `Developer ID Application: Volker Kowarsch (55R92LU54X)`. The `PhairDLNA` notary
+      profile accepted submission `f23fc06b-a798-4580-8915-e95ca328d743`; Apple returned
+      `Accepted`. The stapled universal app passed `xcrun stapler validate`, strict
+      `codesign --verify`, and `spctl --assess` (`accepted`, `Notarized Developer ID`).
+      Notarized DMG/ZIP and updated checksums are published on the alpha.58 release.
+      This closes the signing/notarization setup and packaging item, not the other open
+      macOS acceptance requirements.
 - [ ] Expand physical-device coverage to the remaining priority client families; the
       Samsung and LG trials do not establish broad compatibility.
 - [ ] Reconcile the four built-in client profile records in `crates/phairdlna-core/src/profile.rs`

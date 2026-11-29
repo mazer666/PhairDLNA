@@ -29,11 +29,15 @@ Owner role: Lead / Project Manager
 > resizing, keyboard and VoiceOver checks remain `NOT RUN`. The universal app and CLI,
 > arm64 CLI, DMG, app ZIP, source archive, 137-component SBOM, licence and SHA-256 list
 > were built for the `v0.1.0-alpha.58` release. The app contains arm64/x86_64 slices,
-> passed strict ad-hoc signature verification, and `hdiutil verify` accepted the DMG;
-> both CLI binaries report `0.1.0-alpha.58`. The app is not Developer ID signed or
-> notarized. No Linux package was built because Docker was unavailable. These checks do
-> not establish Gatekeeper, install/recovery or GUI acceptance. The prerelease and all
-> eight assets are published at
+> both CLI binaries report `0.1.0-alpha.58`. The app was initially ad-hoc signed. After
+> Developer ID credentials became available, it was re-signed with
+> `Developer ID Application: Volker Kowarsch (55R92LU54X)` and Apple accepted
+> notarization submission `f23fc06b-a798-4580-8915-e95ca328d743`. Stapler validation,
+> strict code-signature verification and Gatekeeper assessment passed; `hdiutil verify`
+> accepted the notarized DMG. The notarized DMG/ZIP replaced the ad-hoc app assets on
+> GitHub, with refreshed SHA-256 checksums. No Linux package was built because Docker
+> was unavailable. These checks do not establish GUI, install/recovery or general
+> usability acceptance. The prerelease and all eight assets are published at
 > [GitHub v0.1.0-alpha.58](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.58).
 > Tags `v0.1.0-alpha.54` through `v0.1.0-alpha.58` are the five retained tags;
 > `v0.1.0-alpha.53` was deleted locally and remotely after publication.
@@ -51,7 +55,7 @@ Owner role: Lead / Project Manager
 > arm64 and its Docker daemon is unavailable. The macOS release is ad-hoc signed and
 > not notarized; remaining acceptance gaps are listed below and in the release checklist.
 
-> **Signing evidence update (2026-11-29).** `security find-identity -v -p codesigning` now
+> **Earlier signing evidence (2026-11-29, before Developer ID setup).** `security find-identity -v -p codesigning` then
 > reports one valid `Apple Development: volker.kowarsch@gmail.com (YJBJ4A7998)` identity.
 > `./scripts/package-macos-app.sh` built a universal arm64/x86_64 app, signed it with
 > hardened runtime and timestamp, and passed `codesign --verify --deep --strict`;
