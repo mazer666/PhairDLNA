@@ -1,11 +1,11 @@
 # Release blockers — current evidence checklist
 
-Status: **NOT RELEASE-READY** · Reconciled 2026-11-18 · Original approved baseline retained in Git history.
+Status: **NOT RELEASE-READY** · Reconciled 2026-11-29 · Original approved baseline retained in Git history.
 
 **Existing publication:** the owner-published prerelease `v0.1.0-alpha.1` points to
 `66e94c9`; the then-current `main` already contained the later app-first migration. The
 alpha's release notes describe the earlier Web Admin workflow. It is a historical
-artifact, not release evidence for current HEAD; all current acceptance blockers below
+artifact, not release evidence for current HEAD; the remaining acceptance blockers below
 remain open.
 
 This document distinguishes completed groundwork from remaining release acceptance.
