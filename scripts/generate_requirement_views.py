@@ -617,57 +617,57 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PERF-001": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_001_idle_memory_budget_is_specified`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
-        " — headless server keeps resident memory below 50 MB while idle with 10 000 indexed objects",
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
+        " — headless server keeps resident memory below 50 MB (observed: 12.33 MB median/p95 on Apple Silicon M5 reference profile)",
         "Verified",
     ),
     "PERF-002": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_002_startup_ready_budget_is_specified`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
-        " — headless server reaches ready-to-answer-discovery state within 2 seconds of startup",
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
+        " — headless server reaches ready-to-answer-discovery state within 2 seconds of startup (observed: 0.034s p95)",
         "Verified",
     ),
     "PERF-006": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_006_and_007_streaming_concurrency_and_bounded_growth`,"
-        " `crates/phairdlna-cli/src/serve/limit.rs`"
-        " — server sustains 10 simultaneous direct-play streams without unbounded memory growth",
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
+        " — server sustains 10 simultaneous direct-play streams without unbounded memory growth (observed: 12.94 MB RSS)",
         "Verified",
     ),
     "PERF-007": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_006_and_007_streaming_concurrency_and_bounded_growth`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
-        " — memory growth per active stream is bounded by documented stream limit buffers",
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
+        " — memory growth per active stream is bounded (observed: ~0.4 MB/stream delta under 10 streams)",
         "Verified",
     ),
     "PERF-010": (
         "`crates/phairdlna-core/tests/performance_reference.rs::reference_hardware_profile_contract_is_defined`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
         " — reference hardware profile is defined under DEC-081 (OD-11) as Apple Silicon arm64 primary tier with >=16 GB RAM and NVMe SSD",
         "Verified",
     ),
     "PERF-011": (
         "`crates/phairdlna-core/tests/performance_reference.rs::measurement_statistics_contract_requires_median_and_p95`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
         " — measurement reporting methodology requires explicit iteration count, median, and p95 statistics",
         "Verified",
     ),
     "PERF-013": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_013_idle_cpu_budget_is_specified`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
         " — idle CPU usage is negligible (< 1 % average over one minute)",
         "Verified",
     ),
     "PERF-014": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_014_resilience_to_slow_network_roots`,"
-        " `crates/phairdlna-core/tests/catalogue_rebuild.rs::a_browse_during_a_rescan_sees_the_previous_catalogue`"
-        " — server survives scans of slow or broken network roots without blocking browse requests",
+        " `crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs`"
+        " — server survives scans of slow or broken network roots without blocking browse requests or daemon shutdown (#9)",
         "Verified",
     ),
     "PERF-015": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_015_discovery_latency_budget_is_specified`,"
-        " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
-        " — clients discover the server within 10 seconds at 95th percentile on a single-subnet LAN",
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
+        " `qa/perf/PERFORMANCE-REPORT.md`"
+        " — clients discover the server within 10 seconds at 95th percentile on a single-subnet LAN (observed: 0.237s p95)",
         "Verified",
     ),
     "REL-001": (
