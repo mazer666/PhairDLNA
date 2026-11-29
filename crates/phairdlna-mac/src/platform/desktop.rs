@@ -122,6 +122,11 @@ impl Desktop {
             MenuAction::SaveSettings => self.save_window_settings(),
             MenuAction::RemoveMediaFolder => self.remove_selected_folder(),
             MenuAction::RevealSelectedFolder => self.reveal_selected_folder(),
+            MenuAction::ToggleServerSettings => {
+                if let Some(ref window) = self.main_window {
+                    window.toggle_server_settings(self.app.strings());
+                }
+            }
             _ => {}
         }
     }

@@ -178,7 +178,14 @@ notice.server_stopped = Servidor detenido
 panel.server_error = Error del servicio
 
 overview.remove_folder = Eliminar carpeta
+overview.tooltip.remove_folder = Quita de la biblioteca la carpeta seleccionada. Tus archivos no se modifican.
 overview.reveal_folder = Mostrar en Finder
+overview.tooltip.reveal_folder = Abre en Finder la carpeta compartida seleccionada.
 overview.server_name = Nombre del servidor
 overview.http_port = Puerto HTTP
 overview.save_settings = Guardar ajustes
+overview.tooltip.save_settings = Guarda el nombre del servidor y el puerto HTTP en la configuración de PhairDLNA.
+overview.show_settings = Ajustes del servidor …
+overview.hide_settings = Ocultar ajustes
+overview.tooltip.show_settings = Abre los ajustes editables del nombre del servidor y el puerto HTTP.
+overview.tooltip.hide_settings = Cierra los ajustes para dejar más espacio a la vista general.

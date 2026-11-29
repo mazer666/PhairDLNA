@@ -10,6 +10,7 @@ use objc2_app_kit::{
     NSAccessibility, NSAutoresizingMaskOptions, NSBox, NSButton, NSTextField, NSView,
 };
 use objc2_foundation::NSString;
+use std::cell::Cell;
 
 use super::super::bridge::MenuTarget;
 use super::super::icon;
@@ -43,6 +44,8 @@ pub(super) struct OverviewViews {
     pub(super) notice: Retained<NSTextField>,
     pub(super) add_folders: Retained<NSButton>,
     pub(super) rescan_button: Retained<NSButton>,
+    pub(super) settings_button: Retained<NSButton>,
+    settings_expanded: Cell<bool>,
     pub(super) read_only: Retained<NSTextField>,
     /// The controls that change the server.
     pub(super) controls: ServerControls,
@@ -64,39 +67,30 @@ impl OverviewViews {
             build_info_labels(mtm, strings);
         let add_folders = folder_button(mtm, strings, target);
         let rescan_button = rescan_button(mtm, strings, target);
+        let settings_button = settings_button(mtm, strings, target);
         let controls = ServerControls::new(mtm, strings, target, settings);
 
-        set_accessibility_labels(
-            strings,
+        let dynamic_labels = [&status, &library, &folders, &connection, &activity, &notice];
+        set_accessibility_labels(strings, &dynamic_labels);
+
+        let cards: [&NSBox; 4] = [&status_card, &folders_card, &settings_card, &info_card];
+        let labels: [&NSTextField; 11] = [
+            &heading,
             &status,
             &library,
+            &folders_heading,
             &folders,
+            &connection_heading,
             &connection,
+            &activity_heading,
             &activity,
             &notice,
-        );
+            &read_only,
+        ];
+        let buttons: [&NSButton; 3] = [&add_folders, &rescan_button, &settings_button];
+        assemble_document(&document, &cards, &labels, &buttons, &controls);
 
-        assemble_document(
-            &document,
-            &[&status_card, &folders_card, &settings_card, &info_card],
-            &[
-                &heading,
-                &status,
-                &library,
-                &folders_heading,
-                &folders,
-                &connection_heading,
-                &connection,
-                &activity_heading,
-                &activity,
-                &notice,
-                &read_only,
-            ],
-            &[&add_folders, &rescan_button],
-            &controls,
-        );
-
-        Self {
+        let views = Self {
             document,
             status_card,
             folders_card,
@@ -114,9 +108,45 @@ impl OverviewViews {
             notice,
             add_folders,
             rescan_button,
+            settings_button,
+            settings_expanded: Cell::new(false),
             read_only,
             controls,
+        };
+        views.apply_settings_visibility(strings, false);
+        views
+    }
+
+    /// Shows or hides the editable settings panel and refreshes its layout.
+    pub(super) fn toggle_server_settings(&self, strings: &Strings) {
+        let expanded = !self.settings_expanded.get();
+        self.apply_settings_visibility(strings, expanded);
+        self.reflow();
+    }
+
+    fn apply_settings_visibility(&self, strings: &Strings, expanded: bool) {
+        self.settings_expanded.set(expanded);
+        self.settings_card.setHidden(!expanded);
+        for control in [
+            &self.controls.device_name_label,
+            &self.controls.device_name_field,
+            &self.controls.http_port_label,
+            &self.controls.http_port_field,
+        ] {
+            control.setHidden(!expanded);
         }
+        self.controls.save_settings.setHidden(!expanded);
+        let (title, tooltip) = if expanded {
+            ("overview.hide_settings", "overview.tooltip.hide_settings")
+        } else {
+            ("overview.show_settings", "overview.tooltip.show_settings")
+        };
+        self.settings_button
+            .setTitle(&NSString::from_str(strings.text(title)));
+        self.settings_button
+            .setToolTip(Some(&NSString::from_str(strings.text(tooltip))));
+        self.settings_button
+            .setAccessibilityLabel(Some(&NSString::from_str(strings.text(title))));
     }
 }
 
@@ -206,6 +236,26 @@ fn rescan_button(
     button
 }
 
+/// Creates the visible route to the app preferences.
+fn settings_button(
+    mtm: MainThreadMarker,
+    strings: &Strings,
+    target: &MenuTarget,
+) -> Retained<NSButton> {
+    let button = NSButton::new(mtm);
+    button.setTitle(&NSString::from_str(strings.text("overview.show_settings")));
+    button.setToolTip(Some(&NSString::from_str(
+        strings.text("overview.tooltip.show_settings"),
+    )));
+    button.setAccessibilityLabel(Some(&NSString::from_str(
+        strings.text("overview.show_settings"),
+    )));
+    let image = icon::action_image_of(&MenuAction::ToggleServerSettings);
+    target.configure_push_button(&button, image.as_deref());
+    target.button_action(&button, MenuAction::ToggleServerSettings);
+    button
+}
+
 /// Assembles all cards, labels, buttons and controls into the document view.
 fn assemble_document(
     document: &NSView,
@@ -239,24 +289,16 @@ fn add_controls(document: &NSView, controls: &ServerControls) {
     document.addSubview(&controls.save_settings);
 }
 
-fn set_accessibility_labels(
-    strings: &Strings,
-    status: &NSTextField,
-    library: &NSTextField,
-    folders: &NSTextField,
-    connection: &NSTextField,
-    activity: &NSTextField,
-    notice: &NSTextField,
-) {
-    let labels = [
-        (status, "overview.accessibility.status"),
-        (library, "overview.accessibility.library"),
-        (folders, "overview.accessibility.folders"),
-        (connection, "overview.accessibility.connection"),
-        (activity, "overview.accessibility.activity"),
-        (notice, "overview.accessibility.notice"),
+fn set_accessibility_labels(strings: &Strings, fields: &[&Retained<NSTextField>; 6]) {
+    let keys = [
+        "overview.accessibility.status",
+        "overview.accessibility.library",
+        "overview.accessibility.folders",
+        "overview.accessibility.connection",
+        "overview.accessibility.activity",
+        "overview.accessibility.notice",
     ];
-    for (field, key) in labels {
+    for (field, key) in fields.iter().zip(keys) {
         field.setAccessibilityLabel(Some(&NSString::from_str(strings.text(key))));
     }
 }

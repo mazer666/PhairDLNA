@@ -53,16 +53,18 @@ impl ServerControls {
         target: &MenuTarget,
         settings: &ServerSettings,
     ) -> Self {
-        let toggle = button(mtm, "", MenuAction::StartServer, target);
+        let toggle = button(mtm, strings, "", MenuAction::StartServer, target);
         let folder_picker = NSPopUpButton::new(mtm);
         let reveal_folder = button(
             mtm,
+            strings,
             strings.text("overview.reveal_folder"),
             MenuAction::RevealSelectedFolder,
             target,
         );
         let remove_folder = button(
             mtm,
+            strings,
             strings.text("overview.remove_folder"),
             MenuAction::RemoveMediaFolder,
             target,
@@ -81,6 +83,7 @@ impl ServerControls {
         );
         let save_settings = button(
             mtm,
+            strings,
             strings.text("overview.save_settings"),
             MenuAction::SaveSettings,
             target,
@@ -167,16 +170,29 @@ impl ServerControls {
 /// Builds a button that carries out one action.
 fn button(
     mtm: MainThreadMarker,
+    strings: &Strings,
     title: &str,
     action: MenuAction,
     target: &MenuTarget,
 ) -> Retained<NSButton> {
     let button = NSButton::new(mtm);
     button.setTitle(&NSString::from_str(title));
+    if let Some(key) = tooltip_key(action) {
+        button.setToolTip(Some(&NSString::from_str(strings.text(key))));
+    }
     let img = icon::action_image_of(&action);
     target.configure_push_button(&button, img.as_deref());
     target.button_action(&button, action);
     button
+}
+
+fn tooltip_key(action: MenuAction) -> Option<&'static str> {
+    match action {
+        MenuAction::RevealSelectedFolder => Some("overview.tooltip.reveal_folder"),
+        MenuAction::RemoveMediaFolder => Some("overview.tooltip.remove_folder"),
+        MenuAction::SaveSettings => Some("overview.tooltip.save_settings"),
+        _ => None,
+    }
 }
 
 /// Builds a field the user may change, with the label that names it.

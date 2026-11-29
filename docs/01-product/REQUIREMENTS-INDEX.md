@@ -290,6 +290,9 @@ Requirement method, ID rules and the traceability chain are defined in
 | `UX-018` | Expose the status of the server as text for assistive technologies | MUST | `F-15` | M2 | Manual usability protocol | Verified |
 | `UX-019` | Be able to start and stop the server, pause and resume indexing, and remove a shared folder… | MUST | `F-15` | M2 | Manual usability protocol | Verified |
 | `UX-020` | All user-facing strings shall be prepared for translation | SHOULD | `F-15` | M2 | Manual usability protocol | Verified |
+| `UX-021` | Open in a horizontal multi-column layout on a wide display and reflow into a readable… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
+| `UX-022` | Provide a clearly labelled, accessible settings button that reveals and hides the editable… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
+| `UX-023` | After a setting is saved, the macOS overview shall visibly confirm success or explain the… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
 
 ## OPS — Operations and administration
 
@@ -453,7 +456,7 @@ Requirement method, ID rules and the traceability chain are defined in
 ---
 
 
-**Totals:** 346 requirements — 5 COULD, 284 MUST, 57 SHOULD.
+**Totals:** 349 requirements — 5 COULD, 287 MUST, 57 SHOULD.
 
 
 ## Coverage check

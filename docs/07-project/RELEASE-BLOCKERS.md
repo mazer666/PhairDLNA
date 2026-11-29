@@ -3,7 +3,7 @@
 Status: **NOT RELEASE-READY** · Reconciled 2026-11-18 · Original approved baseline retained in Git history.
 
 **Existing publication:** the owner-published prerelease `v0.1.0-alpha.1` points to
-`66e94c9`; current `main` is `9481e49` and contains the later app-first migration. The
+`66e94c9`; the then-current `main` already contained the later app-first migration. The
 alpha's release notes describe the earlier Web Admin workflow. It is a historical
 artifact, not release evidence for current HEAD; all current acceptance blockers below
 remain open.
@@ -33,8 +33,10 @@ release gates are cleared. See [project status](STATUS.md) and
 
 ## Open release blockers
 
-- [ ] Re-run and archive the **complete** quality/security gate set against the
-      **latest HEAD**, including the app-first UX and service-integration research of 2026-11-18.
+- [x] Re-run the **complete local quality/security gate set** against the latest app-first
+      source and requirement baseline with `scripts/local-ci.sh` (2026-11-29); result:
+      **PASS**. This closes the rerun item only. Physical-device, fuzz, soak, service-boundary,
+      installation and manual macOS acceptance remain separate open blockers below.
 - [ ] Complete the source-distribution offer and review notices/provenance,
       third-party license obligations and final dependency set.
 - [ ] Verify protocol conformance against additional external clients and physical Smart TVs;

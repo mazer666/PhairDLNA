@@ -1,7 +1,19 @@
 # Project status — PhairDLNA
 
-Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-19
+Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-29
 Owner role: Lead / Project Manager
+
+> **Responsive macOS overview and settings toggle (2026-11-29).** DEC-082 records the
+> wide two-column default, responsive single-column fallback and a localized button that
+> reveals the editable server-name and port fields only when requested. Descriptive
+> tooltips are present in all five shipped locales, with visible save-result guidance.
+> `./scripts/local-ci.sh` passed all configured local gates; the file-size gate reports
+> 31 files above its 300-line target, all below the 500-line hard limit. The signed
+> universal app package passed arm64/x86_64 and signature checks. A fresh rendered
+> screenshot confirms the wide default view and collapsed settings; button interaction,
+> resized-window rendering, keyboard and VoiceOver checks remain `NOT RUN`. The release
+> checklist remains open; this UI evidence does not close its security, physical-device,
+> soak, provenance or installation blockers.
 
 > **Current verification (2026-11-19).** The latest complete local CI run completed all 11
 > quality gates successfully after the F-13 direction update, visual-review protocol,

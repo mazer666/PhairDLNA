@@ -44,6 +44,7 @@ impl App {
             MenuAction::SaveSettings => ActionOutcome::Nothing,
             MenuAction::RemoveMediaFolder => ActionOutcome::Nothing,
             MenuAction::RevealSelectedFolder => ActionOutcome::Nothing,
+            MenuAction::ToggleServerSettings => ActionOutcome::Nothing,
             MenuAction::Quit => ActionOutcome::Request(DesktopRequest::Quit),
         }
     }

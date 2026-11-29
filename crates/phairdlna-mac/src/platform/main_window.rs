@@ -43,7 +43,7 @@ impl MainWindow {
         let scroll = NSScrollView::new(mtm);
         scroll.setFrame(NSRect::new(
             NSPoint::new(0.0, 0.0),
-            NSSize::new(600.0, 800.0),
+            NSSize::new(920.0, 660.0),
         ));
         scroll.setAutoresizingMask(
             NSAutoresizingMaskOptions::ViewWidthSizable
@@ -55,14 +55,14 @@ impl MainWindow {
         let controller = NSViewController::new(mtm);
         controller.setView(&scroll);
         let window = NSWindow::windowWithContentViewController(&controller);
-        window.setContentSize(NSSize::new(600.0, 800.0));
+        window.setContentSize(NSSize::new(920.0, 660.0));
         window.setStyleMask(
             NSWindowStyleMask::Titled
                 | NSWindowStyleMask::Closable
                 | NSWindowStyleMask::Miniaturizable
                 | NSWindowStyleMask::Resizable,
         );
-        window.setContentMinSize(NSSize::new(600.0, 400.0));
+        window.setContentMinSize(NSSize::new(620.0, 420.0));
         window.setTitle(&NSString::from_str(strings.text("overview.title")));
         window.center();
         target.attach_window_delegate(&window);
@@ -129,6 +129,11 @@ impl MainWindow {
     /// The values the user typed into the server settings fields.
     pub fn input_values(&self) -> (String, String) {
         self.views.controls.values()
+    }
+
+    /// Toggles the editable server settings and immediately reflows the overview.
+    pub fn toggle_server_settings(&self, strings: &Strings) {
+        self.views.toggle_server_settings(strings);
     }
 
     /// The path of the shared folder the user chose in the list.

@@ -189,7 +189,14 @@ notice.server_stopped = Server stopped
 panel.server_error = Service Error
 
 overview.remove_folder = Remove folder
+overview.tooltip.remove_folder = Removes the selected folder from sharing. Your files remain unchanged.
 overview.reveal_folder = Show in Finder
+overview.tooltip.reveal_folder = Opens the selected shared folder in Finder.
 overview.server_name = Server name
 overview.http_port = HTTP port
 overview.save_settings = Save settings
+overview.tooltip.save_settings = Saves the server name and HTTP port to the PhairDLNA configuration.
+overview.show_settings = Server settings …
+overview.hide_settings = Hide settings
+overview.tooltip.show_settings = Opens the editable server name and HTTP port settings.
+overview.tooltip.hide_settings = Closes the settings panel to give the overview more room.

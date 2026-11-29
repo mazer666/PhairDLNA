@@ -50,7 +50,7 @@ FEATURES = [
     ("F-13", "cli-service-lifecycle", ["OPS-001..OPS-015", "LIFE-001..LIFE-009", "LIFE-011"]),
     ("F-14", "local-administration", ["OPS-016..OPS-017", "OPS-020..OPS-027",
                                        "UX-011..UX-012"]),
-    ("F-15", "macos-native-experience", ["UX-001..UX-010", "UX-013", "UX-014..UX-020",
+    ("F-15", "macos-native-experience", ["UX-001..UX-010", "UX-013", "UX-014..UX-023",
                                           "MB-001..MB-009", "LIFE-010", "PLT-004"]),
     ("F-16", "security-hardening-privacy", ["SEC-010..SEC-019", "SEC-060..SEC-072",
                                           "SEC-090..SEC-096"]),
@@ -1787,6 +1787,24 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         " test fails when a text appears in the code; the list of the languages is the open"
         " question of F-15",
         "Verified",
+    ),
+    "UX-021": (
+        "`crates/phairdlna-mac/src/platform/main_window/layout/grid.rs::tests::a_wide_default_window_has_two_columns`,"
+        " `::tests::the_layout_switches_at_the_documented_width_boundary`"
+        " — the default width uses two columns and the exact breakpoint switches to a single column; rendered resizing remains NOT RUN",
+        "Implemented",
+    ),
+    "UX-022": (
+        "`crates/phairdlna-mac/tests/accessibility_labels.rs::server_settings_button_has_a_localized_name_and_tooltip`,"
+        " `crates/phairdlna-mac/src/platform/main_window/layout.rs`"
+        " — the overview exposes a localized settings toggle with a system symbol and tooltip; rendered interaction remains NOT RUN",
+        "Implemented",
+    ),
+    "UX-023": (
+        "`crates/phairdlna-mac/src/platform/desktop.rs::save_window_settings`,"
+        " `crates/phairdlna-mac/src/app/settings.rs::App::save_settings`"
+        " — successful saves set a localized notice and failures map to actionable localized guidance; rendered notice verification remains NOT RUN",
+        "Implemented",
     ),
     "MB-001": (
         "`crates/phairdlna-mac/tests/application.rs::nothing_of_the_last_answer_stays_when_the_server_is_gone`,"

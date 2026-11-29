@@ -82,6 +82,7 @@ fn configure_fonts(views: &OverviewViews) {
     for button in [
         &views.add_folders,
         &views.rescan_button,
+        &views.settings_button,
         &views.controls.toggle,
         &views.controls.reveal_folder,
         &views.controls.remove_folder,
@@ -179,12 +180,22 @@ fn calculate_document_size(
     views: &OverviewViews,
 ) -> (f64, f64) {
     let (h_status, h_folders, h_settings, h_info) = card_heights(heights);
+    let settings_height = if views.settings_expanded.get() {
+        h_settings + GAP
+    } else {
+        0.0
+    };
     let flow = if grid.is_two_col {
         let col1_flow = h_status + GAP + h_folders;
-        let col2_flow = h_settings + GAP + h_info;
+        let col2_flow = settings_height + h_info;
         36.0 + GAP + col1_flow.max(col2_flow) + BOTTOM_SPACE
     } else {
-        36.0 + GAP + h_status + GAP + h_folders + GAP + h_settings + GAP + h_info + BOTTOM_SPACE
+        let settings_flow = if views.settings_expanded.get() {
+            h_settings + 2.0 * GAP
+        } else {
+            GAP
+        };
+        36.0 + GAP + h_status + GAP + h_folders + settings_flow + h_info + BOTTOM_SPACE
     };
 
     let viewport_height = views
@@ -221,11 +232,14 @@ fn place_sections(
     let (h_status, h_folders, h_settings, h_info) = card_heights(heights);
     let mut top = document_height - 18.0;
     let heading_w = if grid.is_two_col {
-        grid.col_width * 2.0 + GAP
+        grid.col_width * 2.0 + GAP - 220.0
     } else {
-        grid.col_width
+        grid.col_width - 220.0
     };
-
+    views.settings_button.setFrame(NSRect::new(
+        NSPoint::new(grid.col1_x + heading_w + 12.0, top - 30.0),
+        NSSize::new(208.0, 30.0),
+    ));
     place(&views.heading, grid.col1_x, heading_w, 32.0, &mut top, GAP);
 
     if grid.is_two_col {
@@ -233,13 +247,18 @@ fn place_sections(
         left_top = place_status_card(views, heights, grid, left_top, h_status);
         place_folders_card(views, heights, grid, left_top, h_folders);
 
-        let mut right_top = top;
-        right_top = place_settings_card(views, grid, right_top, h_settings);
-        place_info_card(views, heights, grid, right_top, h_info);
+        let info_top = if views.settings_expanded.get() {
+            place_settings_card(views, grid, top, h_settings)
+        } else {
+            top
+        };
+        place_info_card(views, heights, grid, info_top, h_info);
     } else {
         top = place_status_card(views, heights, grid, top, h_status);
         top = place_folders_card(views, heights, grid, top, h_folders);
-        top = place_settings_card(views, grid, top, h_settings);
+        if views.settings_expanded.get() {
+            top = place_settings_card(views, grid, top, h_settings);
+        }
         place_info_card(views, heights, grid, top, h_info);
     }
 }

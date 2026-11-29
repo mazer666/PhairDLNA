@@ -117,6 +117,13 @@ define_class!(
             dispatch(MenuAction::RevealSelectedFolder.tag());
         }
 
+        /// The action "Show or hide server settings".
+        #[unsafe(method(phairToggleServerSettings:))]
+        fn phair_toggle_server_settings(&self, sender: &AnyObject) {
+            let _ = sender;
+            dispatch(MenuAction::ToggleServerSettings.tag());
+        }
+
         /// The action "Add media folders".
         #[unsafe(method(phairAddFolders:))]
         fn phair_add_folders(&self, sender: &AnyObject) {

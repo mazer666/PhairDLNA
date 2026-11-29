@@ -377,6 +377,9 @@ guidelines require of a media server.
 | UX-018 | The user interface shall expose the status of the server as text for assistive technologies, not only as an icon. | MUST |
 | UX-019 | The user shall be able to start and stop the server, pause and resume indexing, and remove a shared folder without touching the source files. | MUST |
 | UX-020 | All user-facing strings shall be prepared for translation, and the set of supported locales shall be decided before the first release. | SHOULD |
+| UX-021 | The macOS overview shall open in a horizontal multi-column layout on a wide display and reflow into a readable single-column layout as the window narrows. | MUST |
+| UX-022 | The macOS overview shall provide a clearly labelled, accessible settings button that reveals and hides the editable server settings. | MUST |
+| UX-023 | After a setting is saved, the macOS overview shall visibly confirm success or explain the recovery action when saving fails. | MUST |
 | MB-001 | The server shall be able to run headless independently of the user interface; the interface shall reconnect and reflect the actual server state rather than a cached assumption. | MUST |
 | MB-002 | The user interface shall acknowledge every action visibly, report progress and explain errors, and shall never block its event loop with scanning, metadata or network input/output. | MUST |
 | MB-003 | The user interface shall support keyboard navigation, assistive-technology labels, scalable text, sufficient contrast and the reduced-motion preference. | MUST |

@@ -4,11 +4,11 @@ Status: In progress — the regular native macOS application, main overview, TV 
 
 Owner role: Product/Requirements
 
-Version/date: 2.80 / 2026-11-19
+Version/date: 2.83 / 2026-11-29
 Purpose: Specify the native macOS application as the primary graphical setup and administration surface.
 References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `F-14`, `F-13`, `../07-project/ROADMAP.md`, `DEC-075`, `DEC-076`, `OD-14`, `OD-15`, `OD-16`.
 
-Requirements: UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, UX-013, UX-014, UX-015, UX-016, UX-017, UX-018, UX-019, UX-020, MB-001, MB-002, MB-003, MB-004, MB-005, MB-006, MB-007, MB-008, MB-009, PLT-004
+Requirements: UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, UX-013, UX-014, UX-015, UX-016, UX-017, UX-018, UX-019, UX-020, UX-021, UX-022, UX-023, MB-001, MB-002, MB-003, MB-004, MB-005, MB-006, MB-007, MB-008, MB-009, PLT-004
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
 
@@ -123,6 +123,12 @@ from the catalogue and the configuration; the files themselves are never touched
 [DESIGN] Strings live in one resource file per locale, never inline in code, and no string is built by concatenation; a locale list is fixed before
 the first release. The native macOS app selects the first supported language from the user's preferred macOS languages; process locale variables are
 the fallback when none of those preferences is supported. The list is an open question (§12).
+
+**UX-021** — The macOS overview shall open in a horizontal multi-column layout on a wide display and reflow into a readable single-column layout as the window narrows. [DESIGN] The initial window is wide enough to show the two-column dashboard; resizing below the responsive breakpoint returns to one column, and all content remains reachable in the scroll view.
+
+**UX-022** — The macOS overview shall provide a clearly labelled, accessible settings button that reveals and hides the editable server settings. [DESIGN] The button uses a familiar system settings symbol, a localized text label, an accessibility label and a concise tooltip; it remains visible at supported window widths. The server name and port controls stay out of the overview until the user asks to see them.
+
+**UX-023** — After a setting is saved, the macOS overview shall visibly confirm success or explain the recovery action when saving fails. [DESIGN] The existing localized notice area is the feedback surface; it names successful saves and maps failures to actionable guidance without exposing raw filesystem details.
 
 **MB-001** — The server shall be able to run headless independently of the user interface; the interface shall reconnect and reflect the actual server
 state rather than a cached assumption. [DESIGN] The daemon and the application are separate processes with separate lifetimes (platform-integration
@@ -434,6 +440,8 @@ automated view-model test plus manual macOS usability protocol · Planned locati
 
 **AC-23** — *Given* the user exports a diagnostics report, *when* the report is saved or the write fails, *then* the app confirms success in the overview or explains the save error in a native alert. Requirements: PRD-014 · Verification: manual macOS usability protocol · Planned location: `qa/macos-usability-protocol.md`
 
+**AC-24** — *Given* the app opens on a wide display, *when* the main overview appears, *then* its cards are arranged in two columns and a labelled settings button is visible in the heading row. Selecting the button reveals the editable server name and port controls; selecting it again hides them. The button and its changing labels remain fully visible in each shipped locale. When the user narrows the window below the responsive breakpoint, cards reflow to one column without clipping or hiding actions. Saving a setting shows a localized success notice, and a failed save shows actionable recovery guidance. Requirements: UX-021, UX-022, UX-023, UX-017, MB-002 · Verification: automated grid-boundary test plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/src/platform/main_window/layout/grid.rs` and `qa/macos-usability-protocol.md`
+
 ## 11. Test strategy and dependencies
 
 **Test locations and their state.** The files of the first column that carry a
@@ -532,6 +540,7 @@ first-run text), F-08 and F-12 (roots, scans and the configuration the assistant
 | 2.75 / 2026-11-19 | Distinguishes a missing configuration, which may use CLI setup, from an existing invalid configuration, which must be repaired; adds five-locale regression coverage. |
 | 2.74 / 2026-11-19 | Moves the five-locale recovery-copy contract into a focused test module to keep locale coverage within the source-size target. |
 | 2.73 / 2026-11-19 | Removes unsupported installer and app-menu lifecycle instructions from the empty-library, configuration-recovery, menu and server-stopped copy in all five locales; rendered text remains NOT RUN. |
+| 2.83 / 2026-11-29 | Makes the wide two-column dashboard the initial layout and adds a labelled button for revealing editable settings, descriptive localized tooltips and visible settings-save feedback criteria (DEC-082). |
 | 2.72 / 2026-11-19 | Replaces the misleading play-button Dock icon with a high-resolution library/server mark; adds a bundle-resource regression check and real-Mac small-size icon review remains pending. |
 | 2.71 / 2026-11-19 | Refines German overview copy for natural, precise everyday wording around stopped state, media counts, folder setup, read-only behavior and TV connection; rendered copy remains NOT RUN. |
 | 2.70 / 2026-11-19 | Packages the shared-constant and boundary-test revision as a signed universal bundle; launch and rendered accessibility remain NOT RUN. |

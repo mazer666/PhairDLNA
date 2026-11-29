@@ -6,7 +6,7 @@
 /// Standard horizontal margin.
 pub(super) const MARGIN: f64 = 24.0;
 /// Threshold width at which layout shifts from 1 column to 2 columns (landscape / widescreen).
-pub(super) const TWO_COL_BREAKPOINT: f64 = 750.0;
+pub(super) const TWO_COL_BREAKPOINT: f64 = 700.0;
 /// Inner horizontal padding for card boxes.
 pub(super) const PAD: f64 = 16.0;
 /// Space between cards and sections.
@@ -65,5 +65,21 @@ impl GridLayout {
                 inner_width: col_w - 2.0 * PAD,
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{GridLayout, TWO_COL_BREAKPOINT};
+
+    #[test]
+    fn the_layout_switches_at_the_documented_width_boundary() {
+        assert!(!GridLayout::for_width(TWO_COL_BREAKPOINT - 1.0).is_two_col);
+        assert!(GridLayout::for_width(TWO_COL_BREAKPOINT).is_two_col);
+    }
+
+    #[test]
+    fn a_wide_default_window_has_two_columns() {
+        assert!(GridLayout::for_width(920.0).is_two_col);
     }
 }

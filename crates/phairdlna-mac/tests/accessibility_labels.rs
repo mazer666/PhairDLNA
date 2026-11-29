@@ -25,3 +25,12 @@ fn changing_overview_values_have_accessibility_names() {
         );
     }
 }
+
+/// The Preferences entry point exposes its purpose to VoiceOver and by tooltip.
+#[test]
+fn server_settings_button_has_a_localized_name_and_tooltip() {
+    assert!(OVERVIEW_LAYOUT.contains("strings.text(\"overview.show_settings\")"));
+    assert!(OVERVIEW_LAYOUT.contains("overview.tooltip.show_settings"));
+    assert!(OVERVIEW_LAYOUT.contains("action_image_of(&MenuAction::ToggleServerSettings)"));
+    assert!(OVERVIEW_LAYOUT.contains("self.settings_card.setHidden(!expanded)"));
+}

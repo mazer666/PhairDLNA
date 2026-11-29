@@ -2,11 +2,11 @@
 
 Status: **Draft — app process launch observed after Launch Services reset; visual/accessibility run incomplete** · Owner role: QA / Accessibility
 
-Version/date: 5.5 / 2026-11-19
+Version/date: 5.7 / 2026-11-29
 Purpose: Record repeatable observations of first launch, the native overview, read-only server settings, language selection, keyboard use and VoiceOver.  
 References: `../docs/03-features/F-15-macos-native-experience.md`, `../docs/05-quality/QUALITY-GATES.md`
 
-Requirements: `UX-002`, `UX-003`, `UX-004`, `UX-007` … `UX-009`, `UX-017`, `MB-001` … `MB-003`, `MB-006`, `MB-007`, `MB-008`
+Requirements: `UX-002`, `UX-003`, `UX-004`, `UX-007` … `UX-009`, `UX-017`, `UX-021` … `UX-023`, `MB-001` … `MB-003`, `MB-006`, `MB-007`, `MB-008`
 
 ## 1. Test record
 
@@ -69,6 +69,8 @@ Expected: live state replaces the checking state; loss of the server clears its 
 13. Resize Preferences to its minimum size and larger. Confirm the General, Expert and About tab area follows the window, vertical scrolling remains available, and all values remain reachable at 100%, 150% and 200%.
 14. Assess the overview at its default size as a first-time, non-technical user. The server state must be the first thing noticed; folders, TV instructions and activity must read in the documented order. Confirm the window uses native macOS appearance, restrained system colors and whitespace, with no decorative cards, gradients or extra always-visible technical panels. Confirm the disabled setup control and its recovery notice are legible, and the notice makes the supported next step clear without suggesting that the control can be used.
 15. Inspect the app icon in Finder and the Dock at normal and small sizes. Confirm the library/server symbol remains recognizable, has no play-button meaning, and the macOS rounded mask does not clip any artwork.
+16. At first launch on the default wide window, confirm the dashboard uses two columns and the settings button is visible beside the heading while the editable settings are collapsed. Check its text, gear symbol, tooltip and VoiceOver label in each shipped locale, including the longest translated labels. Open and close the settings panel with the button, then resize the overview below 700 points wide and confirm the cards reflow to one column while all actions remain reachable.
+17. Save a valid server setting and confirm a localized success notice appears in the overview. Repeat with a controlled write failure and confirm the notice explains a recovery step without exposing a raw filesystem path or error.
 
 Expected: the window has one clear visual priority and preserves the simple four-area reading order without crowding. Every control has a useful spoken label; the changing overview values are announced with their localized names (server status, library, shared folders, TV connection help, current activity and notice); status is available as text; the layout stays usable at all three app text sizes. Do not infer appearance or accessibility from source code alone: record the observed result.
 
@@ -76,6 +78,7 @@ Expected: the window has one clear visual priority and preserves the simple four
 
 | Version/date | Change |
 | --- | --- |
+| 5.7 / 2026-11-29 | Adds manual acceptance for the wide default dashboard, responsive one-column fallback, editable settings toggle and settings-save feedback (DEC-082). |
 | 5.5 / 2026-11-19 | Confirms the post-reset PhairDLNA overview is visible in a fresh screenshot and records its displayed running state and library count. |
 | 5.4 / 2026-11-19 | Records successful Launch Services process submission after the reported reset/restart; window rendering and accessibility remain unverified. |
 | 5.3 / 2026-11-19 | Records that non-deleting `lsregister -apps user -v` also exited successfully without restoring the missing user database path or enabling app launch. |

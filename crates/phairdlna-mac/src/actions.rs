@@ -34,6 +34,8 @@ pub enum MenuAction {
     RemoveMediaFolder,
     /// Open the selected media folder directly in Finder.
     RevealSelectedFolder,
+    /// Show or hide the editable server settings in the overview.
+    ToggleServerSettings,
     /// Leave the application; the server keeps running.
     Quit,
 }
@@ -59,6 +61,7 @@ impl MenuAction {
             Self::SaveSettings => 11,
             Self::RemoveMediaFolder => 12,
             Self::RevealSelectedFolder => 13,
+            Self::ToggleServerSettings => 14,
         }
     }
 
@@ -82,6 +85,7 @@ impl MenuAction {
             11 => Some(Self::SaveSettings),
             12 => Some(Self::RemoveMediaFolder),
             13 => Some(Self::RevealSelectedFolder),
+            14 => Some(Self::ToggleServerSettings),
             _ => None,
         }
     }
@@ -105,6 +109,7 @@ mod tests {
             MenuAction::SaveSettings,
             MenuAction::RemoveMediaFolder,
             MenuAction::RevealSelectedFolder,
+            MenuAction::ToggleServerSettings,
             MenuAction::Quit,
             MenuAction::TogglePresentation,
             MenuAction::ExportDiagnostics,
@@ -123,7 +128,6 @@ mod tests {
     fn an_unknown_number_is_nothing() {
         assert_eq!(MenuAction::from_tag(0), None);
         assert_eq!(MenuAction::from_tag(99), None);
-        assert_eq!(MenuAction::from_tag(14), None);
         assert_eq!(MenuAction::from_tag(15), None);
     }
 }
