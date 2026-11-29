@@ -59,10 +59,13 @@ release gates are cleared. See [project status](STATUS.md) and
 - [ ] Reconcile the four built-in client profile records in `crates/phairdlna-core/src/profile.rs`
       with the current `trial-*` evidence IDs, or remove unsupported records. Their
       present `row-*` pointers do not resolve in `qa/device-matrix.toml`.
-- [ ] Resolve the OD-16 implementation gap: the app currently writes server name/port
-      directly to the existing config file, while DEC-079 specifies authenticated API
-      updates followed by controlled restart. Review and verify the approved write and
-      activation boundary before claiming settings are effective.
+- [ ] Review and verify the macOS configuration write and activation boundary against
+      DEC-079/OD-16. The overview writes server name/port and the expert Preferences form
+      atomically update the local config while the server is stopped; saved values take
+      effect on the next start. The expert editor additionally compares its baseline,
+      validates the full config and reserves the configured media port. The approved
+      authenticated API/restart design and remaining security evidence still require
+      reconciliation before claiming the full OD-16 lifecycle is accepted.
 - [ ] Re-review code changed after the 2026-11-26 M4.5 security review, complete the
       OD-15 selected-folder/sibling-denial/revocation experiment, and resolve any remaining
       parser isolation and network/resource risks. The existing review and automated

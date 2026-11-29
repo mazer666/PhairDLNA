@@ -33,8 +33,9 @@ the owner-published prerelease
 [v0.1.0-alpha.1](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.1),
 which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
 The old Git tag ref was removed on 2026-11-29. Before the alpha.58 publication,
-`v0.1.0-alpha.53` through `v0.1.0-alpha.57` were retained. The alpha.57 release note
-records the earlier owner-directed exception and open acceptance checklist.
+`v0.1.0-alpha.53` through `v0.1.0-alpha.57` were retained. After publishing alpha.58,
+remove `v0.1.0-alpha.53` and retain only `v0.1.0-alpha.54` through `v0.1.0-alpha.58`.
+The alpha.57 release note records the earlier owner-directed exception and open acceptance checklist.
 The owner directed publication of `v0.1.0-alpha.58` on 2026-11-29, explicitly accepting
 a non-notarized macOS alpha despite the open evidence checklist. This exception applies
 to this alpha only; it does not claim the technical release criteria are complete.

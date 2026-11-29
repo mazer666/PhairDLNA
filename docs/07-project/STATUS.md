@@ -15,7 +15,7 @@ Owner role: Lead / Project Manager
 > checklist remains open; this UI evidence does not close its security, physical-device,
 > soak, provenance or installation blockers.
 
-> **Alpha 0.1.0-alpha.58 source candidate (2026-11-29).** The Preferences expert tab
+> **Alpha 0.1.0-alpha.58 publication evidence (2026-11-29, commit `35f04d3`).** The Preferences expert tab
 > groups global settings by topic, with native boolean switches, translated help,
 > tooltips and inline save/error status. It validates the full config, requires explicit
 > confirmation, probes and reserves the configured media port during the atomic save,
@@ -26,8 +26,13 @@ Owner role: Lead / Project Manager
 > contain 351 rows and independent source review found no blocker in the configured-port
 > guard. Per-folder overrides remain outside the UI; `serve --port` overrides and an
 > external writer racing compare-and-save are documented limits. Manual rendered GUI,
-> resizing, keyboard and VoiceOver checks remain `NOT RUN`; binary package evidence will
-> be appended after release packaging.
+> resizing, keyboard and VoiceOver checks remain `NOT RUN`. The universal app and CLI,
+> arm64 CLI, DMG, app ZIP, source archive, 137-component SBOM, licence and SHA-256 list
+> were built for the `v0.1.0-alpha.58` release. The app contains arm64/x86_64 slices,
+> passed strict ad-hoc signature verification, and `hdiutil verify` accepted the DMG;
+> both CLI binaries report `0.1.0-alpha.58`. The app is not Developer ID signed or
+> notarized. No Linux package was built because Docker was unavailable. These checks do
+> not establish Gatekeeper, install/recovery or GUI acceptance.
 
 > **Alpha 0.1.0-alpha.57 release evidence (2026-11-29).** The owner-directed candidate
 > uses matching workspace, CLI and macOS bundle versions. `./scripts/local-ci.sh` passed
@@ -79,9 +84,10 @@ Owner role: Lead / Project Manager
 > after that review and OD-15 service/folder-access evidence remain open. Release blockers
 > also include unresolved built-in client-profile evidence pointers, provenance/source-offer
 > completion, full installation validation and macOS onboarding/accessibility acceptance.
-> Developer ID signing is the owner-directed release path (DEC-083), but the checked Mac
-> currently has no valid signing identity or notarytool profile. Current HEAD is not ready
-> for release.
+> At this historical snapshot the checked Mac had no valid signing identity or
+> notarytool profile. The later signing evidence update above records the Apple
+> Development identity found on 2026-11-29; Developer ID and notarization remain open.
+> Current HEAD is not ready for a production release.
 
 > **macOS start failure follow-up (2026-11-19).** I rebuilt the normal universal app at
 > `target/bundle/PhairDLNA.app`; it now contains the current icon reference and executable,
