@@ -40,9 +40,20 @@ authorization, while all technical release criteria and exact version alignment 
 apply.
 
 Under **DEC-083**, the next macOS release is to use Developer ID signing and notarization.
-The current build Mac has no valid code-signing identity; the checked `PhairDLNA`
-notarytool profile name is also unavailable. A local ad-hoc signature is packaging
-evidence only and does not satisfy this release requirement. See the current
+The Mac currently has an Apple Development identity, which successfully signed a
+universal bundle but was rejected by Gatekeeper. No Developer ID Application identity
+or `PhairDLNA` notarytool profile is available. The guarded
+`scripts/release-macos-app.sh` performs the Developer ID build, notarization submission,
+stapling, validation and checksum once credentials are provisioned.
+
+To provision them, create a **Developer ID Application** certificate for team
+`55R92LU54X` in the Apple Developer account (or Xcode Accounts → Manage Certificates),
+install it in the login Keychain, then confirm it appears in
+`security find-identity -v -p codesigning`. Store notarization credentials locally in
+Keychain with `xcrun notarytool store-credentials PhairDLNA --apple-id <Apple-ID> --team-id 55R92LU54X`;
+`notarytool` prompts securely for the app-specific password. An App Store Connect API
+key may be used instead. Do not put passwords or private keys in the repository or chat.
+Then run `./scripts/release-macos-app.sh`. See the current
 [release checklist](../07-project/RELEASE-BLOCKERS.md).
 
 ---

@@ -15,6 +15,14 @@ Owner role: Lead / Project Manager
 > checklist remains open; this UI evidence does not close its security, physical-device,
 > soak, provenance or installation blockers.
 
+> **Signing evidence update (2026-11-29).** `security find-identity -v -p codesigning` now
+> reports one valid `Apple Development: volker.kowarsch@gmail.com (YJBJ4A7998)` identity.
+> `./scripts/package-macos-app.sh` built a universal arm64/x86_64 app, signed it with
+> hardened runtime and timestamp, and passed `codesign --verify --deep --strict`;
+> `codesign -dv` confirms the Apple Development chain. Gatekeeper assessment rejected
+> this bundle, and `xcrun notarytool history --keychain-profile PhairDLNA` found no
+> credential profile. Developer ID distribution signing and notarization are still open.
+
 > **Historical verification snapshot (2026-11-19).** The complete local CI run completed all 11
 > quality gates successfully after the F-13 direction update, visual-review protocol,
 > German overview-copy refinements, F-14 token-module split, F-15 icon integration and

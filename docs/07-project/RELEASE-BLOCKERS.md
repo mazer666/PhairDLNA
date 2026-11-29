@@ -43,11 +43,16 @@ release gates are cleared. See [project status](STATUS.md) and
       installation and manual macOS acceptance remain separate open blockers below.
 - [ ] Complete the source-distribution offer and review notices/provenance,
       third-party license obligations and final dependency set.
-- [ ] Make the Developer ID Application identity and notarization credentials available
+- [ ] Make a **Developer ID Application** identity and notarization credentials available
       to the release environment, then build, sign, notarize and verify the final macOS
-      artefacts under DEC-083. The current Mac reports zero valid code-signing identities
-      and no `PhairDLNA` notarytool Keychain profile; Apple Developer Program enrollment
-      alone does not supply these local credentials.
+      artefacts under DEC-083. On 2026-11-29 the Mac reported one valid identity,
+      `Apple Development: volker.kowarsch@gmail.com (YJBJ4A7998)`, and the universal app
+      bundle built and passed strict signature verification with that certificate. This
+      is development-signing evidence only: no Developer ID Application identity was
+      listed, Gatekeeper assessment rejected the bundle, and `notarytool history` found
+      no `PhairDLNA` Keychain profile. `scripts/release-macos-app.sh` now enforces the
+      Developer ID + notary profile requirements and performs submit, staple, validation
+      and checksum steps. Provisioning credentials and running that release script remain open.
 - [ ] Expand physical-device coverage to the remaining priority client families; the
       Samsung and LG trials do not establish broad compatibility.
 - [ ] Reconcile the four built-in client profile records in `crates/phairdlna-core/src/profile.rs`
