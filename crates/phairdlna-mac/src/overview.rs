@@ -113,7 +113,10 @@ fn folder_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
             if root.mounted {
                 root.name.clone()
             } else {
-                strings.format("menu.status.root_missing", &[("name", &root.name)])
+                strings.format(
+                    "overview.folder_disconnected_message",
+                    &[("name", &root.name)],
+                )
             }
         })
         .collect::<Vec<_>>()
@@ -148,6 +151,34 @@ fn connection_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
     }
 }
 
+fn format_scan_activity(
+    strings: &Strings,
+    progress: Option<&crate::model::ScanProgressInfo>,
+) -> String {
+    let Some(info) = progress else {
+        return strings.text("overview.activity_scanning").to_owned();
+    };
+    match (&info.current_folder, info.processed_items) {
+        (Some(folder), Some(count)) => {
+            let count_str = count.to_string();
+            strings.format(
+                "overview.activity_scanning_detail",
+                &[("folder", folder), ("count", &count_str)],
+            )
+        }
+        (Some(folder), None) => {
+            strings.format("overview.activity_scanning_folder", &[("folder", folder)])
+        }
+        (None, Some(count)) => {
+            let count_str = count.to_string();
+            strings.format("overview.activity_scanning_count", &[("count", &count_str)])
+        }
+        (None, None) => strings
+            .text("overview.activity_scanning_indeterminate")
+            .to_owned(),
+    }
+}
+
 fn activity_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
     if snapshot.state == ServerState::Checking {
         return strings.text("overview.activity_checking").to_owned();
@@ -157,7 +188,10 @@ fn activity_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
     }
     let mut lines = Vec::new();
     if snapshot.state == ServerState::Scanning {
-        lines.push(strings.text("overview.activity_scanning").to_owned());
+        lines.push(format_scan_activity(
+            strings,
+            snapshot.scan_progress.as_ref(),
+        ));
     }
     let shown_transfers = snapshot
         .transfers

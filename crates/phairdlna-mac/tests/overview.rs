@@ -95,14 +95,15 @@ fn a_running_view_lists_every_folder_and_marks_a_missing_volume() {
     assert!(content.library.contains('9'));
     assert!(content.folders.contains("Music"));
     assert!(content.folders.contains("Films"));
-    assert_eq!(
-        content.folders.lines().nth(1),
-        Some(
-            strings()
-                .format("menu.status.root_missing", &[("name", "Films")])
-                .as_str()
-        )
-    );
+    assert!(content
+        .folders
+        .contains("Media items in this folder are currently unavailable"));
+    assert!(content
+        .folders
+        .contains("Reconnect the storage drive and select Rescan"));
+    let second_line = content.folders.lines().nth(1).unwrap();
+    assert!(second_line
+        .starts_with(&strings().format("menu.status.root_missing", &[("name", "Films")])));
 }
 
 #[test]
@@ -160,4 +161,45 @@ fn unavailable_tv_discovery_keeps_the_server_address_visible() {
         ],
     );
     assert_eq!(content.connection, expected);
+}
+
+#[test]
+fn scanning_view_with_progress_details_formats_folder_and_count() {
+    let strings = strings();
+    let snapshot = ServerSnapshot {
+        state: ServerState::Scanning,
+        scan_progress: Some(phairdlna_mac::model::ScanProgressInfo {
+            current_folder: Some("ActionMovies".to_owned()),
+            processed_items: Some(154),
+            phase: Some("indexing".to_owned()),
+        }),
+        ..ServerSnapshot::default()
+    };
+
+    let content = overview_content(&strings, &snapshot);
+    assert_eq!(content.state, strings.text("overview.state.scanning"));
+    assert!(content.activity.contains("ActionMovies"));
+    assert!(content.activity.contains("154"));
+    assert!(content.activity.contains("processed"));
+}
+
+#[test]
+fn scanning_view_with_unknown_extent_shows_indeterminate_message() {
+    let strings = strings();
+    let snapshot = ServerSnapshot {
+        state: ServerState::Scanning,
+        scan_progress: Some(phairdlna_mac::model::ScanProgressInfo {
+            current_folder: None,
+            processed_items: None,
+            phase: None,
+        }),
+        ..ServerSnapshot::default()
+    };
+
+    let content = overview_content(&strings, &snapshot);
+    assert_eq!(content.state, strings.text("overview.state.scanning"));
+    assert_eq!(
+        content.activity,
+        strings.text("overview.activity_scanning_indeterminate")
+    );
 }

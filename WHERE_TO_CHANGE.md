@@ -188,6 +188,7 @@
 | `crates/phairdlna-mac/tests/support/mod.rs`, `crates/phairdlna-mac/tests/support/locale_contract.rs` | The reader of application source strings and the canonical locale-key/literal allowlists used by the F-15 locale checks | F-15 |
 | `crates/phairdlna-mac/tests/strings/recovery_copy.rs` | Checks translated first-run and stopped-server recovery text against unavailable installer and app-control claims | F-15 |
 | `qa/macos-usability-protocol.md` | Manual setup, keyboard, VoiceOver, text-size and read-only configuration acceptance protocol | F-15 |
+| `qa/evidence/macos-state-matrix.md` | Recorded macOS state matrix, visual hierarchy, keyboard focus order and VoiceOver labels | F-15 |
 | `qa/evidence/macos-27.2.1-overview-offline-before-fix.png` | Isolated preview screenshot documenting the offline overview issues observed before their source correction | F-15 |
 | `qa/macos-service-access-protocol.md` | Real-Mac experiment for service identity, selected-folder scope, revocation and Local Network behavior | OD-15, F-22 AC-14 |
 | `scripts/` | Repository gates and the requirement-view generator | F-19 |

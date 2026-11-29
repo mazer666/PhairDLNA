@@ -102,6 +102,19 @@ pub struct ServerSnapshot {
     pub listener_state: Option<String>,
     /// The last recovery event (LIFE-009).
     pub last_recovery_event: Option<String>,
+    /// Active library scan progress, if known.
+    pub scan_progress: Option<ScanProgressInfo>,
+}
+
+/// Progress details for an active or ongoing library scan.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct ScanProgressInfo {
+    /// The folder currently being scanned, if known.
+    pub current_folder: Option<String>,
+    /// The number of items processed so far, if known.
+    pub processed_items: Option<u64>,
+    /// The scan phase (e.g., discovering, indexing, finalizing).
+    pub phase: Option<String>,
 }
 
 impl ServerSnapshot {
