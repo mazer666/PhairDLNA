@@ -46,14 +46,19 @@ or `PhairDLNA` notarytool profile is available. The guarded
 `scripts/release-macos-app.sh` performs the Developer ID build, notarization submission,
 stapling, validation and checksum once credentials are provisioned.
 
-To provision them, create a **Developer ID Application** certificate for team
-`55R92LU54X` in the Apple Developer account (or Xcode Accounts → Manage Certificates),
-install it in the login Keychain, then confirm it appears in
+To provision them, an **Account Holder** creates a **Developer ID Application**
+certificate for team `55R92LU54X` in Apple Developer → Certificates, Identifiers &
+Profiles. Create the CSR in Keychain Access (Certificate Assistant → Request a
+Certificate from a Certificate Authority, then choose “Saved to disk”), upload it when
+creating the Developer ID certificate, download Apple’s `.cer` and open it to install
+it in the login Keychain. Apple’s [certificate instructions](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)
+cover this flow. Confirm the identity appears in
 `security find-identity -v -p codesigning`. Store notarization credentials locally in
 Keychain with `xcrun notarytool store-credentials PhairDLNA --apple-id <Apple-ID> --team-id 55R92LU54X`;
 `notarytool` prompts securely for the app-specific password. An App Store Connect API
 key may be used instead. Do not put passwords or private keys in the repository or chat.
-Then run `./scripts/release-macos-app.sh`. See the current
+Then run `./scripts/release-macos-app.sh`. Apple documents [notarytool credential
+storage](https://developer.apple.com/documentation/technotes/tn3147-migrating-to-the-latest-notarization-tool). See the current
 [release checklist](../07-project/RELEASE-BLOCKERS.md).
 
 ---
