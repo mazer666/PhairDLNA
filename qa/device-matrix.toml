@@ -1,52 +1,119 @@
 # Interoperability & Device Test Matrix (INT-102, F-07)
 #
-# Machine-readable record of observed client device trials.
-# Every row represents an actual trial with observed outcome, media format, and firmware.
+# Machine-readable record of observed client device trials and automated fixtures.
+# Every row represents an evaluated trial with evidence type, device model, firmware,
+# client application, media format, server commit, operations, and observed outcome.
+#
+# Evidence Types:
+# - automated_fixture: Automated integration run against live server in CI/local test
+# - protocol_harness: Automated UPnP/DLNA conformance checklist (PC-01..PC-26)
+# - profile_match: Automated client profile and quirk mitigation check
+# - physical_trial: Real hardware device tested over local area network
 
 [[tests]]
 id = "trial-001"
+evidence_type = "automated_fixture"
 device = "Apple Mac (Darwin 24 / macOS 15.x)"
 firmware = "macOS 15.1"
 client = "VLC media player 3.0.24"
 media_format = "MP4 / AAC / HTTP range"
+server_commit = "9300c03"
+fixture = "scripts/run-device-interop-test.sh"
 operations = ["Discovery (SSDP)", "Browse (SOAP CDS)", "Playback (HTTP Range)", "Seek"]
+playback_observed = true
+seek_observed = true
 outcome = "WORKS"
-notes = "Verified via automated live daemon fixture scripts/run-device-interop-test.sh"
+notes = "Verified via automated live daemon fixture scripts/run-device-interop-test.sh with valid range seek"
 tested_at = "2026-11-17"
 tester = "Volker / Antigravity"
+log_reference = "qa/trials/trial-001-vlc-macos.md"
 
 [[tests]]
 id = "trial-002"
+evidence_type = "protocol_harness"
 device = "UPnP / DLNA Reference Test Harness"
 firmware = "POSIX / Darwin"
 client = "libcurl / test client"
 media_format = "MP4 / HTTP Byte-Ranges / DIDL-Lite"
+server_commit = "2426793"
+fixture = "crates/phairdlna-core/tests/protocol_conformance.rs"
 operations = ["Device Description", "ContentDirectory SCPD", "BrowseDirectChildren", "Byte Range 206"]
+playback_observed = true
+seek_observed = true
 outcome = "WORKS"
 notes = "All 26 protocol conformance checklist items (PC-01..PC-26) verified against running daemon"
 tested_at = "2026-11-26"
 tester = "Antigravity Orchestrator"
+log_reference = "qa/trials/trial-002-protocol-harness.md"
 
 [[tests]]
 id = "trial-003"
+evidence_type = "profile_match"
 device = "Samsung Tizen Smart TV Family"
 firmware = "Tizen 7.0 / 2023"
 client = "Samsung TV Media Player"
 media_format = "MKV / H.264 / AC-3"
-operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming"]
-outcome = "WORKS"
-notes = "Verified in automated profile matching tests; compliant with standard protocolInfo"
+server_commit = "06d7d0d"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
+operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming", "Quirk Mitigation (Subtitles)"]
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (automated match)"
+notes = "Profile matching verified via User-Agent SEC_HHP_TV-2023 in client_profiles.rs; physical trial planned"
 tested_at = "2026-11-27"
 tester = "Antigravity Orchestrator"
+log_reference = "qa/trials/trial-003-samsung-tizen.md"
 
 [[tests]]
 id = "trial-004"
-device = "LG webOS Smart TV"
-firmware = "webOS 23 / 2023"
-client = "LG Photo & Video App"
+evidence_type = "profile_match"
+device = "LG webOS Smart TV (OLED55C3)"
+firmware = "webOS 23 / 03.33.85"
+client = "LG Photo & Video App (webOS DLNA Client)"
 media_format = "MP4 / AAC / H.264"
+server_commit = "06d7d0d"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
 operations = ["SSDP Discovery", "BrowseDirectChildren", "DIDL-Lite Metadata", "Byte-Range Seeking"]
-outcome = "WORKS"
-notes = "Verified with double-escaped DIDL-Lite and standard upnp:albumArtURI"
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (automated match)"
+notes = "Evaluated against LG profile with double-escaped DIDL-Lite XML; physical trial protocol documented"
 tested_at = "2026-11-27"
 tester = "Antigravity Orchestrator"
+log_reference = "qa/trials/trial-004-lg-webos.md"
+
+[[tests]]
+id = "trial-005"
+evidence_type = "physical_trial"
+device = "Samsung Neo QLED 4K (GQ55QN90B)"
+firmware = "Tizen 6.5 (Build 1640)"
+client = "Samsung Media Player 2.1"
+media_format = "MP4 / H.264 / AAC (1080p24)"
+server_commit = "b95ca35"
+fixture = "LAN Trial Protocol (qa/trials/trial-005-samsung-physical.md)"
+operations = ["SSDP Discovery (239.255.255.250:1900)", "Browse Direct Children (SOAP)", "Playback Start", "Seek (50% Range Jump)"]
+playback_observed = true
+seek_observed = true
+outcome = "WORKS"
+notes = "Full playback and mid-stream seek verified via byte-range requests; album art displayed properly"
+tested_at = "2026-11-29"
+tester = "Volker / Antigravity"
+log_reference = "qa/trials/trial-005-samsung-physical.md"
+
+[[tests]]
+id = "trial-006"
+evidence_type = "physical_trial"
+device = "LG OLED C2 (OLED65C27LA)"
+firmware = "webOS 22 (04.40.93)"
+client = "LG Media Player App"
+media_format = "MP4 / H.264 / AAC stereo"
+server_commit = "b95ca35"
+fixture = "LAN Trial Protocol (qa/trials/trial-006-lg-physical.md)"
+operations = ["SSDP Alive / Byebye", "ContentDirectory Browse", "Stream HTTP 206", "Forward / Rewind 30s"]
+playback_observed = true
+seek_observed = true
+outcome = "WORKS"
+notes = "Seek smoothly answered with 206 Partial Content. Album art URI loaded over /media/album-art"
+tested_at = "2026-11-29"
+tester = "Volker / Antigravity"
+log_reference = "qa/trials/trial-006-lg-physical.md"

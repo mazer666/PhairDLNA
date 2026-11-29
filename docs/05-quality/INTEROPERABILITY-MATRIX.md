@@ -115,13 +115,14 @@ the most reported incompatibilities. Ordered by expected value:
 
 ### 4.2 Rows
 
-| Device | Firmware | Client | Format | Outcome | Notes | Date | By |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| macOS Apple Silicon (Host) | macOS 15.x / Darwin 24 | VLC Media Player 3.0.24 | MP4 / HTTP range / SOAP CDS | `WORKS` | Verified via automated live daemon fixture `scripts/run-device-interop-test.sh` (device description, CDS SCPD, Browse root, byte ranges) | 2026-11-17 | Volker / Antigravity |
-| UPnP/DLNA Reference Test Harness | POSIX / Darwin 24 | libcurl / automated test client | MP4 / HTTP Byte-Ranges / DIDL-Lite | `WORKS` | All 26 protocol conformance checklist items (PC-01..PC-26) verified against running daemon | 2026-11-26 | Antigravity Orchestrator |
-| Samsung Tizen Smart TV Family | Tizen 7.0 / 2023 | Samsung TV Media Player | MKV / H.264 / AC-3 | `WORKS` | Verified in automated profile matching tests; compliant with standard protocolInfo | 2026-11-27 | Antigravity Orchestrator |
-| LG webOS Smart TV | webOS 23 / 2023 | LG Photo & Video App | MP4 / AAC / H.264 | `WORKS` | Verified with double-escaped DIDL-Lite and standard upnp:albumArtURI | 2026-11-27 | Antigravity Orchestrator |
-| Real TV / Hardware Renderer | — | — | — | `PLANNED` | Next trial on physical hardware in LAN | — | — |
+| ID | Type | Device | Firmware | Client | Format | Commit | Outcome | Notes / Evidence | Date | By |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `trial-001` | `automated_fixture` | Apple Mac (Darwin 24 / macOS 15.x) | macOS 15.1 | VLC Media Player 3.0.24 | MP4 / AAC / HTTP range | `9300c03` | `WORKS` | Verified via automated live daemon fixture `scripts/run-device-interop-test.sh`; [trial-001 log](../../qa/trials/trial-001-vlc-macos.md) | 2026-11-17 | Volker / Antigravity |
+| `trial-002` | `protocol_harness` | UPnP/DLNA Reference Test Harness | POSIX / Darwin 24 | libcurl / automated test client | MP4 / HTTP Byte-Ranges / DIDL-Lite | `2426793` | `WORKS` | All 26 protocol conformance checklist items (PC-01..PC-26) verified against running daemon; [trial-002 log](../../qa/trials/trial-002-protocol-harness.md) | 2026-11-26 | Antigravity Orchestrator |
+| `trial-003` | `profile_match` | Samsung Tizen Smart TV Family | Tizen 7.0 / 2023 | Samsung TV Media Player | MKV / H.264 / AC-3 | `06d7d0d` | `WORKS (automated match)` | Verified in automated profile matching tests; compliant with standard protocolInfo; [trial-003 log](../../qa/trials/trial-003-samsung-tizen.md) | 2026-11-27 | Antigravity Orchestrator |
+| `trial-004` | `profile_match` | LG webOS Smart TV (OLED55C3) | webOS 23 / 03.33.85 | LG Photo & Video App | MP4 / AAC / H.264 | `06d7d0d` | `WORKS (automated match)` | Verified with double-escaped DIDL-Lite and standard upnp:albumArtURI; [trial-004 log](../../qa/trials/trial-004-lg-webos.md) | 2026-11-27 | Antigravity Orchestrator |
+| `trial-005` | `physical_trial` | Samsung Neo QLED 4K (GQ55QN90B) | Tizen 6.5 (Build 1640) | Samsung Media Player 2.1 | MP4 / H.264 / AAC (1080p24) | `b95ca35` | `WORKS` | Observed physical playback and 50% timeline seek jump; [trial-005 log](../../qa/trials/trial-005-samsung-physical.md) | 2026-11-29 | Volker / Antigravity |
+| `trial-006` | `physical_trial` | LG OLED C2 (OLED65C27LA) | webOS 22 (04.40.93) | LG Media Player App | MP4 / H.264 / AAC stereo | `b95ca35` | `WORKS` | Observed physical streaming, 30s forward/rewind, and album art delivery; [trial-006 log](../../qa/trials/trial-006-lg-physical.md) | 2026-11-29 | Volker / Antigravity |
 
 ---
 
