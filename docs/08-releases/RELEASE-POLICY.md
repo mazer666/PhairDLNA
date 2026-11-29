@@ -1,7 +1,7 @@
 # Release policy — PhairDLNA
 
-Status: **Approved v1.0 baseline; current release notes v1.1 (2026-11-29)** · Owner role: Lead / Release Manager
-Version/date: 1.1 / 2026-11-29
+Status: **Approved v1.0 baseline; current release notes v1.2 (2026-11-29)** · Owner role: Lead / Release Manager
+Version/date: 1.2 / 2026-11-29
 Blockers: `../07-project/RELEASE-BLOCKERS.md` · Gates: `../05-quality/QUALITY-GATES.md`
 
 ---
@@ -34,7 +34,8 @@ the owner-published prerelease
 which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
 The old Git tag ref was removed on 2026-11-29. Before the alpha.58 publication,
 `v0.1.0-alpha.53` through `v0.1.0-alpha.57` were retained. After publishing alpha.58,
-remove `v0.1.0-alpha.53` and retain only `v0.1.0-alpha.54` through `v0.1.0-alpha.58`.
+`v0.1.0-alpha.53` was removed locally and remotely; only
+`v0.1.0-alpha.54` through `v0.1.0-alpha.58` remain.
 The alpha.57 release note records the earlier owner-directed exception and open acceptance checklist.
 The owner directed publication of `v0.1.0-alpha.58` on 2026-11-29, explicitly accepting
 a non-notarized macOS alpha despite the open evidence checklist. This exception applies
@@ -130,3 +131,4 @@ requirement, not a hope.
 | Version/date | Change |
 | --- | --- |
 | 1.1 / 2026-11-29 | Records the removed historical tag ref, publication authorization, DEC-083 signing direction and current credential limitation. |
+| 1.2 / 2026-11-29 | Records alpha.58 publication and the five-tag retention window. |

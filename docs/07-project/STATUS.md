@@ -32,7 +32,11 @@ Owner role: Lead / Project Manager
 > passed strict ad-hoc signature verification, and `hdiutil verify` accepted the DMG;
 > both CLI binaries report `0.1.0-alpha.58`. The app is not Developer ID signed or
 > notarized. No Linux package was built because Docker was unavailable. These checks do
-> not establish Gatekeeper, install/recovery or GUI acceptance.
+> not establish Gatekeeper, install/recovery or GUI acceptance. The prerelease and all
+> eight assets are published at
+> [GitHub v0.1.0-alpha.58](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.58).
+> Tags `v0.1.0-alpha.54` through `v0.1.0-alpha.58` are the five retained tags;
+> `v0.1.0-alpha.53` was deleted locally and remotely after publication.
 
 > **Alpha 0.1.0-alpha.57 release evidence (2026-11-29).** The owner-directed candidate
 > uses matching workspace, CLI and macOS bundle versions. `./scripts/local-ci.sh` passed
