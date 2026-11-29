@@ -149,7 +149,7 @@
 | `crates/phairdlna-mac/src/onboarding.rs` | Pure first-run configuration decisions and recovery-notice selection | F-15 |
 | `crates/phairdlna-mac/src/overview.rs` | Localized state-dependent content for the native server overview | F-15 |
 | `crates/phairdlna-mac/src/menu.rs`, `crates/phairdlna-mac/src/menu/sections.rs` | Menu state and the folder, playback and action groups | F-15 |
-| `crates/phairdlna-mac/src/app.rs`, `crates/phairdlna-mac/src/app/state.rs`, `crates/phairdlna-mac/src/app/actions.rs`, `crates/phairdlna-mac/src/app/folders.rs` | App state and wiring, server-state transitions, menu-action handling, and read-only shared-folder actions | F-15 |
+| `crates/phairdlna-mac/src/app.rs`, `crates/phairdlna-mac/src/app/state.rs`, `crates/phairdlna-mac/src/app/actions.rs`, `crates/phairdlna-mac/src/app/folders.rs` | App state and wiring, server-state transitions, menu-action handling, and stopped-state-guarded shared-folder actions | F-15 |
 | `crates/phairdlna-mac/src/actions.rs` | What the entries of the menu do | F-15 |
 | `crates/phairdlna-mac/src/worker.rs` | The thread that talks to the administration surface | F-15 |
 | `crates/phairdlna-mac/src/preferences.rs` | App-owned preferences: presentation mode and text size, stored separately from server configuration | F-15 |
@@ -168,6 +168,7 @@
 | `crates/phairdlna-mac/src/platform/main_window.rs` | The native overview window lifecycle and controls | F-15 |
 | `crates/phairdlna-mac/src/platform/main_window/layout/` | Responsive card-based dashboard layout, wide default, editable settings toggle, grid calculation (`grid.rs`), card placement (`placement.rs`) and dynamic text reflow (`reflow.rs`) | F-15, UX-020 … UX-023 |
 | `crates/phairdlna-mac/src/app/settings.rs` | Direct server settings management (device name, HTTP port) and atomic persistence | F-12, F-15 |
+| `crates/phairdlna-mac/src/app/expert_settings.rs` | Typed expert configuration draft, field parsing and complete-candidate validation | F-12, F-15 |
 | `crates/phairdlna-mac/src/platform/main_menu.rs` | The native application main menu bar at top-left (App, File, Window menus) | F-15 |
 | `crates/phairdlna-mac/src/platform/main_window/layout.rs`, `crates/phairdlna-mac/src/platform/main_window/layout/reflow.rs`, `crates/phairdlna-mac/src/platform/main_window/layout/controls.rs` | Overview controls, interactive server steering, localized accessibility names and responsive vertical reflow | F-15 |
 | `crates/phairdlna-mac/src/platform/main_window/layout/geometry.rs` | Pure document-height calculation that centers short content and preserves scroll height for long content | F-15 |
@@ -179,8 +180,11 @@
 | `crates/phairdlna-mac/src/platform/preferences_window/general.rs` | General preferences tab with read-only server values and shared folders | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/roots.rs` | Read-only media-root presentation in preferences | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/controls.rs` | Preference controls and standard text placement in preferences | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/expert.rs` | Localized native expert settings form, help tooltips, stopped-server confirmation and save action | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/expert/build.rs` | Responsive expert editor sections, translated help layout and inline save status | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/tabs.rs` | Resizable outer viewport and tab construction for general, expert and About preferences | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window.rs`, `crates/phairdlna-mac/src/platform/about_tab.rs` | Preferences window lifecycle and About tab | F-15 |
+| `crates/phairdlna-mac/tests/expert_settings.rs` | Typed-field, validation, stopped-state, confirmation, conflict and persistence checks for the expert editor | F-12, F-15 |
 | `crates/phairdlna-mac/src/platform/bridge/selectors.rs` | Mapping from application actions to the AppKit selectors implemented by the bridge | F-15 |
 | `crates/phairdlna-mac/src/platform/bridge/menu_items.rs` | Disabled status rows for non-action menu information | F-15 |
 | `crates/phairdlna-mac/resources/` | Localized UI text, bundle metadata, the app-icon source artwork (`AppIcon-v2.png`) and its multi-resolution ICNS resource | F-15 |

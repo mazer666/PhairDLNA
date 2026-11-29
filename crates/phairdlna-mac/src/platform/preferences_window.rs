@@ -1,11 +1,8 @@
 //! Native preferences window for macOS.
 //!
-//! What: shows the server settings read-only.
-//! Why: the safe persistence and service-activation model is still open under
-//!      OD-16, so the window shows the values of the server and changes
-//!      nothing.
-//! Example: users can inspect the server name, the port and the shared
-//!          folders while the overview holds the fields they may change.
+//! What: displays general and expert server preferences in native tabs.
+//! Why: advanced changes need typed controls, contextual help and validated writes.
+//! Example: users inspect folders and edit advanced settings with guidance.
 
 use std::path::Path;
 
@@ -15,11 +12,13 @@ use objc2_app_kit::{NSFont, NSPanel, NSScrollView, NSTabView, NSWindowStyleMask}
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 mod controls;
+mod expert;
 mod general;
 mod roots;
 mod tabs;
+use crate::platform::bridge::MenuTarget;
 use controls::{PreferenceField, PreferenceTextView};
-use tabs::{add_notice, add_tab_scroll, build_tabs, tab_scroll_frame, TAB_HEIGHT};
+use tabs::{add_tab_scroll, build_tabs, tab_scroll_frame, TAB_HEIGHT};
 
 /// Holds the open preferences window and its controls.
 pub struct PreferencesWindow {
@@ -29,37 +28,56 @@ pub struct PreferencesWindow {
     tab_scroll: Retained<NSScrollView>,
     text_fields: Vec<PreferenceField>,
     text_views: Vec<PreferenceTextView>,
+    expert_form: expert::ExpertForm,
 }
 
 impl PreferencesWindow {
     /// Builds the preferences window panel.
-    pub fn new(mtm: MainThreadMarker, config_path: &Path, strings: &crate::text::Strings) -> Self {
+    pub fn new(
+        mtm: MainThreadMarker,
+        config_path: &Path,
+        strings: &crate::text::Strings,
+        target: &MenuTarget,
+        can_save: bool,
+    ) -> Self {
         let panel = create_panel(mtm, strings);
         let Some(content) = panel.contentView() else {
-            return Self::fallback(mtm, panel);
+            return Self::fallback(mtm, panel, strings, target);
         };
-        let mut tabs = build_tabs(mtm, config_path, strings);
+        let tabs = build_tabs(mtm, config_path, strings, target, can_save);
         let tab_scroll = add_tab_scroll(mtm, &content, &tabs.tab_view);
-        tabs.text_fields
-            .push(add_notice(mtm, &content, config_path, strings));
         let window = Self {
             panel,
             tab_view: tabs.tab_view,
             tab_scroll,
             text_fields: tabs.text_fields,
             text_views: tabs.text_views,
+            expert_form: tabs.expert_form,
         };
         window.apply_layout();
         window
     }
 
-    fn fallback(mtm: MainThreadMarker, panel: Retained<NSPanel>) -> Self {
+    fn fallback(
+        mtm: MainThreadMarker,
+        panel: Retained<NSPanel>,
+        strings: &crate::text::Strings,
+        target: &MenuTarget,
+    ) -> Self {
+        let (_, expert_form) = expert::build_expert_tab(
+            mtm,
+            crate::app::ExpertConfigDraft::new(phairdlna_core::config::Config::default()),
+            strings,
+            target,
+            false,
+        );
         Self {
             panel,
             tab_view: NSTabView::new(mtm),
             tab_scroll: NSScrollView::new(mtm),
             text_fields: Vec::new(),
             text_views: Vec::new(),
+            expert_form,
         }
     }
 
@@ -99,6 +117,28 @@ impl PreferencesWindow {
         let _ = app.setActivationPolicy(objc2_app_kit::NSApplicationActivationPolicy::Regular);
         self.panel.makeKeyAndOrderFront(None);
         app.activate();
+    }
+
+    /// Reads the draft controls before an expert save.
+    pub fn expert_values(
+        &self,
+    ) -> Result<(crate::app::ExpertConfigDraft, bool), crate::app::SettingsError> {
+        self.expert_form.values()
+    }
+
+    /// Updates the save control from the direct port-availability check.
+    pub fn update_save_availability(&self, can_save: bool, strings: &crate::text::Strings) {
+        self.expert_form.update_state(can_save, strings);
+    }
+
+    /// Marks the currently displayed draft as the saved baseline.
+    pub fn expert_saved(&mut self, config: phairdlna_core::config::Config) {
+        self.expert_form.record_saved(config);
+    }
+
+    /// Shows save, validation or recovery feedback in the expert tab itself.
+    pub fn set_expert_status(&self, text: &str) {
+        self.expert_form.set_status(text);
     }
 }
 

@@ -5,6 +5,38 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.58] - 2026-11-29
+
+Owner-directed alpha publication with a guided macOS expert-settings editor. The app
+groups global, non-secret settings by topic, explains each value with localized visible
+help and tooltips, validates the complete candidate, checks the stopped-server state and
+requires explicit user confirmation before an atomic save. It reports that saved values
+take effect on the next server start. This remains an uncertified alpha: macOS acceptance,
+physical-device testing and the remaining project release gates are still open.
+
+### Added
+
+- Native expert settings controls for discovery, network exposure, library behavior,
+  resource limits, access controls and logging, with switches for boolean values.
+- Localized section headings and plain-language guidance in all five shipped locales.
+- Visible save and error feedback in Preferences, stopped-state confirmation, full-config
+  validation and stale-baseline detection.
+- Unit and integration coverage for parsing, invalid values, active state, confirmation,
+  conflict, preservation after validation failure and successful persistence.
+
+### Known limitations
+
+- Per-folder exclusions and symlink overrides are not editable in the expert form.
+- The saved file is used on the next start; the editor does not restart or reconfigure a
+  running server. The user's stopped-server confirmation is required.
+- The active-server check probes only the configured media port. A foreground CLI server
+  started with `serve --port` on another port is not detected automatically; stop it and
+  confirm before saving. Edits from another process can still race the final atomic write.
+- GUI rendering, resizing, keyboard order and VoiceOver were not manually observed for
+  this release. The app is ad-hoc signed and not notarized.
+- Soak, device interoperability, service/folder-access security review, install/recovery
+  acceptance and remaining release gates stay open; see `docs/07-project/RELEASE-BLOCKERS.md`.
+
 ## [0.1.0-alpha.57] - 2026-11-29
 
 Owner-directed alpha publication with the refreshed native macOS overview, adaptive wide layout, settings button, localized tooltips and save feedback. This release includes ad-hoc signed macOS binaries; they are **not Developer ID signed or notarized**. Gatekeeper may reject the app. Treat this as an alpha for evaluation, not a verified production release.

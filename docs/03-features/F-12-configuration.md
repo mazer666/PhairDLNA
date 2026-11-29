@@ -2,13 +2,13 @@
 
 Status: Draft
 Owner role: Product/Requirements
-Version/date: 0.3 / 2026-11-19
+Version/date: 0.5 / 2026-11-29
 Purpose: Specify the typed, validated and versioned PhairDLNA configuration.
 References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `../02-architecture/adr/ADR-0004-typed-versioned-configuration.md`, `../07-project/OPEN-DECISIONS.md` (OD-16), `F-14`, `F-15`.
 Requirements: CFG-001, CFG-002, CFG-003, CFG-004, CFG-005, CFG-006, CFG-007, CFG-008,
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
-CFG-009, CFG-010, CFG-011, CFG-012, CFG-013, CFG-014, CFG-015
+CFG-009, CFG-010, CFG-011, CFG-012, CFG-013, CFG-014, CFG-015, CFG-020
 
 ## 1. Purpose and user story
 
@@ -185,6 +185,8 @@ environment variable without an explicit opt-in, to keep the file's meaning unam
 when the user turns it on explicitly, and the log then names the variable that was
 expanded without logging its value.
 
+**CFG-020** — The macOS application shall edit global, non-secret expert settings through typed controls, validate the complete configuration, require confirmation that the server is stopped, and atomically persist a valid candidate without changing the prior file on failure. [DESIGN] Every displayed global setting maps to the canonical typed schema; secrets remain path-only and are never displayed or written. If the application sees the server running, scanning, refusing access or still checking, it refuses the write. Before saving, the user confirms that the server has been stopped through the CLI or service manager. Saved values become effective only at the next server start; the app states this explicitly. Per-folder exclusions and symlink overrides remain outside the editor. This offline path supersedes the authenticated-update proposal for this macOS editor (DEC-084) without changing ADR-0004's no-runtime-reload rule.
+
 ## 4. Technical requirements
 
 - **Module.** `phairdlna-core/src/config/` owns the schema, the defaults, the validation
@@ -341,6 +343,8 @@ All criteria below are *planned*; no test file exists yet.
 
 **AC-17** — *Given* a configuration value containing `${HOME}` and expansion not enabled, *when* the server starts, *then* the value is the literal string `${HOME}`; *given* expansion explicitly enabled, *then* the value is expanded and the log names the variable without logging its value. Requirements: CFG-015 · Verification: automated test · Planned location: `crates/phairdlna-core/tests/config_schema.rs`
 
+**AC-18** — *Given* valid expert-field edits, *when* the user confirms the server is stopped and saves, *then* the complete configuration validates, is written atomically, reloads to the same typed values and the app says a restart is needed before changes take effect; *given* invalid values, active/unknown server state or a write failure, *then* the old file remains byte-identical. Requirements: CFG-020 · Verification: automated positive, negative, boundary and recovery tests · Planned location: `crates/phairdlna-mac/tests/expert_settings.rs`
+
 ## 11. Test strategy and dependencies
 
 **Planned test locations** (none of these files exists yet):
@@ -414,5 +418,7 @@ directory (ARCHITECTURE §12).
 
 | Version/date | Change |
 | --- | --- |
+| 0.5 / 2026-11-29 | Records the implemented global expert form, conflict check and tests; documents that per-folder exclusions and overrides remain outside the form. |
+| 0.4 / 2026-11-29 | Adds typed macOS expert settings editing, full-candidate validation and the stopped-server atomic save path selected by DEC-084. |
 | 0.3 / 2026-11-19 | Records DEC-079's local first-config bootstrap and authenticated API update/restart direction, gated on OD-15's service evidence. |
 | 0.2 / 2026-11-18 | Links app-driven configuration activation to OD-16 without changing ADR-0004's no-runtime-reload baseline. |

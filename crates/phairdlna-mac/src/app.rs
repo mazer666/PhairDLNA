@@ -23,6 +23,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 mod actions;
+mod expert_settings;
 mod folders;
 mod settings;
 mod state;
@@ -32,6 +33,7 @@ use crate::model::{PresentationMode, ServerSnapshot};
 use crate::preferences::Preferences;
 use crate::text::Strings;
 
+pub use expert_settings::{ExpertConfigDraft, ExpertField, ExpertFieldKind};
 pub use settings::{ConfiguredRoot, ServerSettings, SettingsError};
 
 /// The result of a refresh of the state.

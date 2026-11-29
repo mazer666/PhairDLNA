@@ -2,21 +2,21 @@
 //!
 //! What: assembles the general, expert and About tabs with scalable content.
 //! Why: the Preferences window keeps server values inspectable at larger text sizes.
-//! Example: the validated config feeds both the General tab and the read-only TOML tab.
+//! Example: the validated config feeds both the General tab and the guided expert form.
 
 use std::path::Path;
 
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{
-    NSAccessibility, NSAutoresizingMaskOptions, NSFont, NSScrollView, NSTabView, NSTabViewItem,
-    NSTextField, NSTextView, NSView,
-};
-use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
+use objc2_app_kit::{NSAutoresizingMaskOptions, NSScrollView, NSTabView, NSView};
+use objc2_foundation::{NSPoint, NSRect, NSSize};
 use phairdlna_core::config::Config;
 
 use super::controls::{PreferenceField, PreferenceTextView};
+use super::expert::{build_expert_tab, ExpertForm};
 use super::general::build_general_tab;
+use crate::app::ExpertConfigDraft;
+use crate::platform::bridge::MenuTarget;
 
 pub(super) const TAB_WIDTH: f64 = 640.0;
 pub(super) const TAB_HEIGHT: f64 = 475.0;
@@ -25,14 +25,17 @@ pub(super) struct PreferenceTabs {
     pub(super) tab_view: Retained<NSTabView>,
     pub(super) text_fields: Vec<PreferenceField>,
     pub(super) text_views: Vec<PreferenceTextView>,
+    pub(super) expert_form: ExpertForm,
 }
 
 pub(super) fn build_tabs(
     mtm: MainThreadMarker,
     config_path: &Path,
     strings: &crate::text::Strings,
+    target: &MenuTarget,
+    can_save: bool,
 ) -> PreferenceTabs {
-    let (config, config_available, raw_toml) = read_configuration(config_path, strings);
+    let (config, config_available) = read_configuration(config_path);
     let tab_view = NSTabView::new(mtm);
     tab_view.setAutoresizingMask(NSAutoresizingMaskOptions::ViewWidthSizable);
     tab_view.setFrame(NSRect::new(
@@ -41,7 +44,13 @@ pub(super) fn build_tabs(
     ));
     let general = build_general_tab(mtm, &config, config_available, strings);
     tab_view.addTabViewItem(&general.tab);
-    let (expert_tab, expert_view) = build_expert_tab(mtm, &raw_toml, strings);
+    let (expert_tab, expert_form) = build_expert_tab(
+        mtm,
+        ExpertConfigDraft::new(config.clone()),
+        strings,
+        target,
+        can_save,
+    );
     tab_view.addTabViewItem(&expert_tab);
     let (about_tab, about_fields) = super::super::about_tab::build_about_tab(mtm, strings);
     tab_view.addTabViewItem(&about_tab);
@@ -59,57 +68,20 @@ pub(super) fn build_tabs(
     PreferenceTabs {
         tab_view,
         text_fields,
-        text_views: vec![
-            PreferenceTextView {
-                view: general.roots_view,
-                font_size: 12.0,
-                fixed_pitch: false,
-            },
-            PreferenceTextView {
-                view: expert_view,
-                font_size: 12.0,
-                fixed_pitch: true,
-            },
-        ],
+        text_views: vec![PreferenceTextView {
+            view: general.roots_view,
+            font_size: 12.0,
+            fixed_pitch: false,
+        }],
+        expert_form,
     }
 }
 
-fn read_configuration(
-    config_path: &Path,
-    strings: &crate::text::Strings,
-) -> (Config, bool, String) {
+fn read_configuration(config_path: &Path) -> (Config, bool) {
     let loaded_config = Config::load(config_path);
-    let raw_config = std::fs::read_to_string(config_path);
-    let config_available = loaded_config.is_ok() && raw_config.is_ok();
+    let config_available = loaded_config.is_ok();
     let config = loaded_config.unwrap_or_default();
-    let raw_toml =
-        raw_config.unwrap_or_else(|_| strings.text("prefs.config_unavailable").to_owned());
-    (config, config_available, raw_toml)
-}
-
-fn build_expert_tab(
-    mtm: MainThreadMarker,
-    raw_toml: &str,
-    strings: &crate::text::Strings,
-) -> (Retained<NSTabViewItem>, Retained<NSTextView>) {
-    let tab = NSTabViewItem::new();
-    tab.setLabel(&NSString::from_str(strings.text("prefs.tab_expert")));
-    let scroll = NSScrollView::new(mtm);
-    scroll.setFrame(NSRect::new(
-        NSPoint::new(20.0, 20.0),
-        NSSize::new(595.0, 400.0),
-    ));
-    scroll.setHasVerticalScroller(true);
-    scroll.setHasHorizontalScroller(false);
-    let editor = NSTextView::new(mtm);
-    editor.setEditable(false);
-    editor.setAccessibilityLabel(Some(&NSString::from_str(strings.text("prefs.tab_expert"))));
-    let font = NSFont::userFixedPitchFontOfSize(12.0);
-    editor.setFont(font.as_deref());
-    editor.setString(&NSString::from_str(raw_toml));
-    scroll.setDocumentView(Some(&editor));
-    tab.setView(Some(&scroll));
-    (tab, editor)
+    (config, config_available)
 }
 
 pub(super) fn add_tab_scroll(
@@ -138,29 +110,4 @@ pub(super) fn tab_scroll_frame(content_size: NSSize) -> NSRect {
         NSPoint::new(10.0, y),
         NSSize::new(content_size.width - 20.0, content_size.height - y - 10.0),
     )
-}
-
-pub(super) fn add_notice(
-    mtm: MainThreadMarker,
-    content: &NSView,
-    config_path: &Path,
-    strings: &crate::text::Strings,
-) -> PreferenceField {
-    let key = if Config::load(config_path).is_ok() {
-        "prefs.read_only_notice"
-    } else {
-        "prefs.config_unavailable"
-    };
-    let notice = NSTextField::wrappingLabelWithString(&NSString::from_str(strings.text(key)), mtm);
-    let frame = NSRect::new(NSPoint::new(418.0, 4.0), NSSize::new(230.0, 42.0));
-    notice.setFrame(frame);
-    notice.setFont(Some(&NSFont::systemFontOfSize(11.0)));
-    notice.setTextColor(Some(&objc2_app_kit::NSColor::secondaryLabelColor()));
-    content.addSubview(&notice);
-    PreferenceField {
-        wrap_text: None,
-        field: notice,
-        frame,
-        font_size: 11.0,
-    }
 }

@@ -4,11 +4,10 @@ Status: **NOT RELEASE-READY** · Reconciled 2026-11-29 · Original approved base
 
 **Historical publication:** the owner-published prerelease entry `v0.1.0-alpha.1` was
 created from `66e94c9`; its notes describe the earlier Web Admin workflow. Its Git tag
-ref was removed on 2026-11-29. Before this publication the five retained Git tags were `v0.1.0-alpha.52` through
-`v0.1.0-alpha.56`. The owner directed publication of `v0.1.0-alpha.57` on 2026-11-29
-with an ad-hoc signed, non-notarized macOS bundle despite the open technical acceptance
-items below. This is an explicit alpha exception, not evidence that the release gates passed;
-review the exception before the next tagged release.
+ref was removed on 2026-11-29. The owner directed publication of `v0.1.0-alpha.58` on
+2026-11-29 with an ad-hoc signed, non-notarized macOS bundle despite the open technical
+acceptance items below. This is an explicit alpha exception, not evidence that the release
+gates passed; review the exception before the next tagged release.
 
 This document distinguishes completed groundwork from remaining release acceptance.
 A checked task means the named evidence exists; it does **not** imply that all
@@ -82,7 +81,7 @@ release gates are cleared. See [project status](STATUS.md) and
 - [ ] Verify macOS and other supported platform builds, install/upgrade/uninstall,
       recovery paths and final packaging; record version/commit/checksums.
 - [x] Obtain explicit owner authorization for the requested next publication (2026-11-29).
-- [x] Align package and app bundle versions to `0.1.0-alpha.57` for the owner-directed tag.
+- [x] Align package and app bundle versions to `0.1.0-alpha.58` for the owner-directed tag.
       This does not close any of the remaining technical acceptance items.
 
 No item in the open list is closed by the existence of implementation code alone.

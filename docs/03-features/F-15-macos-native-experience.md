@@ -1,14 +1,14 @@
 # F-15 — Native macOS experience
 
-Status: In progress — the native macOS application has a responsive overview, editable server-name/port controls with atomic local configuration saves, localized tooltips and visible save feedback (DEC-082); the complete first-run and folder setup, activation/restart behavior, approved service lifecycle, discovery verification and rendered accessibility acceptance remain open under M2.6 and OD-15
+Status: In progress — the macOS app has a responsive overview and a guided editor for global, non-secret expert settings with localized help, validation, stopped-state confirmation and atomic local saves; per-folder overrides, first-run setup, runtime activation, approved service lifecycle, discovery verification and rendered accessibility acceptance remain open under M2.6 and OD-15
 
 Owner role: Product/Requirements
 
-Version/date: 2.83 / 2026-11-29
+Version/date: 2.86 / 2026-11-29
 Purpose: Specify the native macOS application as the primary graphical setup and administration surface.
 References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `F-14`, `F-13`, `../07-project/ROADMAP.md`, `DEC-075`, `DEC-076`, `OD-14`, `OD-15`, `OD-16`.
 
-Requirements: UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, UX-013, UX-014, UX-015, UX-016, UX-017, UX-018, UX-019, UX-020, UX-021, UX-022, UX-023, MB-001, MB-002, MB-003, MB-004, MB-005, MB-006, MB-007, MB-008, MB-009, PLT-004
+Requirements: UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, UX-013, UX-014, UX-015, UX-016, UX-017, UX-018, UX-019, UX-020, UX-021, UX-022, UX-023, UX-030, CFG-020, MB-001, MB-002, MB-003, MB-004, MB-005, MB-006, MB-007, MB-008, MB-009, PLT-004
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
 
@@ -269,12 +269,9 @@ explains that the user must follow the installation instructions in the meantime
 Do not use a grid of metric cards, decorative gradients, protocol labels or colour as the only state
 signal. The simple/advanced choice changes the amount of detail, not this task order.
 
-The native preferences window is secondary. Under DEC-079's selected but not yet implemented flow,
-server fields, shared-folder paths and the expert configuration document remain read-only; the dead
-Save button stays removed. App-owned presentation preferences remain interactive. The first-run
-path creates the initial typed config locally; later settings use validated API updates and show when
-a saved value is not yet effective. Both paths remain gated by OD-15's service evidence and secure
-implementation.
+The native preferences window is secondary. Following owner direction DEC-084, it presents the non-secret expert settings as typed controls with plain-language help and tooltips. A complete candidate is validated before a write. Saving is refused while the application sees the server running, scanning, refusing access or checking; the user must also confirm that the server has been stopped through the CLI or service manager. A successful atomic save reports that the values take effect on the next server start. The UI never displays secret contents. This offline editor does not require or claim a live API update or restart. Folder consent and service lifecycle remain gated by OD-15.
+
+The current expert form covers **global** server settings. Per-folder exclusions and per-folder symbolic-link overrides remain outside the form; the folder list itself is managed from the overview. The configuration editor retains values it does not expose and validates the full document, but does not claim that those per-folder values can be changed graphically.
 
 - The application is the primary graphical interface; the command line remains a complete headless path and the application remains optional to the
   server process (PRD-006, UX-001, MB-001).
@@ -442,6 +439,8 @@ automated view-model test plus manual macOS usability protocol · Planned locati
 
 **AC-24** — *Given* the app opens on a wide display, *when* the main overview appears, *then* its cards are arranged in two columns and a labelled settings button is visible in the heading row. Selecting the button reveals the editable server name and port controls; selecting it again hides them. The button and its changing labels remain fully visible in each shipped locale. When the user narrows the window below the responsive breakpoint, cards reflow to one column without clipping or hiding actions. Saving a setting shows a localized success notice, and a failed save shows actionable recovery guidance. Requirements: UX-021, UX-022, UX-023, UX-017, MB-002 · Verification: automated grid-boundary test plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/src/platform/main_window/layout/grid.rs` and `qa/macos-usability-protocol.md`
 
+**AC-25** — *Given* any global, non-secret expert setting presented by the app, *when* the Preferences expert tab is inspected, *then* it has a localized typed control, plain-language explanation and tooltip with accepted values; networking and administration exposure controls show a visible safety warning. *Given* the server is active or the user has not confirmed it stopped, *then* saving is disabled or refused; after a valid save, the app states that a server restart is required. Requirements: CFG-020, UX-030, UX-017, UX-016 · Verification: automated settings/locale tests plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/tests/expert_settings.rs`, `crates/phairdlna-mac/tests/strings.rs`, `qa/macos-usability-protocol.md`
+
 ## 11. Test strategy and dependencies
 
 **Test locations and their state.** The files of the first column that carry a
@@ -466,7 +465,7 @@ test exist; the ones that do not yet exist are named with the reason.
 | Progress reporting and cancellation | `crates/phairdlna-mac/tests/scan_progress.rs` | **not built** — the progress of the scan of the library is a property of the catalogue of F-08, and the application observes the state of the surface instead of a progress of its own (AC-11) |
 | No side effects from opening a view | `crates/phairdlna-mac/tests/view_side_effects.rs` | **not built** — the rule is covered by `presentation_modes.rs`, which shows that switching the view starts no work (AC-12) |
 | Status item state machine | `crates/phairdlna-mac/src/platform/status_item.rs` | **exists** — the state machine is in `src/model.rs` and is tested without a window |
-| Keyboard navigation, accessible labels, focus order | `crates/phairdlna-mac/src/platform/status_item.rs`, `crates/phairdlna-mac/src/platform/preferences_window/general.rs`, `crates/phairdlna-mac/src/platform/preferences_window/roots.rs`, `crates/phairdlna-mac/src/platform/preferences_window/tabs.rs`, `qa/macos-usability-protocol.md` | **partly implemented** — explicit spoken names are set for the status item, read-only server values, shared-folder list and expert configuration text. Keyboard focus order, native rendering and actual VoiceOver output remain `NOT RUN`; no separate accessibility module is needed (AC-05, AC-07) |
+| Keyboard navigation, accessible labels, focus order | `crates/phairdlna-mac/src/platform/status_item.rs`, `crates/phairdlna-mac/src/platform/preferences_window/general.rs`, `crates/phairdlna-mac/src/platform/preferences_window/expert.rs`, `crates/phairdlna-mac/src/platform/preferences_window/expert/build.rs`, `qa/macos-usability-protocol.md` | **partly implemented** — explicit spoken names are set for the status item, server values, shared-folder list and expert fields/status. Keyboard focus order, native rendering and actual VoiceOver output remain `NOT RUN`; no separate accessibility module is needed (AC-05, AC-07, AC-25) |
 | Accessible names for overview values | `crates/phairdlna-mac/src/platform/main_window/layout.rs`, locale resources, `crates/phairdlna-mac/tests/strings.rs` | **implemented, runtime unverified** — changing status, library, folder, TV-help, activity and notice text fields now have localized accessibility labels in all shipped locales; the VoiceOver spoken output remains `NOT RUN` (AC-05, AC-07) |
 | Manual macOS usability protocol | `qa/macos-usability-protocol.md` | **written, not run** — first-launch, reconnection, keyboard, VoiceOver, appearance and TV scenarios are recorded; every real-Mac and TV observation remains `NOT RUN` (AC-01 … AC-07, AC-15, AC-16, AC-21) |
 | Device and platform matrix rows | `qa/device-matrix.toml` | **not built** — the matrix belongs to M2.7 and to the release (AC-17) |
@@ -531,6 +530,8 @@ first-run text), F-08 and F-12 (roots, scans and the configuration the assistant
 
 | Version/date | Change |
 | --- | --- |
+| 2.86 / 2026-11-29 | Implements the DEC-084 guided expert editor, localized section and field help, stopped-server confirmation, conflict detection and validated atomic save; manual macOS acceptance remains open. |
+| 2.85 / 2026-11-29 | Specifies the DEC-084 typed expert editor, localized field guidance and stopped-server atomic save/restart-required behavior. |
 | 2.84 / 2026-11-29 | Records the implemented responsive overview, settings toggle, atomic server-name/port save feedback and outstanding real-Mac interaction/accessibility checks (DEC-082). |
 | 2.81 / 2026-11-19 | Adds compatibility fallback for a missing server name in older local APIs and gives actionable TV discovery guidance when the API omits a network address. |
 | 2.80 / 2026-11-19 | Records DEC-079 owner direction for app-managed service registration and app bootstrap/API settings flow; keeps service implementation conditional on OD-15's experiment and independent review. |

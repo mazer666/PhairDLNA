@@ -9,19 +9,32 @@ use std::path::{Path, PathBuf};
 use phairdlna_core::config::Config;
 use phairdlna_mac::actions::MenuAction;
 use phairdlna_mac::app::{ActionOutcome, App, DesktopRequest};
+use phairdlna_mac::ipc::client::ClientError;
 use phairdlna_mac::menu::MenuEntry;
 use phairdlna_mac::model::PresentationMode;
 use phairdlna_mac::preferences::Preferences;
 use phairdlna_mac::text::Strings;
 
 fn app(config_path: &Path, preferences_path: &Path) -> App {
-    App::with_preferences(
+    let mut app = App::with_preferences(
         Strings::load("en-US").expect("the language is shipped"),
         config_path.to_path_buf(),
         "http://127.0.0.1:8210".to_owned(),
         Preferences::at(preferences_path.to_path_buf()),
         PresentationMode::Simple,
-    )
+    );
+    app.take_failure(&ClientError::Unreachable {
+        reason: "the local server is stopped".to_owned(),
+    });
+    app
+}
+
+fn valid_config() -> Config {
+    let mut config = Config::default();
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
+        .expect("reserve an available test port");
+    config.server.http_port = listener.local_addr().expect("read reserved port").port();
+    config
 }
 
 fn add_folders_enabled(app: &App) -> bool {
@@ -77,7 +90,7 @@ fn folder_changes_are_unavailable_with_malformed_configuration() {
 fn folder_changes_are_available_with_valid_configuration() {
     let folder = tempfile::tempdir().expect("a temporary folder");
     let (config, preferences) = paths(folder.path());
-    Config::default()
+    valid_config()
         .save(&config)
         .expect("save a valid configuration");
     let mut app = app(&config, &preferences);
@@ -94,7 +107,7 @@ fn folder_changes_are_available_with_valid_configuration() {
 fn adding_media_roots_updates_config_file() {
     let folder = tempfile::tempdir().expect("a temporary folder");
     let (config, preferences) = paths(folder.path());
-    Config::default()
+    valid_config()
         .save(&config)
         .expect("save a valid configuration");
     let mut app = app(&config, &preferences);
@@ -119,7 +132,7 @@ fn adding_media_roots_updates_config_file() {
 fn removing_media_roots_updates_config_without_touching_media_files() {
     let folder = tempfile::tempdir().expect("a temporary folder");
     let (config, preferences) = paths(folder.path());
-    Config::default()
+    valid_config()
         .save(&config)
         .expect("save a valid configuration");
     let mut app = app(&config, &preferences);

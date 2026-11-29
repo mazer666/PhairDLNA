@@ -292,7 +292,8 @@ Requirement method, ID rules and the traceability chain are defined in
 | `UX-020` | All user-facing strings shall be prepared for translation | SHOULD | `F-15` | M2 | Manual usability protocol | Verified |
 | `UX-021` | Open in a horizontal multi-column layout on a wide display and reflow into a readable… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
 | `UX-022` | Provide a clearly labelled, accessible settings button that reveals and hides the editable… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
-| `UX-023` | After a setting is saved, the macOS overview shall visibly confirm success or explain the… | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
+| `UX-023` | After a setting is saved, the macOS overview shall visibly confirm success or explain the… | MUST | `F-15` | M2 | Manual usability protocol | Not implemented |
+| `UX-030` | Every expert setting presented by the macOS editor shall have a localized label | MUST | `F-15` | M2 | Manual usability protocol | Implemented |
 
 ## OPS — Operations and administration
 
@@ -343,6 +344,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `CFG-013` | Unknown configuration keys shall be reported as errors rather than ignored | MUST | `F-12` | M2 | Automated configuration test | Verified |
 | `CFG-014` | Secrets (such as an administration token) shall be readable from a file with owner-only… | MUST | `F-12` | M2 | Automated configuration test | Verified |
 | `CFG-015` | Never contain a value that is expanded from an environment variable without an explicit opt-in | SHOULD | `F-12` | M2 | Automated configuration test | Verified |
+| `CFG-020` | Edit global, non-secret expert settings through typed controls, validate the complete… | MUST | `F-12` | M2 | Automated configuration test | Implemented |
 
 ## PLT — Platform and portability
 
@@ -456,7 +458,7 @@ Requirement method, ID rules and the traceability chain are defined in
 ---
 
 
-**Totals:** 349 requirements — 5 COULD, 287 MUST, 57 SHOULD.
+**Totals:** 351 requirements — 5 COULD, 289 MUST, 57 SHOULD.
 
 
 ## Coverage check

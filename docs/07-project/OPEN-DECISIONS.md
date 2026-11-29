@@ -36,14 +36,15 @@ required evidence are complete.
 | OD-13 | The Apple media libraries | Own folders only; the libraries stay opt-in and unbuilt | Option A |
 | OD-14 | macOS app integration with the system service | **Decided by DEC-079:** app-managed `SMAppService` registration for the bundled service; keep CLI installation available | The helper type follows OD-15; runtime approval and recovery still need verification |
 | OD-15 | macOS service privilege and selected-folder access | **Owner direction by DEC-079:** test a per-user `LaunchAgent` first; revise PLT-013 and ship only if selected access, sibling denial, revocation and Local Network behavior pass independent security review | Do not implement lifecycle controls until the real-Mac experiment and review pass |
-| OD-16 | How the app bootstraps, saves and activates server settings | **Direction DEC-079; implementation gap:** current overview can atomically save server name/port directly to an existing config file, but does not use the selected API-update/restart path or prove activation | Do not treat the local write as an accepted effective-settings flow; reconcile implementation after OD-15 review |
+| OD-16 | How the app bootstraps, saves and activates server settings | **Updated by owner direction DEC-084:** use an offline, typed editor; require stopped-server state and user confirmation; validate and atomically save; report that a manual restart is required | Do not write while active or uncertain; verify state guard, full-schema validation, atomicity, conflict handling and recovery before accepting the editor |
 | OD-17 | How users enlarge text in the macOS app | App-level text-size control with reflowing layouts; macOS does not support Dynamic Type | **Decided: option A by DEC-077** |
 | OD-18 | Reconcile accepted XML/HTTP dependency targets with the current implementation | **Decided: option A by DEC-078** — implement the accepted targets | M-02 stays open until implementation, security review and required tests pass |
 
 **OD-05** (the minimum macOS version) was decided on 2026-11-15 (macOS 15 and later).
-**OD-14 and OD-16** have owner direction in **DEC-079**. OD-14 selects app-managed
-`SMAppService` registration while retaining CLI lifecycle support. OD-16 selects local
-first-config creation, followed by authenticated API updates and a controlled restart.
+**OD-14** has owner direction in **DEC-079**. It selects app-managed `SMAppService`
+registration while retaining CLI lifecycle support. OD-16 was updated by owner direction
+**DEC-084** to select a validated offline editor with explicit stopped-server confirmation
+and a required manual restart; its implementation still needs verification.
 **OD-15** remains evidence-gated: first test a per-user service against selected-folder access,
 sibling denial, revocation and Local Network behavior; only a passing independent review permits
 the PLT-013 change and lifecycle implementation. Status and
@@ -378,15 +379,9 @@ has happened. Do not infer any candidate from option A.
 | **B. Add bounded live reconfiguration** | The API validates and applies an explicitly limited subset of settings without restarting. This changes ADR-0004 and F-12, and requires defined rollback, conflict, persistence and recovery behavior for every supported setting. |
 | **C. Keep server settings read-only in the app** | Users continue to edit/import configuration outside the app. This avoids a new API write path but does not complete normal-user folder management or the app-first setup flow; choosing it requires an owner-approved scope change to F-14/F-15. |
 
-**Owner direction (2026-11-19, DEC-079):** choose **A** for ongoing changes, preceded by bootstrap candidate **(1)**: the app creates the initial typed configuration locally with restrictive ownership/permissions and an atomic write. Once the service is available, app changes use an explicit authenticated API allowlist, full-candidate validation, atomic persistence and a controlled restart; the UI confirms when saved settings become effective. This preserves ADR-0004's no-runtime-reload decision. No folder selection is treated as authorization; OD-15 must establish the service access model first.
+**Owner direction (2026-11-19, DEC-079; amended 2026-11-29 by DEC-084):** create or edit typed configuration locally; for subsequent edits validate the complete candidate, require the app to see no active/refusing server state and require the user to confirm the server is stopped through the CLI or service manager; then persist atomically. The UI reports that a manual server restart is required. This preserves ADR-0004's no-runtime-reload decision and avoids implying that a file write changed the running process. The editor does not change service identity, folder consent or lifecycle controls, which remain gated by OD-15.
 
-**Current state (2026-11-29):** the overview can save the server name and HTTP port to an
-existing configuration file after validation, using an atomic local write. This is not the
-DEC-079 authenticated API update followed by controlled restart: it does not establish when
-the running service consumes the new values. The complete first-run bootstrap and folder
-picker remain unavailable, and OD-15 service/folder-access evidence remains open. The local
-write implementation therefore does not close OD-16 or UX-002/AC-03 and must be reviewed for
-alignment with the approved service boundary before release.
+**Current state (2026-11-29):** the overview and Preferences expert tab now use a stopped-state guard. The app checks both its last observed service state and reserves the configured HTTP port on loopback through the validated atomic write; a bound or uncertain port blocks saving. The expert editor exposes global typed controls with translated guidance, validates the full candidate, asks for explicit stopped-server confirmation and checks whether the on-disk baseline changed before writing. This check is not a cross-process compare-and-swap: an external writer can still race between comparison and atomic replacement. A CLI `serve --port` override on another port is not detected by the port probe, so the user must stop that service and confirm. Success copy says a server restart is required. Automated tests and independent source review pass; rendered macOS interaction remains NOT RUN. First-run bootstrap and OD-15 service/folder-access evidence remain open, so this implementation does not close OD-16.
 
 **If deferred:** do not claim app-driven settings updates are effective or accepted. The
 current server-name/port edit writes the existing file locally; roots, bootstrap and app

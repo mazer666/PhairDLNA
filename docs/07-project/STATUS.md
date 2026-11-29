@@ -15,6 +15,20 @@ Owner role: Lead / Project Manager
 > checklist remains open; this UI evidence does not close its security, physical-device,
 > soak, provenance or installation blockers.
 
+> **Alpha 0.1.0-alpha.58 source candidate (2026-11-29).** The Preferences expert tab
+> groups global settings by topic, with native boolean switches, translated help,
+> tooltips and inline save/error status. It validates the full config, requires explicit
+> confirmation, probes and reserves the configured media port during the atomic save,
+> checks the on-disk baseline and states that a restart is required. The seven focused
+> expert tests cover parsing, invalid/boundary values, confirmation, stale files,
+> preservation on invalid save and a listener despite a stale stopped-state snapshot.
+> `./scripts/local-ci.sh` passed after the alpha.58 version bump; generated requirements
+> contain 351 rows and independent source review found no blocker in the configured-port
+> guard. Per-folder overrides remain outside the UI; `serve --port` overrides and an
+> external writer racing compare-and-save are documented limits. Manual rendered GUI,
+> resizing, keyboard and VoiceOver checks remain `NOT RUN`; binary package evidence will
+> be appended after release packaging.
+
 > **Alpha 0.1.0-alpha.57 release evidence (2026-11-29).** The owner-directed candidate
 > uses matching workspace, CLI and macOS bundle versions. `./scripts/local-ci.sh` passed
 > all configured local gates after the version update; documentation links (152) and
@@ -53,7 +67,7 @@ Owner role: Lead / Project Manager
 > Window reflow, VoiceOver and device interoperability remained NOT RUN at that time. OD-15 evidence and independent review remained gates before
 > presenting the app setup/lifecycle milestone as complete.
 
-> **Current project snapshot (2026-11-29, commit `966aef0`).** The generated index has
+> **Previous source snapshot (2026-11-29, commit `966aef0`).** The generated index had
 > 349 requirements. `./scripts/local-ci.sh` passed on the responsive macOS overview and
 > settings change; the signed universal app bundle passed architecture and signature
 > checks. The wide default overview was visually inspected. Settings-panel interaction,
@@ -852,7 +866,7 @@ accepted baseline, and the requirement index carries the new milestone.
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| Requirements | **Complete** | 349 requirements with IDs, priorities, features, milestones and verification methods — `../01-product/REQUIREMENTS-INDEX.md` |
+| Requirements | **Complete** | 351 requirements with IDs, priorities, features, milestones and verification methods — `../01-product/REQUIREMENTS-INDEX.md` |
 | Traceability | **Complete** | Generated matrix requirement → feature → milestone → module → verification → evidence — `TRACEABILITY-MATRIX.md` |
 | Architecture | **Complete** | Module boundaries, data flows, runtime model — `../02-architecture/ARCHITECTURE.md` |
 | Decisions | **Complete** | The ADRs in `../02-architecture/adr/` plus 83 decision entries — `../00-governance/DECISION-LOG.md` |

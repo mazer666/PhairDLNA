@@ -120,6 +120,7 @@ impl Desktop {
     fn handle_window_actions(&mut self, action: MenuAction) {
         match action {
             MenuAction::SaveSettings => self.save_window_settings(),
+            MenuAction::SaveExpertSettings => self.save_expert_settings(),
             MenuAction::RemoveMediaFolder => self.remove_selected_folder(),
             MenuAction::RevealSelectedFolder => self.reveal_selected_folder(),
             MenuAction::ToggleServerSettings => {
@@ -145,6 +146,60 @@ impl Desktop {
             Err(e) => {
                 let notice = self.app.localized_text(e.notice_key());
                 self.app.set_notice(notice);
+            }
+        }
+        self.write();
+    }
+
+    /// Validates and saves the complete expert configuration draft.
+    fn save_expert_settings(&mut self) {
+        let Some(ref window) = self.prefs_window else {
+            return;
+        };
+        let (draft, confirmed) = match window.expert_values() {
+            Ok(values) => values,
+            Err(error) => {
+                let message = self.app.localized_text(error.notice_key());
+                if let Some(window) = &self.prefs_window {
+                    window.set_expert_status(&message);
+                }
+                self.app.set_notice(message);
+                self.write();
+                return;
+            }
+        };
+        let candidate = match draft.validated_candidate() {
+            Ok(config) => config.clone(),
+            Err(error) => {
+                let message = self.app.localized_text(error.notice_key());
+                if let Some(window) = &self.prefs_window {
+                    window.set_expert_status(&message);
+                }
+                self.app.set_notice(message);
+                self.write();
+                return;
+            }
+        };
+        match self
+            .app
+            .save_expert_config(draft.original(), &candidate, confirmed)
+        {
+            Ok(()) => {
+                if let Some(window) = self.prefs_window.as_mut() {
+                    window.expert_saved(candidate);
+                }
+                let message = self.app.localized_text("prefs.expert_restart_notice");
+                if let Some(window) = &self.prefs_window {
+                    window.set_expert_status(&message);
+                }
+                self.app.set_notice(message);
+            }
+            Err(error) => {
+                let message = self.app.localized_text(error.notice_key());
+                if let Some(window) = &self.prefs_window {
+                    window.set_expert_status(&message);
+                }
+                self.app.set_notice(message);
             }
         }
         self.write();
@@ -253,15 +308,19 @@ impl Desktop {
     /// of the user does not flicker on every tick of the timer.
     fn write(&mut self) {
         let entries = self.app.entries();
+        let can_edit_settings = self.app.can_add_media_roots();
         if let Some(ref window) = self.main_window {
             let settings = self.app.settings();
             window.update(
                 self.app.strings(),
                 self.app.snapshot(),
                 self.app.notice(),
-                self.app.can_add_media_roots(),
+                can_edit_settings,
                 &settings,
             );
+        }
+        if let Some(ref window) = self.prefs_window {
+            window.update_save_availability(can_edit_settings, self.app.strings());
         }
         if entries == self.written {
             return;

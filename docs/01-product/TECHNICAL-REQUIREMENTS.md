@@ -238,6 +238,7 @@ guidelines require of a media server.
 | CFG-013 | Unknown configuration keys shall be reported as errors rather than ignored, so that a typo never silently disables a security setting. | MUST |
 | CFG-014 | Secrets (such as an administration token) shall be readable from a file with owner-only permissions and shall never appear in the configuration file itself. | MUST |
 | CFG-015 | The configuration file shall never contain a value that is expanded from an environment variable without an explicit opt-in, to keep the file's meaning unambiguous. | SHOULD |
+| CFG-020 | The macOS application shall edit global, non-secret expert settings through typed controls, validate the complete configuration, require confirmation that the server is stopped, and atomically persist a valid candidate without changing the prior file on failure. | MUST |
 
 ## 11. Command line and service operation
 
@@ -380,6 +381,7 @@ guidelines require of a media server.
 | UX-021 | The macOS overview shall open in a horizontal multi-column layout on a wide display and reflow into a readable single-column layout as the window narrows. | MUST |
 | UX-022 | The macOS overview shall provide a clearly labelled, accessible settings button that reveals and hides the editable server settings. | MUST |
 | UX-023 | After a setting is saved, the macOS overview shall visibly confirm success or explain the recovery action when saving fails. | MUST |
+| UX-030 | Every expert setting presented by the macOS editor shall have a localized label, plain-language help and tooltip describing its effect and accepted values; risk-bearing network and administration options shall show a visible warning, and the interface shall state save and restart status. | MUST |
 | MB-001 | The server shall be able to run headless independently of the user interface; the interface shall reconnect and reflect the actual server state rather than a cached assumption. | MUST |
 | MB-002 | The user interface shall acknowledge every action visibly, report progress and explain errors, and shall never block its event loop with scanning, metadata or network input/output. | MUST |
 | MB-003 | The user interface shall support keyboard navigation, assistive-technology labels, scalable text, sufficient contrast and the reduced-motion preference. | MUST |

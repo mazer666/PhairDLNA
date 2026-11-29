@@ -46,12 +46,12 @@ FEATURES = [
     ("F-10", "metadata-artwork", ["FUN-013..FUN-014", "PERF-004"]),
     ("F-11", "playlists-subtitles", ["FUN-015..FUN-016", "FUN-020..FUN-022",
                                        "FUN-026", "FUN-027", "FUN-029", "INT-105"]),
-    ("F-12", "configuration", ["CFG-001..CFG-015"]),
+    ("F-12", "configuration", ["CFG-001..CFG-015", "CFG-020"]),
     ("F-13", "cli-service-lifecycle", ["OPS-001..OPS-015", "LIFE-001..LIFE-009", "LIFE-011"]),
     ("F-14", "local-administration", ["OPS-016..OPS-017", "OPS-020..OPS-027",
                                        "UX-011..UX-012"]),
     ("F-15", "macos-native-experience", ["UX-001..UX-010", "UX-013", "UX-014..UX-023",
-                                          "MB-001..MB-009", "LIFE-010", "PLT-004"]),
+                                          "UX-030", "MB-001..MB-009", "LIFE-010", "PLT-004"]),
     ("F-16", "security-hardening-privacy", ["SEC-010..SEC-019", "SEC-060..SEC-072",
                                           "SEC-090..SEC-096"]),
     ("F-17", "transcoding-optional", ["FUN-047..FUN-049"]),
@@ -1612,6 +1612,13 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         " — values containing environment variable syntax remain unexpanded literals preventing unauthorized injection",
         "Verified",
     ),
+    "CFG-020": (
+        "`crates/phairdlna-mac/src/app/expert_settings.rs`,"
+        " `crates/phairdlna-mac/tests/expert_settings.rs`"
+        " — typed expert controls validate the complete candidate, refuse writes while the"
+        " server is active or stop state is unconfirmed, and preserve the prior file on error",
+        "Implemented",
+    ),
     "OPS-017": (
         "`crates/phairdlna-core/build.rs`, `crates/phairdlna-cli/src/serve/admin.rs`,"
         " `crates/phairdlna-cli/tests/source_offer.rs::unauthenticated_source_offer_route_returns_ok_and_provenance`,"
@@ -1804,6 +1811,13 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "`crates/phairdlna-mac/src/platform/desktop.rs::save_window_settings`,"
         " `crates/phairdlna-mac/src/app/settings.rs::App::save_settings`"
         " — successful saves set a localized notice and failures map to actionable localized guidance; rendered notice verification remains NOT RUN",
+        "Not implemented",
+    ),
+    "UX-030": (
+        "`crates/phairdlna-mac/src/platform/preferences_window/`,"
+        " `crates/phairdlna-mac/resources/`, `qa/macos-usability-protocol.md`"
+        " — expert settings show localized labels, plain-language help, tooltips, risk"
+        " warnings, and saved-versus-effective status",
         "Implemented",
     ),
     "MB-001": (

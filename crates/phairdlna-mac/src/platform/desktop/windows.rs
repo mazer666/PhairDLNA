@@ -50,6 +50,7 @@ impl Desktop {
     /// Shows the native preferences and configuration window.
     pub(super) fn show_preferences(&mut self) {
         if let Some(ref window) = self.prefs_window {
+            window.update_save_availability(self.app.can_add_media_roots(), self.app.strings());
             window.show(self.marker);
             return;
         }
@@ -57,6 +58,8 @@ impl Desktop {
             self.marker,
             self.app.config_path(),
             self.app.strings(),
+            &self.item.menu_target(),
+            self.app.can_add_media_roots(),
         );
         window.show(self.marker);
         self.prefs_window = Some(window);

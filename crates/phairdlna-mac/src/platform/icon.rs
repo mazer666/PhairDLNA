@@ -49,6 +49,7 @@ fn action_symbol_of(action: &MenuAction) -> &'static str {
         MenuAction::RemoveMediaFolder => "trash",
         MenuAction::RevealSelectedFolder => "folder",
         MenuAction::ToggleServerSettings => "gearshape",
+        MenuAction::SaveExpertSettings => "square.and.arrow.down",
         MenuAction::Quit => "power",
     }
 }

@@ -27,7 +27,7 @@ account or cloud service, and does not need internet access during normal operat
 | I want to … | Read |
 | --- | --- |
 | understand the product | [Vision](docs/01-product/PRODUCT-VISION.md) · [Product requirements](docs/01-product/PRODUCT-REQUIREMENTS.md) · [Technical requirements](docs/01-product/TECHNICAL-REQUIREMENTS.md) |
-| see every requirement | [Generated requirements index](docs/01-product/REQUIREMENTS-INDEX.md) (349 requirements) |
+| see every requirement | [Generated requirements index](docs/01-product/REQUIREMENTS-INDEX.md) (351 requirements) |
 | understand the architecture | [Architecture](docs/02-architecture/ARCHITECTURE.md) · [Decision log](docs/00-governance/DECISION-LOG.md) · [ADRs](docs/02-architecture/adr/) |
 | work on a feature | [Feature catalog](docs/01-product/FEATURE-CATALOG.md) · [Feature specifications](docs/03-features/) |
 | check security and privacy | [Security model](docs/04-security/SECURITY-MODEL.md) · [Privacy model](docs/04-security/PRIVACY.md) |
@@ -45,21 +45,22 @@ server name and port on demand. Tooltips, accessibility names and save-result me
 are localized in the five included locales.
 
 The app also displays server state, library and folder information, activity and
-connection guidance. It can validate and atomically save the server name and port to
-the existing local configuration; runtime activation/restart is not yet accepted. The complete
+connection guidance. Preferences now include guided controls for global, non-secret
+expert settings, grouped by topic with localized help and tooltips. A complete candidate
+is validated and saved atomically only after the app sees the server stopped and the user
+confirms it; the app explains that a restart is required for the values to take effect.
+Per-folder exclusions and symlink overrides remain outside this form. The complete
 first-run folder setup and app-managed service lifecycle remain unaccepted. The
-current-source bundle is a developer build, not a release-verified installer. The
-latest published alpha release entry describes an earlier Web Admin workflow; its
-historical tag was removed during the 2026-11-29 tag cleanup. The latest alpha is
-`v0.1.0-alpha.57`; it is an owner-directed prerelease with open acceptance gates and an
-ad-hoc signed, non-notarized macOS app. See the release notes and
+current-source bundle is a developer build, not a release-verified installer. The latest
+alpha is [`v0.1.0-alpha.58`](CHANGELOG.md); it is an owner-directed prerelease with open acceptance gates
+and an ad-hoc signed, non-notarized macOS app. See the release notes and
 [current release checklist](docs/07-project/RELEASE-BLOCKERS.md).
 
 To build the Apple Silicon app bundle (ad-hoc signed; it is not notarized and Gatekeeper
 may reject it):
 
 ```bash
-BUILD_UNIVERSAL=0 ./scripts/package-macos-app.sh
+SIGN_IDENTITY=- BUILD_UNIVERSAL=0 ./scripts/package-macos-app.sh
 open target/bundle/PhairDLNA.app
 ```
 

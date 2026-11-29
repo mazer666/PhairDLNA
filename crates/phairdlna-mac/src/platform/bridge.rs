@@ -124,6 +124,13 @@ define_class!(
             dispatch(MenuAction::ToggleServerSettings.tag());
         }
 
+        /// The action "Save expert settings".
+        #[unsafe(method(phairSaveExpertSettings:))]
+        fn phair_save_expert_settings(&self, sender: &AnyObject) {
+            let _ = sender;
+            dispatch(MenuAction::SaveExpertSettings.tag());
+        }
+
         /// The action "Add media folders".
         #[unsafe(method(phairAddFolders:))]
         fn phair_add_folders(&self, sender: &AnyObject) {

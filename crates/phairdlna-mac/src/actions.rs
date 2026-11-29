@@ -36,6 +36,8 @@ pub enum MenuAction {
     RevealSelectedFolder,
     /// Show or hide the editable server settings in the overview.
     ToggleServerSettings,
+    /// Save the typed expert configuration.
+    SaveExpertSettings,
     /// Leave the application; the server keeps running.
     Quit,
 }
@@ -62,6 +64,7 @@ impl MenuAction {
             Self::RemoveMediaFolder => 12,
             Self::RevealSelectedFolder => 13,
             Self::ToggleServerSettings => 14,
+            Self::SaveExpertSettings => 15,
         }
     }
 
@@ -86,6 +89,7 @@ impl MenuAction {
             12 => Some(Self::RemoveMediaFolder),
             13 => Some(Self::RevealSelectedFolder),
             14 => Some(Self::ToggleServerSettings),
+            15 => Some(Self::SaveExpertSettings),
             _ => None,
         }
     }
@@ -113,6 +117,7 @@ mod tests {
             MenuAction::Quit,
             MenuAction::TogglePresentation,
             MenuAction::ExportDiagnostics,
+            MenuAction::SaveExpertSettings,
         ];
         let mut tags: Vec<i64> = actions.iter().map(|action| action.tag()).collect();
         tags.sort_unstable();
@@ -128,6 +133,6 @@ mod tests {
     fn an_unknown_number_is_nothing() {
         assert_eq!(MenuAction::from_tag(0), None);
         assert_eq!(MenuAction::from_tag(99), None);
-        assert_eq!(MenuAction::from_tag(15), None);
+        assert_eq!(MenuAction::from_tag(16), None);
     }
 }

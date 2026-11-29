@@ -58,11 +58,11 @@ Expected: live state replaces the checking state; loss of the server clears its 
 2. Record the focus order, the visible focus indicator and whether each action can be activated from the keyboard.
 3. Repeat with VoiceOver enabled. Record the spoken name and state of the menu bar item, every button, the current server state and the headings in the overview.
 4. Repeat at 100%, 150% and 200% app text size with Increase Contrast and Reduce Motion enabled. Open each Preferences tab at every size.
-5. At each size, check that text remains readable, controls do not overlap or disappear, focus remains visible, and no state depends on color or animation alone. When a recovery notice or read-only guidance is shown, confirm its full text wraps and remains visible without clipping at 100%, 150% and 200%. In Preferences, verify the general values, folder paths, expert TOML and About copy remain reachable by scrolling and are not clipped. Check the longest supported translations at 200%.
+5. At each size, check that text remains readable, controls do not overlap or disappear, focus remains visible, and no state depends on color or animation alone. In Preferences, verify general values, folder paths, guided expert fields and About copy remain reachable by scrolling and are not clipped. Check the longest supported translations at 200%.
 6. Add temporary test data with a very long folder name without spaces and names made from wide Unicode characters (for example, CJK ideographs and emoji); confirm the overview wraps all text, exposes the full content by vertical scrolling, and has no horizontal clipping.
 7. Stop the server while its configuration contains shared folders. Confirm the overview says that folder details are unavailable instead of saying no folders are selected. Restore the server, configure at least five shared folders and make one volume unavailable; confirm the overview lists every configured folder, labels the unavailable one in words and allows the complete list to be reached by scrolling.
 8. At the default window size and 100% text, confirm the disabled folder-setup control follows the shared-folder list and is fully visible without scrolling. Its label must explain that setup is unavailable in the app. Repeat with no folders selected and with the longest supported translation.
-9. Open Preferences. Confirm the selected text-size radio button is visible, server fields, shared folders and expert TOML are read-only, and no Save button is offered. With VoiceOver, confirm the server-name and HTTP-port values are announced with their field names, and the shared-folder list and expert configuration text area have useful names. At 100%, 150% and 200%, use a long server name and long folder path and confirm the full value can be read without clipping. With a missing, malformed or unreadable configuration in the disposable account, confirm the UI shows an unavailable value and an explanation instead of defaults.
+9. Open Preferences. Confirm the selected text-size control is visible. General server values and folder paths remain informational; the Expert tab contains grouped, guided controls. With VoiceOver, confirm the server-name and HTTP-port values, each expert control and the changing save-status message are announced with useful names. At 100%, 150% and 200%, use a long server name, long folder path and long translated help; confirm complete values remain reachable without clipping. With a missing, malformed or unreadable configuration in the disposable account, confirm the UI shows unavailable values and an explanation instead of silently saving defaults.
 10. Export a diagnostics report to a writable location and confirm the overview reports success. Repeat with a location where writing is denied; confirm the app names the failure and does not claim the report was saved.
 11. In a disposable macOS account, set the preferred system language to a shipped language, then launch the app from Finder with conflicting or unset locale environment variables. Confirm the app uses the first supported macOS preference. Repeat with only unsupported preferred languages and confirm the documented environment fallback is used.
 12. Resize the overview to its minimum supported height and then larger than its initial size. Confirm the scroll area follows the window, long content remains reachable, the disabled folder-setup control is not clipped, and short content does not leave a large empty band above the first heading.
@@ -323,4 +323,37 @@ Launch Services, rendered wrapping and clipping remain `NOT RUN`.
 `/private/tmp/phairdlna-overview-reflow-preview/PhairDLNA.app` as a universal app.
 The arm64 and x86_64 checks, eight-byte `PkgInfo` and strict ad-hoc signature verification
 passed. Runtime, rendered clipping, keyboard and VoiceOver checks remain `NOT RUN`.
+
+## 7. Expert settings editor — AC-25
+
+Run these checks on the alpha.58 candidate on an actual Mac. The configuration form edits
+global expert values; per-folder exclusions and symlink overrides remain outside this
+form and must not be counted as covered.
+
+1. Open Preferences → Expert with the server stopped. Check that the six sections are
+   visible and each field shows an understandable explanation; hover over fields and
+   confirm the tooltip repeats the full help without hiding the current value.
+2. In each of en-US, en-GB, de-DE, fr-FR and es-ES, inspect the longest field explanations
+   and section names. Resize the window and check that long translated explanations stay
+   readable, do not overlap controls and remain reachable by scrolling.
+3. Change one numeric value, one list, one choice and each type of boolean toggle. Before
+   saving, confirm the edited values are visible in their controls. Try malformed numbers,
+   an unsupported choice and out-of-range values; the inline status must explain the
+   failure and the on-disk configuration must remain unchanged.
+4. Leave the stopped-server checkbox clear and activate Save. Confirm inline feedback says
+   confirmation is required and that no file changed. Then confirm the server is stopped
+   through the CLI/service manager, check the confirmation control and save a valid change.
+   Confirm the status is visible in Preferences and says a restart is needed.
+5. Start the server and open Preferences again. Confirm Save is disabled. If the server
+   starts between status polls, activate Save and verify the backend still refuses it.
+   Stop the server, change the configuration externally while Preferences is open, then
+   save: the editor must detect the changed baseline and give the documented recovery
+   step. Quit/reopen the app and verify the new external value is shown.
+6. Use keyboard-only navigation and VoiceOver to operate every toggle, field, the stopped
+   confirmation and Save. Confirm accessible labels announce the setting and the save
+   status, including the need to restart.
+
+**Execution status:** `NOT RUN — this session has no observed rendered Expert tab, window
+resize, keyboard-only or VoiceOver run. Automated configuration/locale tests are recorded
+separately and do not count as these macOS checks.**
 
