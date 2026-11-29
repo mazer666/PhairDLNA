@@ -103,16 +103,35 @@ pub fn browse(
     policy: &ProtocolPolicy,
 ) -> Result<SoapResponse, UpnpError> {
     let arguments = read_browse_arguments(request)?;
-    let Some(container) = source.container(&arguments.object_id) else {
-        return item_answer(&arguments, source, base_url, policy);
-    };
     match arguments.flag {
-        BrowseFlag::Metadata => Ok(metadata_answer(
-            &container,
-            source,
-            arguments.filter.as_deref(),
-        )),
+        BrowseFlag::Metadata => {
+            let Some(container) = source.container(&arguments.object_id) else {
+                return item_answer(&arguments, source, base_url, policy);
+            };
+            Ok(metadata_answer(
+                &container,
+                source,
+                arguments.filter.as_deref(),
+            ))
+        }
         BrowseFlag::DirectChildren => {
+            let container = if arguments.sort.property.is_none() {
+                let limit = if arguments.requested_count == 0 {
+                    crate::upnp::page::PAGE_LIMIT
+                } else {
+                    (arguments.requested_count as usize).min(crate::upnp::page::PAGE_LIMIT)
+                };
+                source.container_page(
+                    &arguments.object_id,
+                    arguments.starting_index as usize,
+                    limit,
+                )
+            } else {
+                source.container(&arguments.object_id)
+            };
+            let Some(container) = container else {
+                return item_answer(&arguments, source, base_url, policy);
+            };
             children_answer(&container, &arguments, source, base_url, policy)
         }
     }
@@ -139,8 +158,12 @@ fn children_answer(
     base_url: &str,
     policy: &ProtocolPolicy,
 ) -> Result<SoapResponse, UpnpError> {
-    let children = sorted_children(container, arguments);
-    let page = page(&children, arguments);
+    let page = if arguments.sort.property.is_none() {
+        container.children.clone()
+    } else {
+        let children = sorted_children(container, arguments);
+        page(&children, arguments)
+    };
     let total = match container.total {
         Some(total) => total,
         None => {

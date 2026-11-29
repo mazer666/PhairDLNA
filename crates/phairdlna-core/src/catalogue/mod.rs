@@ -10,14 +10,14 @@
 //! Example: `ContentSource::container` returns the container a browse asks
 //!       for, or `None` when the server does not know it.
 
-use std::time::Duration;
-
 mod builder;
+pub mod container;
 pub mod identifier;
 pub mod identity;
 pub mod index;
 pub mod library;
 pub mod media;
+pub mod metadata;
 pub mod mime;
 pub mod playlist;
 pub mod roots;
@@ -29,8 +29,10 @@ mod update_id;
 pub mod volumes;
 
 pub use builder::BuildOutcome;
+pub use container::ContentContainer;
 pub use identifier::{is_object_id, object_id, IDENTIFIER_LENGTH};
 pub use library::{Catalogue, RootSummary, CONTENT_DIRECTORY_OBJECT_ID, ROOT_OBJECT_ID};
+pub use metadata::{MediaMetadata, SubtitleResource};
 pub use scanner::{scan, RootSpec, ScanEntry, ScanOptions, ScanOutcome, DEFAULT_MAX_DEPTH};
 pub use volumes::{RootChange, RootVolume, VolumeChange, VolumeRegistry, VolumeReport};
 
@@ -110,85 +112,6 @@ impl MediaKind {
             _ => MediaKind::Other,
         }
     }
-}
-
-/// A subtitle that lies next to a media file.
-///
-/// The sidecar is an **additional resource** of the media object, not an item
-/// of its own: the client that plays the film asks for the subtitle by the
-/// identifier that is written here (`FUN-016`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SubtitleResource {
-    /// The opaque identifier of the subtitle file.
-    pub id: String,
-    /// The MIME type the server sends for the file.
-    pub mime_type: String,
-    /// The character set the file is written in.
-    pub charset: String,
-    /// The size of the file in bytes.
-    pub size: Option<u64>,
-}
-
-/// The metadata of a media file.
-///
-/// Every field is optional: a file that carries no tag, no duration or no
-/// artwork is still described, only with less in the description (`INT-063`,
-/// `INT-069`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct MediaMetadata {
-    /// The MIME type the HTTP layer sends for the file.
-    pub mime_type: Option<String>,
-    /// The size of the file in bytes.
-    pub size: Option<u64>,
-    /// The moment the file was last changed, in seconds since the epoch.
-    ///
-    /// The moment is the one of the filesystem, and it is what the index
-    /// compares to know whether a file changed (`PERF-003`, `FUN-009`).
-    pub modified: Option<u64>,
-    /// The running time of the media.
-    pub duration: Option<Duration>,
-    /// The pixel dimensions of an image.
-    pub resolution: Option<(u32, u32)>,
-    /// The bitrate in bytes per second, as the schema defines it (`INT-074`).
-    pub bitrate: Option<u32>,
-    /// The sample rate of an audio file in Hz.
-    pub sample_frequency: Option<u32>,
-    /// The number of channels of an audio file.
-    pub audio_channels: Option<u16>,
-    /// The number of bits per sample of an audio file.
-    pub bits_per_sample: Option<u16>,
-    /// The artist, from the tags of the file.
-    pub artist: Option<String>,
-    /// The album, from the tags of the file.
-    pub album: Option<String>,
-    /// The genre, from the tags of the file.
-    pub genre: Option<String>,
-    /// The track number, from the tags of the file.
-    pub track_number: Option<u32>,
-    /// The modification date, as an ISO 8601 date or date-time (`INT-068`).
-    pub date: Option<String>,
-    /// The opaque identifier of the artwork of the album, if there is one.
-    ///
-    /// The identifier, not a URL: the address of the artwork is built from the
-    /// base URL of the server, so that a tag file cannot make the client
-    /// fetch a third-party address (`INT-067`).
-    pub album_art_id: Option<String>,
-    /// The DLNA media format profile the file conforms to, if it is known.
-    ///
-    /// The profile is only claimed when the content really conforms to it
-    /// (`INT-079`); until the conformance rules exist, the catalogue leaves
-    /// this empty and the server stays in the plain mode.
-    pub dlna_profile: Option<String>,
-    /// The subtitle that lies next to the file, when there is one.
-    ///
-    /// The pairing happens while the root is scanned, so that a browse opens no
-    /// additional file and reads no additional folder (`FUN-016`, `PERF-008`).
-    pub subtitle: Option<SubtitleResource>,
-    /// The character set the file is written in, when the file is a text.
-    ///
-    /// The answer states it, so that a client reads the bytes the way they are
-    /// written (`FUN-027`).
-    pub charset: Option<String>,
 }
 
 /// One item of the catalogue.
@@ -273,28 +196,17 @@ impl ContentItem {
     pub fn is_container(&self) -> bool {
         matches!(self.kind, MediaKind::Folder | MediaKind::Playlist)
     }
-}
 
-/// A container of the catalogue.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ContentContainer {
-    /// The opaque identifier of the container.
-    pub id: String,
-    /// The identifier of the container this one lives in.
-    pub parent_id: String,
-    /// The name the client shows.
-    pub title: String,
-    /// What kind of container this is.
+    /// Whether the item matches a search expression.
     ///
-    /// A playlist is a container like a folder, and the document tells the two
-    /// apart by their class (`FUN-015`).
-    pub kind: MediaKind,
-    /// The identifier that changes when the content of the container changes.
-    pub update_id: u32,
-    /// The children of the container, in the order the catalogue returns them.
-    pub children: Vec<ContentItem>,
-    /// The total number of children, or `None` when it cannot be computed.
-    pub total: Option<u32>,
+    /// Only `dc:title` is searchable today; the comparison ignores the case,
+    /// because a client does not know how the title was written down.
+    pub fn matches(&self, property: &str, text: &str) -> bool {
+        match property {
+            "dc:title" => self.title.to_lowercase().contains(&text.to_lowercase()),
+            _ => false,
+        }
+    }
 }
 
 /// The read-only view of the catalogue the ContentDirectory service needs.
@@ -308,6 +220,27 @@ pub trait ContentSource {
 
     /// The container with the given identifier, or `None` when there is none.
     fn container(&self, object_id: &str) -> Option<ContentContainer>;
+
+    /// A slice of the container children with given starting index and count limit.
+    ///
+    /// Implementations may override this to avoid materializing the full children
+    /// list and artwork lookups for unrequested items (`PERF-009`).
+    fn container_page(
+        &self,
+        object_id: &str,
+        offset: usize,
+        count: usize,
+    ) -> Option<ContentContainer> {
+        let mut container = self.container(object_id)?;
+        let total = container.children.len();
+        if container.total.is_some() {
+            container.total = Some(total as u32);
+        }
+        let start = offset.min(total);
+        let end = offset.saturating_add(count).min(total);
+        container.children = container.children[start..end].to_vec();
+        Some(container)
+    }
 
     /// The item with the given identifier, or `None` when there is none.
     ///
@@ -330,19 +263,6 @@ pub trait ContentSource {
                 .filter(|item| item.matches(property, text))
                 .collect(),
             None => Vec::new(),
-        }
-    }
-}
-
-impl ContentItem {
-    /// Whether the item matches a search expression.
-    ///
-    /// Only `dc:title` is searchable today; the comparison ignores the case,
-    /// because a client does not know how the title was written down.
-    pub fn matches(&self, property: &str, text: &str) -> bool {
-        match property {
-            "dc:title" => self.title.to_lowercase().contains(&text.to_lowercase()),
-            _ => false,
         }
     }
 }

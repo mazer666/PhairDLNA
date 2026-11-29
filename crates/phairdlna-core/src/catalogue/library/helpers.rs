@@ -2,11 +2,42 @@
 
 use std::path::PathBuf;
 
-use crate::catalogue::MediaKind;
+use crate::catalogue::container::ContentContainer;
+use crate::catalogue::{ContentItem, MediaKind};
 use crate::platform::VolumeId;
 
 use super::super::volumes::VolumeRegistry;
-use super::super::ContentItem;
+use super::ContainerNode;
+
+/// Builds a `ContentContainer` slice from a `ContainerNode` without cloning the full children list.
+pub fn container_from_slice<F>(
+    node: &ContainerNode,
+    offset: usize,
+    count: usize,
+    mut artwork_lookup: F,
+) -> ContentContainer
+where
+    F: FnMut(&str) -> Option<String>,
+{
+    let total = node.children.len();
+    let start = offset.min(total);
+    let end = offset.saturating_add(count).min(total);
+    let mut slice = node.children[start..end].to_vec();
+    for child in &mut slice {
+        if let Some(artwork) = artwork_lookup(&child.id) {
+            child.metadata.album_art_id = Some(artwork);
+        }
+    }
+    ContentContainer {
+        id: node.id.clone(),
+        parent_id: node.parent_id.clone(),
+        title: node.title.clone(),
+        kind: node.kind,
+        update_id: node.update_id,
+        children: slice,
+        total: Some(total as u32),
+    }
+}
 
 /// Orders the children of a container: the folders first, then the files.
 ///

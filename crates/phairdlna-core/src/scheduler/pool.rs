@@ -200,14 +200,35 @@ impl Scheduler {
     /// finishes. The workers are joined, so that no thread and no file handle
     /// is left behind (`RES-009`).
     pub fn shutdown(&self) {
+        self.shutdown_timeout(std::time::Duration::from_secs(5));
+    }
+
+    /// Stops the scheduler and releases its workers within the given timeout budget.
+    ///
+    /// If workers are blocked in kernel calls (e.g. hung remote filesystem mounts),
+    /// the scheduler terminates without hanging the process shutdown (`RES-009`, `OPS-008`).
+    pub fn shutdown_timeout(&self, timeout: std::time::Duration) -> bool {
         self.inner.close();
         let mut workers = self
             .workers
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        for worker in workers.drain(..) {
-            let _ = worker.join();
+        let handles: Vec<_> = workers.drain(..).collect();
+        if handles.is_empty() {
+            return true;
         }
+
+        let (tx, rx) = std::sync::mpsc::channel();
+        let _ = std::thread::Builder::new()
+            .name("scheduler-shutdown-join".to_string())
+            .spawn(move || {
+                for worker in handles {
+                    let _ = worker.join();
+                }
+                let _ = tx.send(());
+            });
+
+        rx.recv_timeout(timeout).is_ok()
     }
 }
 

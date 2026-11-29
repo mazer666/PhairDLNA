@@ -35,7 +35,7 @@ pub use super::roots::RootSummary;
 
 mod helpers;
 use helpers::roots_of_volume;
-pub(super) use helpers::sort_children;
+pub(super) use helpers::{container_from_slice, sort_children};
 
 /// The identifier of the root container.
 pub const ROOT_OBJECT_ID: &str = "0";
@@ -260,24 +260,21 @@ impl ContentSource for Catalogue {
 
     fn container(&self, object_id: &str) -> Option<ContentContainer> {
         let node = self.containers.get(object_id)?;
-        let mut container = ContentContainer {
-            id: node.id.clone(),
-            parent_id: node.parent_id.clone(),
-            title: node.title.clone(),
-            kind: node.kind,
-            update_id: node.update_id,
-            children: node.children.clone(),
-            total: Some(node.children.len() as u32),
-        };
-        // The artwork of the children is looked for here, and not while the
-        // catalogue is built: the scan of the library reads no file to look
-        // for a cover (`PERF-004`).
-        for child in &mut container.children {
-            if let Some(artwork) = self.artwork_id_of(&child.id) {
-                child.metadata.album_art_id = Some(artwork);
-            }
-        }
-        Some(container)
+        Some(container_from_slice(node, 0, node.children.len(), |id| {
+            self.artwork_id_of(id)
+        }))
+    }
+
+    fn container_page(
+        &self,
+        object_id: &str,
+        offset: usize,
+        count: usize,
+    ) -> Option<ContentContainer> {
+        let node = self.containers.get(object_id)?;
+        Some(container_from_slice(node, offset, count, |id| {
+            self.artwork_id_of(id)
+        }))
     }
 
     fn item_of(&self, object_id: &str) -> Option<ContentItem> {
