@@ -1,6 +1,7 @@
 # Build and test — PhairDLNA
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: QA / Performance Engineer
+Status: **Current developer guide (v1.1, 2026-11-29)** · Owner role: QA / Performance Engineer
+Version/date: 1.1 / 2026-11-29
 Gates: `../05-quality/QUALITY-GATES.md` · Strategy: `../05-quality/TEST-STRATEGY.md`
 
 ---
@@ -17,8 +18,9 @@ cargo install cargo-nextest cargo-deny cargo-audit --locked
 `cargo install <name> --locked` as well. `cargo-fuzz` additionally needs a nightly
 toolchain: `rustup toolchain install nightly`.
 
-**None of these is needed to build the scaffold.** `cargo build`, `cargo test` and
-`cargo clippy` need only the Rust toolchain.
+The everyday workspace build, tests and Clippy checks need only the Rust toolchain.
+The extra tools below are needed for their named quality, security, fuzzing or
+measurement gates; they are not required for every local edit.
 
 | Tool | Why |
 | --- | --- |
@@ -37,6 +39,12 @@ toolchain: `rustup toolchain install nightly`.
 Two things that **do not exist** and must not be planned around: `cargo-lint` (a dead
 crates.io stub) and an official XSD for a UPnP device description (every
 `upnp.org/schemas/device/*` path answers with HTML).
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.1 / 2026-11-29 | Removes the obsolete scaffold description and clarifies which optional tools support specific gates. |
 
 ---
 

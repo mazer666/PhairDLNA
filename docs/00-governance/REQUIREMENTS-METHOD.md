@@ -1,6 +1,7 @@
 # Requirements method
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: Product Owner / Requirements
+Status: **Approved v1.0 baseline; current guidance v1.1 (2026-11-29)** · Owner role: Product Owner / Requirements
+Version/date: 1.1 / 2026-11-29
 
 This document defines how requirements are written, numbered, prioritised, traced and
 changed in PhairDLNA. It is the rulebook behind `../01-product/REQUIREMENTS-INDEX.md`
@@ -103,9 +104,12 @@ Requirement (PRD/FUN/INT/SEC/PERF/UX/OPS/CFG/PLT/DOC/SUP-nnn)
    → Evidence record (test name, gate output, device matrix row)
 ```
 
-The chain is **populated as each milestone lands**: today the *evidence* column is
-empty by design, because nothing is implemented. An empty evidence cell means *not
-implemented*, never *passed*.
+The chain is **populated as each milestone lands**. The generated matrix records
+implementation state and evidence references for the current repository; it does not
+assume that every requirement is complete. An empty evidence cell means *no
+verification evidence has been recorded*, never *passed*. Dated baseline reviews may
+describe an earlier point when implementation or evidence was absent; those statements
+are historical, not the current project state.
 
 The chain is materialised in `../07-project/TRACEABILITY-MATRIX.md`. A requirement without
 a feature, a milestone and a verification method is **not a requirement yet** — it is a
@@ -157,3 +161,9 @@ acceptance criteria are marked as not yet binding.
 - Requirement changes made after the owner approves the baseline are recorded in the
   revision history of the index and, when they affect scope, in
   `../07-project/OPEN-DECISIONS.md`.
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.1 / 2026-11-29 | Removes the obsolete statement that implementation and evidence do not yet exist; clarifies the meaning of current and historical evidence cells. |

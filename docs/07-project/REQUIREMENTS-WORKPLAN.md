@@ -1,7 +1,7 @@
 # Requirements elaboration work plan
 
-Status: **Phases R0–R5 complete; R6 implementation running (2026-11-19)** · Owner role: Lead / Product Owner
-Version/date: 1.1 / 2026-11-19
+Status: **Phases R0–R5 complete; R6 implementation running (2026-11-29)** · Owner role: Lead / Product Owner
+Version/date: 1.2 / 2026-11-29
 Purpose: Record the requirements-elaboration phases and point to current implementation status; not a substitute for the live roadmap or status report.
 References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `ROADMAP.md`, `STATUS.md`, `../99-archive/2026-11-14-preconsolidation-baseline/MANIFEST.md`
 
@@ -54,7 +54,7 @@ priority client families in `docs/05-quality/INTEROPERABILITY-MATRIX.md` § 4.1.
 *Feature by feature: functional, technical, performance, usability, security and
 interoperability requirements with stable IDs.*
 
-**Done.** 346 requirements with stable IDs, defined once in
+**Done.** 349 requirements with stable IDs, defined once in
 `docs/01-product/TECHNICAL-REQUIREMENTS.md` and
 `docs/01-product/PRODUCT-REQUIREMENTS.md`, and elaborated by 22 feature
 specifications with 298 acceptance criteria. The index and the traceability matrix
@@ -89,10 +89,12 @@ are addressed, and its report is kept at
 verified increments.*
 
 **Running.** The owner approved the baseline on 2026-11-15 (DEC-031). M0 and M1.1–M1.11
-are implemented. M2 is in progress: M2.1–M2.3 and M2.9 are recorded complete; M2.4–M2.8
-are partial, with M2.6 (the native macOS application) specifically gated by its remaining
-first-run, service, settings-activation and real-Mac acceptance work. The current evidence,
-open decisions and exact state of each milestone live in `STATUS.md` and `ROADMAP.md`.
+are implemented. M2.1–M2.4 and M2.9 are recorded complete; M2.5–M2.8 remain partial.
+M2.6 includes the responsive overview, settings toggle and visible save feedback, but
+complete first-run, service and real-Mac accessibility acceptance remains open. M3 and
+M4 have implementation and test evidence; physical-device observations include Samsung
+and LG TVs, while broad priority-family coverage and the seven-day soak remain open. The
+current evidence and exact milestone state live in `STATUS.md` and `ROADMAP.md`.
 
 ---
 
@@ -101,7 +103,8 @@ open decisions and exact state of each milestone live in `STATUS.md` and `ROADMA
 - Deliver concise decision-oriented reports: done, evidence, risks, blockers, next
   actions.
 - **Never claim a real device test without a real device.** The interoperability
-  matrix is empty on purpose, and every row reads `NOT TESTED`.
+  matrix distinguishes automated fixtures, profile matches and physical trials; its
+  Samsung and LG TV trials do not establish broad device compatibility.
 - **Never claim a measurement that was not taken.** Every performance number in the
   documentation is a target with a method, never a result.
 - A gate that has never failed proves nothing; every gate has a demonstrated negative
@@ -111,4 +114,5 @@ open decisions and exact state of each milestone live in `STATUS.md` and `ROADMA
 
 | Version/date | Change |
 | --- | --- |
+| 1.2 / 2026-11-29 | Updates the requirement count and R6 summary; distinguishes observed Samsung/LG trials from still-open broad interoperability and soak criteria. |
 | 1.1 / 2026-11-19 | Updates R6 to the current M2 implementation state, removes a stale duplicate of R3, and adds the required document metadata. |

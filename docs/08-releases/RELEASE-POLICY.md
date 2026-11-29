@@ -1,6 +1,7 @@
 # Release policy — PhairDLNA
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: Lead / Release Manager
+Status: **Approved v1.0 baseline; current release notes v1.1 (2026-11-29)** · Owner role: Lead / Release Manager
+Version/date: 1.1 / 2026-11-29
 Blockers: `../07-project/RELEASE-BLOCKERS.md` · Gates: `../05-quality/QUALITY-GATES.md`
 
 ---
@@ -27,13 +28,22 @@ and must never carry a version tag.
 | **Beta** | Early users | Features frozen; bugs expected | Owner |
 | **Stable** | Everyone | The compatibility promise applies | Owner |
 
-**Observed release state (2026-11-18):** GitHub contains the owner-published public
-prerelease [v0.1.0-alpha.1](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.1),
-tagged at `66e94c9`. It predates the then-current `main` and its notes describe the
-earlier Web Admin workflow. This historical alpha does not establish that current HEAD
-is release-ready or waive the checklist for any future release. The rule above remains
-in force: every new release and tag needs explicit owner approval, and the release
-checklist applies.
+**Historical release state (updated 2026-11-29):** GitHub has a public release entry for
+the owner-published prerelease
+[v0.1.0-alpha.1](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.1),
+which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
+The tag ref was removed on 2026-11-29; only `v0.1.0-alpha.52` through
+`v0.1.0-alpha.56` are retained as Git tags. This historical release entry does not
+establish that current HEAD is release-ready or waive the checklist for a future release.
+The owner requested a new publication on 2026-11-29; that request supplies publication
+authorization, while all technical release criteria and exact version alignment still
+apply.
+
+Under **DEC-083**, the next macOS release is to use Developer ID signing and notarization.
+The current build Mac has no valid code-signing identity; the checked `PhairDLNA`
+notarytool profile name is also unavailable. A local ad-hoc signature is packaging
+evidence only and does not satisfy this release requirement. See the current
+[release checklist](../07-project/RELEASE-BLOCKERS.md).
 
 ---
 
@@ -97,3 +107,9 @@ A release is not withdrawn. A broken release is followed by a patch release that
 reverts the defect, and the defect is described in the changelog. The index format is
 stable, so a client that cannot handle a newer feature still works — that is a
 requirement, not a hope.
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.1 / 2026-11-29 | Records the removed historical tag ref, publication authorization, DEC-083 signing direction and current credential limitation. |

@@ -1,8 +1,11 @@
 # Contributing to PhairDLNA
 
-Thank you for considering a contribution. PhairDLNA is at the requirements stage:
-the specification exists, the implementation does not. Contributing to a project at
-this stage is unusually welcome — the shape of the code is still being decided.
+Thank you for considering a contribution. PhairDLNA is actively implemented: the Rust
+server, CLI, local administration API and native macOS app are in the repository, while
+platform, usability and release acceptance items remain open. Start with the
+[current status](docs/07-project/STATUS.md) and [roadmap](docs/07-project/ROADMAP.md)
+before choosing work; feature specifications and requirements define the intended
+behavior, and the code shows what is implemented today.
 
 ## Before you write anything
 

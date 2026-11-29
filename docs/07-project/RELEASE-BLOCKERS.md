@@ -2,11 +2,11 @@
 
 Status: **NOT RELEASE-READY** · Reconciled 2026-11-29 · Original approved baseline retained in Git history.
 
-**Existing publication:** the owner-published prerelease `v0.1.0-alpha.1` points to
-`66e94c9`; the then-current `main` already contained the later app-first migration. The
-alpha's release notes describe the earlier Web Admin workflow. It is a historical
-artifact, not release evidence for current HEAD; the remaining acceptance blockers below
-remain open.
+**Historical publication:** the owner-published prerelease entry `v0.1.0-alpha.1` was
+created from `66e94c9`; its notes describe the earlier Web Admin workflow. Its Git tag
+ref was removed on 2026-11-29. The five retained Git tags are `v0.1.0-alpha.52` through
+`v0.1.0-alpha.56`; none identifies current HEAD. The owner requested a new publication
+on 2026-11-29. That authorization does not close the technical acceptance blockers below.
 
 This document distinguishes completed groundwork from remaining release acceptance.
 A checked task means the named evidence exists; it does **not** imply that all
@@ -28,8 +28,12 @@ release gates are cleared. See [project status](STATUS.md) and
       real-Mac UX acceptance remain open (DEC-076).
 - [x] Native Apple Silicon support verified on host (`PLT-004`) without Rosetta translation.
 - [x] Universal binary packaging script (`PLT-014`) created, combining arm64 and x86_64 into macOS application bundle.
-- [x] First client/device interoperability test protocol automated against live daemon fixture
-      (VLC media player, description, CDS SCPD, Browse root, byte ranges verified).
+- [x] Interoperability evidence includes the automated VLC fixture and physical Samsung
+      Neo QLED and LG OLED trials (discovery, browse, playback and seek); see
+      `qa/device-matrix.toml`. Coverage of the remaining priority client families remains
+      open.
+- [x] Selected performance measurements recorded on documented Apple Silicon hardware;
+      see `qa/perf/PERFORMANCE-REPORT.md`. These do not substitute for the seven-day soak.
 
 ## Open release blockers
 
@@ -39,22 +43,41 @@ release gates are cleared. See [project status](STATUS.md) and
       installation and manual macOS acceptance remain separate open blockers below.
 - [ ] Complete the source-distribution offer and review notices/provenance,
       third-party license obligations and final dependency set.
-- [ ] Verify protocol conformance against additional external clients and physical Smart TVs;
-      expand the physical-device interoperability matrix beyond the initial VLC/host test.
-- [ ] Complete independent security review, fuzzing/negative tests and resolve
-      outstanding parser isolation and network/resource risks.
+- [ ] Make the Developer ID Application identity and notarization credentials available
+      to the release environment, then build, sign, notarize and verify the final macOS
+      artefacts under DEC-083. The current Mac reports zero valid code-signing identities
+      and no `PhairDLNA` notarytool Keychain profile; Apple Developer Program enrollment
+      alone does not supply these local credentials.
+- [ ] Expand physical-device coverage to the remaining priority client families; the
+      Samsung and LG trials do not establish broad compatibility.
+- [ ] Reconcile the four built-in client profile records in `crates/phairdlna-core/src/profile.rs`
+      with the current `trial-*` evidence IDs, or remove unsupported records. Their
+      present `row-*` pointers do not resolve in `qa/device-matrix.toml`.
+- [ ] Resolve the OD-16 implementation gap: the app currently writes server name/port
+      directly to the existing config file, while DEC-079 specifies authenticated API
+      updates followed by controlled restart. Review and verify the approved write and
+      activation boundary before claiming settings are effective.
+- [ ] Re-review code changed after the 2026-11-26 M4.5 security review, complete the
+      OD-15 selected-folder/sibling-denial/revocation experiment, and resolve any remaining
+      parser isolation and network/resource risks. The existing review and automated
+      negative/fuzz coverage are evidence, not a review of later changes or the service
+      access model.
 - [ ] Prove that the macOS server can read user-selected protected folders without
       reading unselected folders, and that revocation removes access (OD-15, research Q3).
-- [ ] Measure performance limits on documented reference hardware and run the
-      long-duration soak/recovery tests.
+- [x] Record selected performance measurements on documented reference hardware
+      (`qa/perf/PERFORMANCE-REPORT.md`).
+- [ ] Run and record the required seven-day soak/recovery test; the harness alone does not
+      satisfy this item.
 - [ ] Complete native macOS onboarding, accessibility/VoiceOver, service integration
       and usability acceptance on actual Mac hardware.
 - [ ] Validate the cross-project PhairDLNA ↔ PhairPlay/PhairPlayRust integration
       with real endpoints; specifications alone do not establish interoperability.
 - [ ] Verify macOS and other supported platform builds, install/upgrade/uninstall,
       recovery paths and final packaging; record version/commit/checksums.
-- [ ] Obtain explicit owner approval for any next release and publication; approval of
-      the existing alpha does not authorize later tags or artefacts.
+- [x] Obtain explicit owner authorization for the requested next publication (2026-11-29).
+- [ ] Complete all remaining checklist items and reconcile the Cargo package version,
+      Git tag and release version before publishing. The current Cargo crates declare
+      `0.1.0`; a proposed alpha tag must follow the versioning policy exactly.
 
 No item in the open list is closed by the existence of implementation code alone.
 No public release or tag without explicit authorization.

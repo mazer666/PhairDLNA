@@ -1,8 +1,9 @@
 # Risk register — PhairDLNA
 
-Status: **Approved baseline v1.0 (2026-11-14); current register v1.4 (2026-11-18)** · Owner role: Lead / Project Manager
+Status: **Approved baseline v1.0 (2026-11-14); current register v1.8 (2026-11-29)** · Owner role: Lead / Project Manager
+Version/date: 1.8 / 2026-11-29
 Review: at every milestone review, and whenever a risk changes state.
-Revision history: v1.1 adds R-14 for the unverified macOS service-to-folder access boundary; v1.2 adds R-15 for app-side configuration writes and activation drift; v1.3 adds R-16 for larger-text accessibility and layout clipping; v1.4 updates R-16 mitigation for owner direction DEC-077; v1.5 records the responsive text layout and the remaining rendered-app verification; v1.6 records read-only preferences and visible configuration-load failures; v1.7 records first-run persistence error handling and restart messaging. The approved v1.0 baseline is preserved in `../99-archive/2026-11-18-risk-register-baseline/`.
+Revision history: v1.1 adds R-14 for the unverified macOS service-to-folder access boundary; v1.2 adds R-15 for app-side configuration writes and activation drift; v1.3 adds R-16 for larger-text accessibility and layout clipping; v1.4 updates R-16 mitigation for owner direction DEC-077; v1.5 records the responsive text layout and the remaining rendered-app verification; v1.6 records read-only preferences and visible configuration-load failures; v1.7 records first-run persistence error handling and restart messaging; v1.8 reconciles R-01 with the Samsung/LG physical trials and R-15 with the current direct settings-write path. The approved v1.0 baseline is preserved in `../99-archive/2026-11-18-risk-register-baseline/`.
 
 Scoring: **Likelihood** and **Impact** are each Low / Medium / High. The rating is the
 product of the two. A High risk must have a named mitigation and an owner before the
@@ -10,14 +11,14 @@ milestone it affects can start.
 
 ---
 
-## R-01 — The first real device test fails in a way nobody anticipated
+## R-01 — Uncovered client behavior causes interoperability failures
 
 | | |
 | --- | --- |
 | Likelihood | High |
 | Impact | High |
 | Rating | **High** |
-| Mitigation | The protocol work is based on primary specifications and the conformance checklist is automated before any device is touched. The device matrix records failures as first-class results. The first device round is scheduled inside M1, not after it |
+| Mitigation | Automated conformance checks and two physical TV trials (Samsung and LG) provide an initial baseline. Extend the matrix across remaining priority families, firmware and media formats; record failures as first-class results |
 | Owner | Interoperability Specialist |
 | Detection | A device test that finds a defect |
 | Residual | Some client behaviour is simply not documented anywhere. The mitigation is the matrix, not a prediction |
@@ -182,13 +183,13 @@ milestone it affects can start.
 
 | | |
 | --- | --- |
-| Likelihood | Low (the direct-write path was removed on 2026-11-19) |
+| Likelihood | Medium (the overview now writes server name/port directly to the existing config file) |
 | Impact | High |
 | Rating | **High** |
-| Mitigation | Keep folder/settings changes disabled until OD-14/OD-15/OD-16 select and review an authenticated update, persistence and activation path. Do not claim a setting is active before the server confirms it |
+| Mitigation | The overview validates and atomically writes server name/port locally, but does not use the DEC-079 API-update/restart path or prove runtime activation. Do not claim the setting is effective; reconcile and review the write/activation boundary under OD-15/OD-16 before release |
 | Owner | Architect / Security Engineer |
-| Detection | OD-16 option review; for A/B, API failure/recovery criteria for invalid, concurrent and interrupted updates; for C, verification that app settings are read-only and make no file writes |
-| Residual | Direct writes and LaunchAgent service commands are removed and regression-tested. First-run folder setup and server lifecycle are unavailable in the app pending owner decisions; UX-002/UX-019 remain incomplete. Preferences are read-only; ADR-0004 currently rejects runtime reload |
+| Detection | Source and config-file review; negative/recovery tests for invalid and interrupted writes; on-device verification that saved values become active only through the approved service path |
+| Residual | First-run bootstrap, folder edits and app service lifecycle remain unavailable; direct server-setting persistence does not confirm effective runtime state. UX-002/UX-019 remain incomplete and OD-15/OD-16 are not closed |
 
 ## R-16 — The native app clips content at larger text sizes
 
@@ -201,6 +202,12 @@ milestone it affects can start.
 | Owner | Product Owner / Accessibility reviewer |
 | Detection | Mac usability and accessibility protocol at multiple text sizes and locales, including long unbroken folder/media names and wide Unicode text |
 | Residual | Responsive text reflow and conservative line-height estimation are implemented, but no rendered-app verification has been recorded; clipping risk remains unquantified |
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.8 / 2026-11-29 | Reconciles the initial device-test risk and the app settings-write/activation risk with observed evidence. |
 
 ---
 

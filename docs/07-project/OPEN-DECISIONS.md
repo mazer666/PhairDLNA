@@ -1,7 +1,7 @@
 # Open decisions requiring owner approval — PhairDLNA
 
-Status: **Open — OD-05, OD-08, OD-14, OD-16, OD-17 and OD-18 have owner direction; OD-15 remains evidence-gated; current through OD-18** · Owner role: Project Owner · Compiled: 2026-11-19
-Version/date: 2.1 / 2026-11-19
+Status: **Open — OD-05, OD-08, OD-14, OD-16, OD-17, OD-18 and OD-01 signing direction recorded; OD-15 remains evidence-gated** · Owner role: Project Owner · Compiled: 2026-11-29
+Version/date: 2.2 / 2026-11-29
 Related: `DECISION-LOG.md` (decisions already taken), `../01-product/TECHNICAL-REQUIREMENTS.md`
 
 These are the decisions that materially affect **product scope, architecture,
@@ -21,7 +21,7 @@ required evidence are complete.
 
 | ID | Question | Recommendation | If you do not decide |
 | --- | --- | --- | --- |
-| OD-01 | macOS distribution and signing | Ad-hoc signed universal binary now, Developer ID later | Option A |
+| OD-01 | macOS distribution and signing | **Owner direction by DEC-083:** Developer ID signing and notarization; signing identity and notarization credentials still need to be made available to the build environment | Developer ID path |
 | OD-02 | FFmpeg and transcoding | Never ship FFmpeg; a user-supplied binary only, out of process | No FFmpeg |
 | OD-03 | macOS interface technology | Pure Rust with `objc2` + `objc2-app-kit` | Option A |
 | OD-04 | Administration authentication | A `0600` bearer token plus CSRF, a custom header and a `Host` allowlist | The same model |
@@ -36,7 +36,7 @@ required evidence are complete.
 | OD-13 | The Apple media libraries | Own folders only; the libraries stay opt-in and unbuilt | Option A |
 | OD-14 | macOS app integration with the system service | **Decided by DEC-079:** app-managed `SMAppService` registration for the bundled service; keep CLI installation available | The helper type follows OD-15; runtime approval and recovery still need verification |
 | OD-15 | macOS service privilege and selected-folder access | **Owner direction by DEC-079:** test a per-user `LaunchAgent` first; revise PLT-013 and ship only if selected access, sibling denial, revocation and Local Network behavior pass independent security review | Do not implement lifecycle controls until the real-Mac experiment and review pass |
-| OD-16 | How the app bootstraps, saves and activates server settings | **Decided by DEC-079:** app creates the initial typed configuration locally; later changes use authenticated, validated, atomic API updates and a controlled restart | Keep app writes disabled until OD-15 establishes a safe service path and acceptance/recovery behavior is implemented |
+| OD-16 | How the app bootstraps, saves and activates server settings | **Direction DEC-079; implementation gap:** current overview can atomically save server name/port directly to an existing config file, but does not use the selected API-update/restart path or prove activation | Do not treat the local write as an accepted effective-settings flow; reconcile implementation after OD-15 review |
 | OD-17 | How users enlarge text in the macOS app | App-level text-size control with reflowing layouts; macOS does not support Dynamic Type | **Decided: option A by DEC-077** |
 | OD-18 | Reconcile accepted XML/HTTP dependency targets with the current implementation | **Decided: option A by DEC-078** — implement the accepted targets | M-02 stays open until implementation, security review and required tests pass |
 
@@ -65,19 +65,20 @@ evidence, socket-deadline preservation and independent security review are compl
 | Option | Cost | Effect |
 | --- | --- | --- |
 | **A. Ad-hoc signed universal binary**, distributed as a release asset and through Homebrew | $0, no Apple account | Gatekeeper asks the user once ("Open Anyway") for browser downloads. A stable code identity is impossible, so the firewall may keep asking. `SUP-009` stays open |
-| **B. Apple Developer Program**, Developer ID + hardened runtime + notarisation | $99/year | No Gatekeeper prompt, firewall auto-allow, stable identity. Requires a paid membership and a release process |
+| **B. Apple Developer Program**, Developer ID + hardened runtime + notarisation | Annual membership; current fee applies | No Gatekeeper prompt, firewall auto-allow, stable identity. Requires a paid membership and a release process |
 | **C. Source only** | $0 | The user needs a Rust toolchain. The highest-friction option, but the most transparent |
 
-**Recommendation:** **A now, B when the project has users.** The product must not
-depend on a paid membership to exist, and the honest friction of A is acceptable for
-an early audience. The architecture must not prevent B later: the `ServiceSpec` must
-carry the bundle identifier and the readiness notification from the start
-(`LIFE-010`, `PLT-013`).
+**Owner direction (2026-11-29, DEC-083):** use option B, Developer ID signing and
+notarization, now that the owner is enrolled in the Apple Developer Program. The
+code-signing identity and notarization profile were not available on the checked build
+Mac: `security find-identity -v -p codesigning` reported zero valid identities, and
+`xcrun notarytool history --keychain-profile PhairDLNA` reported no such Keychain
+profile. This verifies only the current build environment, not the owner's account
+assets elsewhere.
 
-**Default, if no decision is made:** option A (ad-hoc signed universal binary). M1 is unaffected; only the macOS release experience stays undefined and `SUP-009` stays open.
+**Default, if no decision is made:** retain ad-hoc signing for local developer previews only; do not publish a release artefact until Developer ID signing and notarization are available and verified.
 
-**If deferred:** M1 can proceed on macOS; the macOS release experience stays undefined
-and `SUP-009` cannot be closed.
+**If deferred:** development can proceed; the signed and notarized macOS release remains blocked and `SUP-009` cannot be closed.
 
 ---
 
@@ -379,14 +380,20 @@ has happened. Do not infer any candidate from option A.
 
 **Owner direction (2026-11-19, DEC-079):** choose **A** for ongoing changes, preceded by bootstrap candidate **(1)**: the app creates the initial typed configuration locally with restrictive ownership/permissions and an atomic write. Once the service is available, app changes use an explicit authenticated API allowlist, full-candidate validation, atomic persistence and a controlled restart; the UI confirms when saved settings become effective. This preserves ADR-0004's no-runtime-reload decision. No folder selection is treated as authorization; OD-15 must establish the service access model first.
 
-**Current safety state (2026-11-19):** the folder picker and app-side configuration writes have
-been removed pending implementation of the DEC-079 direction and OD-15's service evidence. The main-window and menu actions remain visibly
-unavailable, and the app explains that users must follow their installation instructions. Tests
-cover missing, malformed and valid configuration; a direct action leaves the configuration file
-byte-for-byte unchanged. The app does not yet bootstrap a missing configuration, so UX-002/AC-03
-remain incomplete.
+**Current state (2026-11-29):** the overview can save the server name and HTTP port to an
+existing configuration file after validation, using an atomic local write. This is not the
+DEC-079 authenticated API update followed by controlled restart: it does not establish when
+the running service consumes the new values. The complete first-run bootstrap and folder
+picker remain unavailable, and OD-15 service/folder-access evidence remains open. The local
+write implementation therefore does not close OD-16 or UX-002/AC-03 and must be reviewed for
+alignment with the approved service boundary before release.
 
-**If deferred:** do not claim app-driven settings updates as supported. The unapproved folder picker and direct-write implementation have now been removed. The main-window button is disabled and clearly labelled, the menu item is disabled with a plain-language explanation, and app actions cannot write configuration or start/stop the service. A missing config still produces an explicit recovery message, and a valid config without roots produces a notice that folder changes are unavailable. Startup constructs the media library from the configuration it loaded; `/api/catalogue/rescan` refreshes that existing library without reloading settings. UX-002/AC-03 therefore remain incomplete until bootstrap, persistence and activation are decided and implemented.
+**If deferred:** do not claim app-driven settings updates are effective or accepted. The
+current server-name/port edit writes the existing file locally; roots, bootstrap and app
+service controls remain unavailable. A missing config still produces an explicit recovery
+message. Startup constructs the media library from the configuration it loaded;
+`/api/catalogue/rescan` refreshes that existing library without reloading settings. UX-002/AC-03
+remain incomplete until bootstrap, persistence and activation follow the approved path.
 
 **Evidence needed to close:** specify and review the missing-config bootstrap source, defaults, file ownership and permissions, atomic write and failure recovery; prove that a fresh account can choose a folder and produce a valid configuration, and that malformed, read-only and interrupted-write cases fail safely. For A/B, also approve the API schema and allowlist, stale-version behavior, authentication/CSRF/custom-header enforcement and restart-failure recovery. For C, approve an F-14/F-15 scope change and verify read-only controls with no app-side file writes. For every option, an independent security review and end-to-end macOS evidence must follow OD-14/OD-15, including confirmation that the approved service consumes saved roots.
 
@@ -478,6 +485,8 @@ The complete required test suite must be run before M-02 can close.
 
 | Version/date | Change |
 | --- | --- |
+| 2.3 / 2026-11-29 | Reconciles OD-16 with the implemented local server-name/port save and records that API activation, restart, bootstrap and service evidence remain incomplete. |
+| 2.2 / 2026-11-29 | Records DEC-083's Developer ID signing direction and the current build Mac's missing signing identity and notarization profile. |
 | 2.1 / 2026-11-19 | Records DEC-079 owner direction for app-managed service registration, the conditional per-user service experiment, and local bootstrap plus authenticated API updates with restart. |
 | 2.0 / 2026-11-19 | Records the removal of unapproved app configuration writes and LaunchAgent service controls while OD-14/OD-15/OD-16 remain open. |
 | 1.9 / 2026-11-19 | Records XML and handler-timeout implementation evidence and the remaining tracing, dependency and security-review work. |

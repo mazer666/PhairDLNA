@@ -1,6 +1,7 @@
 # Interoperability matrix — PhairDLNA
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: DLNA / UPnP Interoperability Specialist
+Status: **Approved v1.0 baseline; current evidence reconciled (2026-11-29)** · Owner role: DLNA / UPnP Interoperability Specialist
+Version/date: 1.1 / 2026-11-29
 Requirements: `INT-100` … `INT-104`, `INT-001` … `INT-099`, `UX-012`
 Companion: `QUALITY-GATES.md` (QG-23), `../04-security/SECURITY-MODEL.md`
 
@@ -8,9 +9,10 @@ Companion: `QUALITY-GATES.md` (QG-23), `../04-security/SECURITY-MODEL.md`
 
 ## 1. What this matrix is
 
-This is the project's **evidence of compatibility**. Every row is a test that was
-actually performed on a device, with the device identified precisely enough that
-another person could repeat it.
+This is the project's **evidence of compatibility**. The machine-readable matrix records
+automated fixtures, profile matches and physical device trials as distinct evidence
+types. Only a `physical_trial` is evidence of observed behavior on real hardware; each
+such row identifies the device precisely enough that another person could repeat it.
 
 Three rules:
 
@@ -132,9 +134,12 @@ A quirk is a documented deviation of a client from the specification that the se
 must work around. Every entry needs: the client family, the symptom, the workaround,
 and the **evidence** that justified it (issue link, capture or test).
 
-**No quirk is recorded yet**, because no device test has been performed. When the
-first device round happens, the table becomes the project's most valuable asset — it is
-what separates a compatible server from a merely correct one.
+**No evidence-backed client quirk is recorded in this table.** Physical Samsung and LG
+trials are recorded in §4, but they report successful behavior and do not establish a
+deviation that needs a workaround. The current source also registers built-in profile
+records whose evidence references do not match the `trial-*` IDs in the current matrix;
+those profile/evidence mappings must be reconciled before they are treated as approved
+compatibility claims (see F-07 and the release checklist).
 
 | ID | Client family | Symptom | Workaround | Evidence | Since |
 | --- | --- | --- | --- | --- | --- |
@@ -148,6 +153,10 @@ Rules for this table:
   (`INT-104`).
 - A quirk that is only a guess does not enter this table. It goes into the feature
   specification as an open question.
+
+The built-in records in `crates/phairdlna-core/src/profile.rs` are not listed here as
+validated quirks: their `row-*` evidence pointers do not resolve to current matrix IDs.
+Reconcile or remove those records before relying on them for a release.
 
 ---
 
@@ -177,3 +186,9 @@ Rules for this table:
   address, with the workaround and the evidence.
 - Device profiles are data, not code, so that a user can disable one without
   recompiling and so that a new quirk does not require a release.
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.1 / 2026-11-29 | Distinguishes the two physical TV trials from automated evidence and records the unresolved source profile evidence references. |

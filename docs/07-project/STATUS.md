@@ -15,7 +15,7 @@ Owner role: Lead / Project Manager
 > checklist remains open; this UI evidence does not close its security, physical-device,
 > soak, provenance or installation blockers.
 
-> **Current verification (2026-11-19).** The latest complete local CI run completed all 11
+> **Historical verification snapshot (2026-11-19).** The complete local CI run completed all 11
 > quality gates successfully after the F-13 direction update, visual-review protocol,
 > German overview-copy refinements, F-14 token-module split, F-15 icon integration and
 > daemon connection-limit module split, and the latest missing-versus-invalid configuration
@@ -29,9 +29,24 @@ Owner role: Lead / Project Manager
 > connection without referring to the removed browser page. The CLI setup tests (5/5),
 > formatting, file-size, documentation-link and requirements-generator checks also pass.
 > This is source/build evidence plus one observed default-size native overview screenshot.
-> Window reflow, VoiceOver and device interoperability remain NOT RUN. This checkout contains a broad, uncommitted
-> change set; OD-15 evidence and independent review remain gates before
+> Window reflow, VoiceOver and device interoperability remained NOT RUN at that time. OD-15 evidence and independent review remained gates before
 > presenting the app setup/lifecycle milestone as complete.
+
+> **Current project snapshot (2026-11-29, commit `966aef0`).** The generated index has
+> 349 requirements. `./scripts/local-ci.sh` passed on the responsive macOS overview and
+> settings change; the signed universal app bundle passed architecture and signature
+> checks. The wide default overview was visually inspected. Settings-panel interaction,
+> resized rendering, keyboard-only operation and VoiceOver remain `NOT RUN`. The device
+> matrix records physical Samsung Neo QLED and LG OLED trials, both marked working for
+> the tested formats and operations; this is not coverage of every priority client family.
+> A performance report records selected benchmarks on Apple Silicon, but does not supply
+> seven-day soak evidence. The independent M4.5 review is recorded on 2026-11-26; changes
+> after that review and OD-15 service/folder-access evidence remain open. Release blockers
+> also include unresolved built-in client-profile evidence pointers, provenance/source-offer
+> completion, full installation validation and macOS onboarding/accessibility acceptance.
+> Developer ID signing is the owner-directed release path (DEC-083), but the checked Mac
+> currently has no valid signing identity or notarytool profile. Current HEAD is not ready
+> for release.
 
 > **macOS start failure follow-up (2026-11-19).** I rebuilt the normal universal app at
 > `target/bundle/PhairDLNA.app`; it now contains the current icon reference and executable,
@@ -135,8 +150,9 @@ Owner role: Lead / Project Manager
 > accessibility acceptance remain open.** The earlier 1,038-test result and three
 > successful manual CI runs refer to earlier revisions. A current local gate run is
 > recorded below; it does not replace real-Mac, accessibility or device acceptance.
-> No real-device tests, performance benchmarks or seven-day soak tests have
-> been recorded. The project remains not release-ready.
+> At that historical point no real-device or performance benchmarks had been recorded.
+> Current evidence is summarized in the 2026-11-29 snapshot above; seven-day soak
+> evidence remains open, and the project remains not release-ready.
 
 > **Service-model specification gap (2026-11-18).** Review found that PLT-013 still
 > describes the user interface as a per-user LaunchAgent, while DEC-076 defines a
@@ -144,11 +160,11 @@ Owner role: Lead / Project Manager
 > OD-15 records the conflict. No macOS service packaging or launch relationship is
 > approved until the owner resolves it and the real-Mac protocol is completed.
 
-> **Observed release state (2026-11-18).** GitHub has one owner-published prerelease,
-> `v0.1.0-alpha.1`, tagged at `66e94c9`. Current `main` is `9481e49`, a later commit
-> that makes the native app primary and removes the browser UI. The alpha's notes refer
-> to Web Admin; its installer is not the current app-first build. No release-quality
-> installer for current HEAD is recorded, and the project remains not release-ready.
+> **Historical release state as observed (2026-11-18; tag ref removed 2026-11-29).**
+> GitHub had an owner-published prerelease entry `v0.1.0-alpha.1`, created from
+> `66e94c9`. At that time `main` was `9481e49`, after the app-first migration. The alpha's
+> notes referred to Web Admin and its installer was not the app-first build. The old tag
+> ref has since been removed; no release-quality installer for current HEAD is recorded.
 
 > **App-first UI decisions (2026-11-18, DEC-075 and DEC-076).** The embedded browser interface was removed;
 > the native macOS application is the primary graphical experience, and the loopback
@@ -512,12 +528,12 @@ Owner role: Lead / Project Manager
 
 ## 1. Where the project stands
 
-The **requirements baseline is approved** (2026-11-15), and the implementation is running:
-the milestones M1.1 to M1.11 are coded, and M1.9 has been through an independent review
-whose findings are addressed. The server now **serves over the network** — but **no device
-test has been performed**, so no milestone exit criterion is met yet. The repository
-contains a Rust workspace, a complete documentation baseline and the gates that will hold
-the implementation honest.
+The **requirements baseline is approved** (2026-11-15), and the implementation is active:
+M1.1–M1.11 are implemented, and M1.9 has been through an independent review whose findings
+are addressed. The server serves over the network. Two physical TV trials (Samsung Neo
+QLED and LG OLED) are recorded, along with automated fixtures and profiles; these do not
+establish broad compatibility or close every milestone exit criterion. The repository
+contains a Rust workspace, a maintained documentation baseline and quality gates.
 
 The first native overview window is now wired to the live app snapshot and shows
 server state, library count, shared folders, current scan/playback and TV
@@ -815,29 +831,33 @@ accepted baseline, and the requirement index carries the new milestone.
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| Requirements | **Complete** | 346 requirements with IDs, priorities, features, milestones and verification methods — `../01-product/REQUIREMENTS-INDEX.md` |
+| Requirements | **Complete** | 349 requirements with IDs, priorities, features, milestones and verification methods — `../01-product/REQUIREMENTS-INDEX.md` |
 | Traceability | **Complete** | Generated matrix requirement → feature → milestone → module → verification → evidence — `TRACEABILITY-MATRIX.md` |
 | Architecture | **Complete** | Module boundaries, data flows, runtime model — `../02-architecture/ARCHITECTURE.md` |
-| Decisions | **Complete** | The ADRs in `../02-architecture/adr/` plus 79 entries in the decision log — `../00-governance/DECISION-LOG.md` |
+| Decisions | **Complete** | The ADRs in `../02-architecture/adr/` plus 83 decision entries — `../00-governance/DECISION-LOG.md` |
 | Security model | **Complete** | Eight mitigations, 28 threats, each with its verification — `../04-security/SECURITY-MODEL.md` |
 | Privacy model | **Complete** | Data inventory, network posture, source offer — `../04-security/PRIVACY.md` |
 | Dependency review | **In review** | `cargo metadata --locked --offline --all-features` resolves 122 registry packages (121 distinct crate names); the licence gate passes, but the per-crate purpose, maintenance, alternatives and reviewer inventory is incomplete — `../04-security/DEPENDENCY-LICENSE-REVIEW.md` |
-| Quality gates | **Defined** | 28 gates with their commands, the label vocabulary and 15 recorded negative tests; 13 gates can run today — `../05-quality/QUALITY-GATES.md` |
+| Quality gates | **Defined** | 28 gates with their commands, result vocabulary and 14 negative-test cases in the register; 13 gates can run today — `../05-quality/QUALITY-GATES.md` |
 | Test strategy | **Complete** | Test layers, property tests, negative catalogue, fuzz targets — `../05-quality/TEST-STRATEGY.md` |
-| Interoperability | **Framework complete, evidence empty** | 26 conformance checks defined; **no device test has been performed** — `../05-quality/INTEROPERABILITY-MATRIX.md` |
-| Performance | **Budgets defined, not measured** | Budgets and the measurement protocol — `../05-quality/PERFORMANCE-BUDGETS.md` |
+| Interoperability | **Partial physical evidence** | Automated fixtures and profiles are separated from two physical TV trials (Samsung Neo QLED and LG OLED); other priority families remain untested — `../05-quality/INTEROPERABILITY-MATRIX.md`, `../../qa/device-matrix.toml` |
+| Performance | **Selected benchmarks recorded; release envelope incomplete** | Dated Apple Silicon measurements — `../../qa/perf/PERFORMANCE-REPORT.md`; budgets and method — `../05-quality/PERFORMANCE-BUDGETS.md` |
 | Roadmap | **Complete** | Six milestones with exit criteria — `ROADMAP.md` |
 | Risk register | **Complete** | 16 risks with mitigations and owners — `RISK-REGISTER.md` |
 | Open decisions | **12 remain open** — OD-05, OD-08, OD-14, OD-16, OD-17 and OD-18 have owner direction; OD-15 remains evidence-gated before its conditional PLT-013 change | `OPEN-DECISIONS.md` |
 | Glossary | **Complete** | The protocol, product, platform, security and project vocabulary — `../01-product/GLOSSARY.md` |
 | Research inputs | **Complete** | The briefs the specifications cite — `../09-research/` |
-| Implementation | **M0 done, M1.1–M1.11 implemented, M2.1, M2.2, M2.3 and M2.9 implemented, M2.4–M2.7 in part** | The four crates exist with the boundary enforced; configuration, platform traits, discovery, media serving, catalogue, CLI, diagnostics and native menu app are implemented in part or in full; the browser UI was removed (DEC-075); the initial native overview shows live state, item count and folders; M2.7 has service-file tooling and pure lifecycle primitives, but no lifecycle runtime integration, sleep/wake handling or app-visible degraded state; full app flows, approved service lifecycle, accessibility review and device discovery remain open; **no device test has been performed**, so no milestone exit criterion is met yet |
-| Device evidence | **None** | Every device row reads `NOT TESTED` |
-| Release | **Current HEAD not releasable; one historical alpha exists** | `RELEASE-BLOCKERS.md` |
+| Implementation | **M0/M1 done; M2.1–M2.4 and M2.9 done; M2.5–M2.8 in part; M3/M4 implementation present** | The current native overview has responsive layout, a localized settings toggle and visible save feedback. Full first-run/service/accessibility acceptance remains open. See `ROADMAP.md`. |
+| Device evidence | **Two physical TV trials recorded** | Samsung Neo QLED and LG OLED trial reports; broader priority-family coverage remains open — `../../qa/device-matrix.toml` |
+| Release | **Current HEAD not releasable** | Remaining provenance, OD-15, profile-evidence reconciliation, broad device coverage, seven-day soak, Developer ID credentials, installation and macOS usability evidence — `RELEASE-BLOCKERS.md` |
 
 ---
 
-## 2. What was actually run, and what it produced
+## 2. Historical verification record (2026-11-19)
+
+The table below preserves the observed gate run from 2026-11-19. It is historical
+evidence for that revision, not current verification. The current complete local run is
+the 2026-11-29 `./scripts/local-ci.sh` result described at the top of this document.
 
 | Command | Result |
 | --- | --- |
@@ -853,7 +873,7 @@ accepted baseline, and the requirement index carries the new milestone.
 | `cargo audit` | exit 0 in the 2026-11-19 gate run — 1,550 advisories loaded, 126 locked crate dependencies scanned |
 | `scripts/check-doc-links.sh` | `RESULT: PASS` (relative links checked) |
 | `scripts/check-no-unsafe.sh` | `RESULT: PASS` (no unsafe code in the tracked Rust files) |
-| `python3 scripts/generate_requirement_views.py --check` | up to date; 346 requirements indexed |
+| `python3 scripts/generate_requirement_views.py --check` | up to date at that revision; 346 requirements indexed |
 | GitHub Actions, manual runs | **success on earlier commit SHAs, not current HEAD** — `43698100636`, `43698591233`, `43699136828`, all 13 gate steps green each time: https://github.com/mazer666/PhairDLNA/actions/runs/43699136828 |
 | `python3 scripts/generate_requirement_views.py` | 346 requirements indexed; index and traceability matrix regenerated |
 
@@ -861,13 +881,10 @@ Toolchain used for the M2.1 run (and for M1.11 before it): rustc 1.99.1, cargo 1
 clippy 0.1.99, rustfmt 1.8.0-stable (Homebrew). `rust-toolchain.toml` pins the channel `stable`, so the toolchain
 is within the support window (`rust-version` is 1.89).
 
-Everything else in this repository is **documented and unmeasured**. In particular:
-
-- no performance number has been recorded,
-- no device test has been performed,
-- no fuzzing run has been performed,
-- no soak test has been performed,
-- no claim of DLNA certification exists and none will be made.
+At the time of that snapshot, performance and physical-device evidence had not yet
+been recorded. Current evidence and remaining gaps are summarized at the top of this
+document and in the linked performance, interoperability and release checklists. No
+claim of DLNA certification exists and none will be made.
 
 ---
 
@@ -927,22 +944,18 @@ sitting. The order is not negotiable: each step needs the one before it.
 | 7 | HTTP media delivery | A byte range returns 206 with a correct `Content-Range`; an unsatisfiable range returns 416 | done (M1.8) |
 | 8 | The catalogue over one root | A browse shows one folder of real files with stable ids | **done (M1.9)** |
 | 9 | The live daemon | `phairdlna-cli serve` answers a client over HTTP and over SSDP, and stops gracefully on a signal | **done (M1.11)** |
-| 10 | The security baseline | Every threat row in F-16 has its negative test, and they pass | next |
+| 10 | The security baseline | Threat-model negative tests and security gates recorded | done (M1.10; broader current review is tracked under M4.5) |
 
-**Step 10 is not optional and not last.** The threat rows are cheap to test while the
-code is small, and expensive to retrofit. It is also the step that M1.11 was implemented
-ahead of; it is closed next, against the code that is already written.
+The original ten-step M1 plan is complete. Later security review and post-review code
+changes remain tracked separately under M4.5 and the release checklist.
 
-### 4.3 The first real device, and when
+### 4.3 Physical-device evidence (current through 2026-11-29)
 
-**No device test happens before steps 1 to 8 are green.** The conformance checklist
-(`PC-01` … `PC-26`) is automated and runs first; a device is the *second* test, not
-the first. The first device round is scheduled inside M1, and its result — including
-failures — goes into the interoperability matrix the same day.
-
-**Which device first:** a Samsung or LG television, because they are the most
-frequently reported source of DLNA incompatibilities. If only one is available, use
-VLC on a laptop, because it logs what it receives.
+The initial physical-device round is recorded in `qa/device-matrix.toml`: a Samsung
+Neo QLED and an LG OLED were tested for discovery, browse, playback and seeking; both
+trials report `WORKS`. These trials cover specific device/firmware/client combinations
+and formats only. The automated VLC fixture and protocol harness are separate evidence
+types. The remaining priority client families and broader format coverage are still open.
 
 ### 4.4 What remains outside the current M2.6 slice
 
@@ -964,19 +977,20 @@ acceptance remain open until the manual Mac protocol is run.
 
 ### 4.6 The honest risk of this plan
 
-The plan is a plan, not a forecast. The largest uncertainty is still the device
-matrix: the first device round may reveal that a requirement is wrong. That is the
-point of the matrix, and it is cheaper to learn now than after M2.
+The plan is a plan, not a forecast. The largest uncertainty is still the breadth of the
+device matrix: additional trials may reveal requirements or client profiles that need
+revision. Record failures as carefully as successful trials.
 
 ---
 
-## 5. Honest limitations of this baseline
+## 5. Open limitations (reconciled 2026-11-29)
 
-- **The interoperability matrix is empty.** The mechanism is defined; the evidence is
-  not there yet. The first device round will change several requirements, and that is
-  the intended purpose of the matrix.
-- **The performance budgets are targets.** They were chosen to be plausible and
-  measurable; they have not been checked against a real machine.
+- **The interoperability matrix has partial evidence.** Two physical TVs have been
+  tested, and the automated fixture/profile records are separate. Most priority client
+  families remain untested; built-in quirk profile evidence pointers also need repair.
+- **Performance is only partly measured.** Selected results are in
+  `../../qa/perf/PERFORMANCE-REPORT.md`; uncovered budgets and the seven-day soak remain
+  open.
 - **The macOS firewall and local-network behaviour are documented by Apple and not yet
   verified on a device.** They are the two largest macOS-specific risks (R-02, R-03).
 - **The competitive landscape rests on public documentation, not on comparative

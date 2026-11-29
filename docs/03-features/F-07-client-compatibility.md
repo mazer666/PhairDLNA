@@ -1,8 +1,10 @@
 # F-07 — Client compatibility profiles
 
-Status: Draft
+Status: In progress — implementation and acceptance mapping are being reconciled
 Owner role: Product/Requirements
-Version/date: 0.1 / 2026-11-14
+Version/date: 0.2 / 2026-11-29
+Purpose: Specify evidence-backed client profiles and how they preserve standard behavior for other clients.
+References: `../05-quality/INTEROPERABILITY-MATRIX.md`, `../07-project/ROADMAP.md`, `../00-governance/REQUIREMENTS-METHOD.md`
 Requirements:
 INT-100, INT-101, INT-102, INT-103, INT-104
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
@@ -48,9 +50,12 @@ leave me with a server that only works for one device.
   adjustment drawn from an enumerated vocabulary), `evidence` (a pointer to a row or entry in the
   interoperability matrix) and `since`. The columns of the quirk table in the matrix are exactly
   client family, symptom, workaround and evidence, and the matrix states that a quirk needs all four
-  (INTEROPERABILITY-MATRIX §5). [DESIGN] The shipped profile set is **empty at the baseline**,
-  because no device test has been performed yet (INTEROPERABILITY-MATRIX §4.2, §5); the mechanism is
-  specified now so that the first device round has somewhere to write.
+  (INTEROPERABILITY-MATRIX §5). [DESIGN] The shipped profile set is **empty at the baseline**;
+  the mechanism is specified so evidence-backed quirks can be added when a measured deviation
+  is found. **Current implementation gap:** `profile.rs` registers four built-in records, but
+  their generic client identities and `qa/device-matrix.toml#row-*` evidence references do not
+  match the current `trial-*` matrix IDs. Do not treat those records as verified compatibility
+  until their evidence and approval are reconciled.
 
 **INT-101** — A quirk workaround shall never violate a normative requirement of the UPnP or DLNA
   specifications for other clients. [DESIGN] A workaround may only (a) change output that no
@@ -68,8 +73,8 @@ leave me with a server that only works for one device.
   client application, media format and observed outcome — in the interoperability matrix. [DESIGN]
   The matrix defines the device row as device, firmware, client, format, outcome, notes, date and
   by, and states that a row without a device is not a row (INTEROPERABILITY-MATRIX §4, §6). This
-  requirement is a duty of *process*, not a quota: the baseline matrix contains no device row, and
-  that is the correct state until a device round happens. [DESIGN] The server contributes the
+  requirement is a duty of *process*, not a quota: the approved baseline initially contained no
+  device row; the current matrix records two physical TV trials. [DESIGN] The server contributes the
   artefacts a test session needs: the diagnostics report (F-14), the replay corpus (§4) and the
   per-request log with redacted client identity (OPS-007, SEC-094).
 
@@ -178,13 +183,15 @@ All figures below are **targets** with a measurement method; none is a measured 
   from one code path, plain UPnP clients keep working (standards §6.6, §8.8 N9).
 - Normative: the discovery request shape the replay command consumes, including `MAN: "ssdp:discover"` and `MX`
   (standards §2.2, §8.1 D2–D3).
-- The interoperability matrix is the project's evidence of compatibility: the quirk table is deliberately empty
-  because no device test has been performed (INTEROPERABILITY-MATRIX §4.2, §5). **No client quirk is asserted in
-  this document.**
-- [OPEN] Which fourth `protocolInfo` field a given client family expects. The Windows Media Center compatibility
-  guidance asks for `*` (standards §6.6); our target television families have not been tested. *Closes when:* a
-  device round records what each family accepts.
-- [OPEN] Whether any target client needs a change at all. *Closes when:* the first device round completes.
+- The interoperability matrix is the project's evidence of compatibility. It now records
+  two physical TV trials, but no evidence-backed workaround is recorded; current built-in
+  profile evidence references require reconciliation before they support a client claim.
+  **No client quirk is asserted as verified in this document.**
+- [OPEN] Which fourth `protocolInfo` field each remaining client family expects. The Windows Media Center
+  guidance asks for `*` (standards §6.6); the two recorded physical trials do not test every target family or
+  field variation. *Closes when:* additional device trials record what each family accepts.
+- [OPEN] Whether any remaining target client needs a change at all. *Closes when:* the planned priority-family
+  trials are recorded and reviewed.
 
 ## 9. Error and recovery behaviour
 
@@ -205,9 +212,14 @@ request-level condition, never a panic (UX-005).
 
 ## 10. Acceptance criteria and traceability
 
-All criteria below are *planned*; no test file exists yet.
+Automated coverage now exists in `crates/phairdlna-core/tests/client_profiles.rs` and
+the unit tests in `crates/phairdlna-core/src/profile.rs`. This coverage does not satisfy
+every criterion below. The original planned paths have not been reconciled with the
+implemented test files. In particular, AC-01 is not met: `with_builtins()` registers
+four profiles, and their `row-*` evidence pointers do not resolve to current matrix IDs.
+The profile-evidence gate and complete acceptance mapping remain release blockers.
 
-**AC-01** — *Given* the shipped profile store, *when* it is loaded, *then* it is empty, every
+**AC-01 — NOT MET by current implementation** — *Given* the shipped profile store, *when* it is loaded, *then* it is empty, every
   entry that does exist carries `client_family`, `symptom`, `workaround` and `evidence`, and no
   entry exists without an evidence pointer. Requirements: INT-100 · Verification: automated test ·
   Planned location: `crates/phairdlna-core/tests/compat_profiles.rs`
@@ -279,7 +291,9 @@ All criteria below are *planned*; no test file exists yet.
 
 ## 11. Test strategy and dependencies
 
-**Planned test locations** (none of these files exists yet):
+**Test location map — requires reconciliation.** The currently observed automated test
+file is `crates/phairdlna-core/tests/client_profiles.rs`; the paths below are the original
+plan and are not evidence that a test exists at that location.
 
 | Purpose | Planned path |
 | --- | --- |
@@ -302,13 +316,15 @@ device matrix.
 
 ## 12. Open questions and decisions
 
-1. **[OPEN] The quirk table is empty, and that is deliberate.** No device test has been performed
-   (INTEROPERABILITY-MATRIX §4.2, §5), so no client quirk is asserted anywhere in this document. *Closes when:* the
-   first device round is recorded and the first evidence-backed profile exists.
+1. **[OPEN] Reconcile the built-in profile records and evidence.** Two physical trials are
+   recorded, but the generic built-in records refer to `row-*` identifiers absent from the
+   current machine-readable matrix and are not backed by those trials. *Closes when:* each
+   shipped profile has matching reproducible evidence and approval, or unsupported records
+   are removed from the implementation.
 2. **[OPEN] How a client is identified.** A `User-Agent` substring, the peer address, or both — and what happens
    when a client changes its `User-Agent` between firmware versions. The matrix requires the client application
    *and version* to be recorded (INTEROPERABILITY-MATRIX §4, §6), which suggests the version must be part of the
-   match. *Closes when:* the first device round provides the `User-Agent` strings of the tested clients.
+   match. *Closes when:* the trial records capture the tested clients' `User-Agent` strings and an approved matching rule is documented.
 3. **[OPEN] Where the profile store lives and who may edit it.** INT-104 requires *disabling* a workaround
    without editing source code, which a configuration override satisfies. Whether a user may also *add* a profile
    of their own — turning the store into a user-editable file — is a separate decision with a support cost.
@@ -318,10 +334,16 @@ device matrix.
    module and an amendment to the workspace layout. *Closes when:* the architect records the decision; the
    ADR-0003 rule "small orthogonal modules" argues for a narrow one.
 5. **[OPEN] Plain or DLNA fourth `protocolInfo` field per client family.** The Windows Media Center guidance
-   asks for `*` (standards §6.6); the DLNA layer asks for the token set (standards §6.4). *Closes when:* a device
-   round shows what each family accepts. Until then the plain form is the default, because it is the one that
+   asks for `*` (standards §6.6); the DLNA layer asks for the token set (standards §6.4). *Closes when:* expanded
+   device trials show what each family accepts. Until then the plain form is the default, because it is the one that
    cannot break a conforming client (INT-101).
 6. **[OPEN] Where the stored-request corpus lives.** The matrix states that the corpus starts empty and grows
    with every real client observed (INTEROPERABILITY-MATRIX §2), but not whether the files are committed to the
    repository or kept in a user-supplied directory. *Closes when:* the owner fixes the location and the licensing
    of captured client requests.
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 0.2 / 2026-11-29 | Reconciles the spec with existing profile tests and the two physical trials; records the current built-in-profile evidence mismatch and marks AC-01 unmet. |

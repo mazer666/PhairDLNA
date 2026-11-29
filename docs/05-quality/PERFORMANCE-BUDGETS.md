@@ -1,6 +1,7 @@
 # Performance budgets and measurement protocol — PhairDLNA
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: QA / Performance Engineer
+Status: **Approved v1.0 baseline; current guidance v1.1 (2026-11-29)** · Owner role: QA / Performance Engineer
+Version/date: 1.1 / 2026-11-29
 Requirements: `PERF-001` … `PERF-015`
 Gate: `../05-quality/QUALITY-GATES.md` (QG-21, QG-15), `TEST-STRATEGY.md`
 
@@ -18,9 +19,10 @@ is reported with:
 
 A number that lacks any of these is reported as `INCONCLUSIVE`, not as a result.
 
-**Nothing in this document is a measurement.** Every value is a **target**: a budget
-the implementation is measured against. The first measurement will be recorded in
-`docs/07-project/STATUS.md` with its evidence.
+The values in the budget tables are **targets**, not measured results. Selected results
+are recorded in [`../../qa/perf/PERFORMANCE-REPORT.md`](../../qa/perf/PERFORMANCE-REPORT.md)
+with their hardware and method. That report covers a limited set of metrics; blank
+“Measured on” cells below and the seven-day soak requirement remain open.
 
 ---
 
@@ -162,3 +164,9 @@ known rate.
 
 The template lives in this file so that a result can be copied verbatim into the
 feature specification or the status report without re-inventing the format.
+
+## Revision history
+
+| Version/date | Change |
+| --- | --- |
+| 1.1 / 2026-11-29 | Links the selected benchmark report and distinguishes those results from unmeasured budgets and the required seven-day soak. |

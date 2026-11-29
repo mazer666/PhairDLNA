@@ -1,6 +1,6 @@
 # F-15 — Native macOS experience
 
-Status: In progress — the regular native macOS application, main overview, TV connection guidance, preferences window and authenticated API client are implemented in part (M2.6); DEC-079 selects app-managed service registration and local bootstrap plus authenticated settings updates, while service and configuration writes remain gated by OD-15 evidence; universal packaging passes locally, while first-run, discovery and accessibility acceptance remain open
+Status: In progress — the native macOS application has a responsive overview, editable server-name/port controls with atomic local configuration saves, localized tooltips and visible save feedback (DEC-082); the complete first-run and folder setup, activation/restart behavior, approved service lifecycle, discovery verification and rendered accessibility acceptance remain open under M2.6 and OD-15
 
 Owner role: Product/Requirements
 
@@ -531,6 +531,7 @@ first-run text), F-08 and F-12 (roots, scans and the configuration the assistant
 
 | Version/date | Change |
 | --- | --- |
+| 2.84 / 2026-11-29 | Records the implemented responsive overview, settings toggle, atomic server-name/port save feedback and outstanding real-Mac interaction/accessibility checks (DEC-082). |
 | 2.81 / 2026-11-19 | Adds compatibility fallback for a missing server name in older local APIs and gives actionable TV discovery guidance when the API omits a network address. |
 | 2.80 / 2026-11-19 | Records DEC-079 owner direction for app-managed service registration and app bootstrap/API settings flow; keeps service implementation conditional on OD-15's experiment and independent review. |
 | 2.79 / 2026-11-19 | Records that user-domain app registration also exited successfully without restoring the missing Launch Services database path; GUI startup remains NOT RUN. |

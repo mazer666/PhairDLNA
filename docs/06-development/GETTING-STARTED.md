@@ -1,15 +1,16 @@
 # Getting started — for newcomers
 
-Status: **In Review (v1.1, 2026-11-19)** · Owner role: Documentation Reviewer
-Version/date: 1.1 / 2026-11-19
+Status: **In Review (v1.2, 2026-11-29)** · Owner role: Documentation Reviewer
+Version/date: 1.2 / 2026-11-29
 
 PhairDLNA is an **actively implemented Rust DLNA MediaServer**, not merely a
 workspace scaffold. The headless daemon already handles real network requests
 in automated socket-level integration tests. The optional local administration
 surface and a macOS menu-bar front end also exist.
 
-**It is not release-ready**: no real TV/device interoperability test, long-running
-soak test or complete macOS accessibility/usability acceptance is documented.
+**It is not release-ready**: two physical TV trials are documented (Samsung Neo QLED
+and LG OLED), but the full priority-device matrix, seven-day soak and complete macOS
+accessibility/usability acceptance remain open.
 See [ROADMAP](../07-project/ROADMAP.md) and [STATUS](../07-project/STATUS.md)
 for the evidence and current limitations. This guide is for developers; there
 is no independently validated end-user installer yet.
@@ -80,9 +81,11 @@ More commands, including the licence, advisory, link and size gates, are in
 
 PhairDLNA has a headless server and a native macOS app. The app is the primary
 graphical interface; it connects to the server through the authenticated loopback API.
-There is no browser administration UI. A public alpha exists, but it predates the
-app-first migration and is not a build of the current source. The current checkout
-does not yet have a release installer.
+There is no browser administration UI. The current app has a wide, responsive overview,
+a settings button for server name and port, localized tooltips and visible save feedback.
+The existing public alpha release entry predates the app-first migration and is not a
+build of the current source. The current checkout does not have a release-verified
+installer.
 
 ### Step 1: Build the app bundle
 
@@ -120,11 +123,13 @@ open target/bundle/PhairDLNA.app
 ```
 The native overview opens automatically; the menu-bar item remains available for
 quick access. This bundle is a developer build, not a release-verified installer.
-The app currently shows status and recovery guidance but cannot create a missing
-configuration, add or remove shared folders, or start and stop the server. Use the
-CLI setup and foreground server commands from Step 2 for those actions. The app-first
-setup and service path follow DEC-079 but remain unimplemented until OD-15 establishes
-the safe service identity and folder-access behavior.
+The app shows server state and recovery guidance and can edit the server name and port.
+It does not yet provide the complete first-run folder setup or an accepted app-managed
+service lifecycle. Use the CLI setup and foreground server commands from Step 2 for
+initial configuration and server operation. The app-first setup and service path follow
+DEC-079 but remain gated until OD-15 establishes the safe service identity and
+folder-access behavior. See the [current macOS usability protocol](../../qa/macos-usability-protocol.md)
+for visual and accessibility checks that have not yet been run.
 
 The CLI also supports `diagnostics`, `config explain`, `service stop/status/uninstall`
 and catalogue commands. Run `--help` for the exact current command syntax.
@@ -211,4 +216,5 @@ platform-specific prerequisites as the implementation evolves.
 
 | Version/date | Change |
 | --- | --- |
+| 1.2 / 2026-11-29 | Updates the app preview instructions for the responsive overview, settings toggle and server-name/port editing; clarifies remaining setup and lifecycle limits. |
 | 1.1 / 2026-11-19 | Updates the macOS app instructions to reflect the current read-only state and the unavailable setup and service controls. |

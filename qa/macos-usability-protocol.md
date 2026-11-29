@@ -2,8 +2,8 @@
 
 Status: **Draft — app process launch observed after Launch Services reset; visual/accessibility run incomplete** · Owner role: QA / Accessibility
 
-Version/date: 5.7 / 2026-11-29
-Purpose: Record repeatable observations of first launch, the native overview, read-only server settings, language selection, keyboard use and VoiceOver.  
+Version/date: 5.8 / 2026-11-29
+Purpose: Record repeatable observations of first launch, the native overview, editable overview settings, read-only Preferences, language selection, keyboard use and VoiceOver.
 References: `../docs/03-features/F-15-macos-native-experience.md`, `../docs/05-quality/QUALITY-GATES.md`
 
 Requirements: `UX-002`, `UX-003`, `UX-004`, `UX-007` … `UX-009`, `UX-017`, `UX-021` … `UX-023`, `MB-001` … `MB-003`, `MB-006`, `MB-007`, `MB-008`
@@ -78,6 +78,7 @@ Expected: the window has one clear visual priority and preserves the simple four
 
 | Version/date | Change |
 | --- | --- |
+| 5.8 / 2026-11-29 | Updates execution status for the responsive overview and settings toggle; distinguishes editable overview controls from read-only Preferences. |
 | 5.7 / 2026-11-29 | Adds manual acceptance for the wide default dashboard, responsive one-column fallback, editable settings toggle and settings-save feedback (DEC-082). |
 | 5.5 / 2026-11-19 | Confirms the post-reset PhairDLNA overview is visible in a fresh screenshot and records its displayed running state and library count. |
 | 5.4 / 2026-11-19 | Records successful Launch Services process submission after the reported reset/restart; window rendering and accessibility remain unverified. |
@@ -145,12 +146,12 @@ Expected: the app distinguishes discovery being active, unavailable and unknown.
 | Area | Status |
 | --- | --- |
 | Protocol document | Written; the complete protocol has not been executed |
-| macOS app runtime | **PARTIAL** — current revision launched and its overview was visible at the default size in the 2026-11-19 post-reset screenshot; other states and sizes remain unverified |
+| macOS app runtime | **PARTIAL** — the 2026-11-19 screenshot proves the then-current default overview was visible. The 2026-11-29 source has a wide default layout and settings toggle; the collapsed overview was visually inspected, while panel interaction, resized rendering and other states remain unverified |
 | macOS language selection | **PARTIAL** — direct arm64 executable used German macOS preference with English locale variables; Finder GUI and unsupported-language fallback remain `NOT RUN` |
-| Window resizing and vertical balance | `NOT RUN — corrected layout needs a fresh macOS observation` |
+| Window resizing and vertical balance | `NOT RUN — responsive breakpoint and reflow need rendered observation on the 2026-11-29 build` |
 | VoiceOver and keyboard | `NOT RUN — no real-Mac observation recorded` |
 | Television discovery | `NOT RUN — no device observation recorded` |
-| GUI daemon install/start/stop | `NOT RUN — approved control path incomplete` |
+| GUI daemon install/start/stop | `NOT RUN — approved control path incomplete; OD-15 evidence remains open` |
 
 **Ad-hoc preview observation (2026-11-18):** macOS 27.2.1 on Mac17,3, arm64;
 ad-hoc-signed preview bundle with an isolated `/tmp` configuration and five sample

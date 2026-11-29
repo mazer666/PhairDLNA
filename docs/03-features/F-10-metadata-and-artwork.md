@@ -2,7 +2,7 @@
 
 Status: Draft
 Owner role: Product/Requirements
-Version/date: 0.2 / 2026-11-16
+Version/date: 0.3 / 2026-11-29
 Requirements: FUN-013, FUN-014, PERF-004
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
@@ -13,6 +13,7 @@ Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12`
 | --- | --- | --- |
 | 0.1 | 2026-11-14 | The baseline of the v1.0 documents |
 | 0.2 | 2026-11-16 | M2.2: the acceptance criteria carry the state that is true today (§ 10), the decisions of the implementation are written down (§ 12.1), and the two questions that the implementation answered are closed (§ 12.2) |
+| 0.3 | 2026-11-29 | Records the LG OLED trial's observed album-art delivery and leaves broader device/format coverage open. |
 
 ## 1. Purpose and user story
 
@@ -339,7 +340,7 @@ belong to the sandbox child of M-06:
 | Thumbnail generation, caching, eviction as a separate file | `crates/phairdlna-core/tests/thumbnails.rs` | planned; the criteria are proved in `media/thumbnail.rs` and `media/cache.rs` |
 | Sandbox bounds, quarantine, no network | `crates/phairdlna-core/tests/media_sandbox.rs` | planned (M-06) |
 | Indexing throughput with extraction disabled | `crates/phairdlna-bench/benches/indexing.rs` | planned (M2.9) |
-| Picture rendering on a real device | `qa/device-matrix.toml` | planned; no device test has been performed |
+| Picture rendering on a real device | `qa/device-matrix.toml`, trial-006 | observed for album art on LG OLED C2; other picture formats and client families remain untested |
 
 **Method.** The sandbox child is a separate executable, so it is exercised for real: a
 malformed corpus (a truncated ID3 frame, a Matroska file with a hostile `CodecPrivate`,
