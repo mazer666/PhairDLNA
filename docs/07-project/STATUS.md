@@ -15,6 +15,19 @@ Owner role: Lead / Project Manager
 > checklist remains open; this UI evidence does not close its security, physical-device,
 > soak, provenance or installation blockers.
 
+> **Alpha 0.1.0-alpha.57 release evidence (2026-11-29).** The owner-directed candidate
+> uses matching workspace, CLI and macOS bundle versions. `./scripts/local-ci.sh` passed
+> all configured local gates after the version update; documentation links (152) and
+> generated requirement views (349) are current. The macOS app and CLI were built as
+> universal arm64/x86_64 binaries; CLI version output and both app plist version fields
+> report `0.1.0-alpha.57`. The app bundle passes strict ad-hoc signature verification,
+> and `hdiutil verify` reports the DMG checksum valid. SHA-256 verification passed for
+> the DMG, app ZIP, universal CLI tarball, arm64 CLI tarball, source archive, SBOM and
+> licence. SBOM contains 137 components. These are packaging checks, not Gatekeeper or
+> end-to-end install acceptance. No Linux binary/package was built: this host is macOS
+> arm64 and its Docker daemon is unavailable. The macOS release is ad-hoc signed and
+> not notarized; remaining acceptance gaps are listed below and in the release checklist.
+
 > **Signing evidence update (2026-11-29).** `security find-identity -v -p codesigning` now
 > reports one valid `Apple Development: volker.kowarsch@gmail.com (YJBJ4A7998)` identity.
 > `./scripts/package-macos-app.sh` built a universal arm64/x86_64 app, signed it with
