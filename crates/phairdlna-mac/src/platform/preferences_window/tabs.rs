@@ -18,7 +18,7 @@ use super::general::build_general_tab;
 use crate::app::ExpertConfigDraft;
 use crate::platform::bridge::MenuTarget;
 
-pub(super) const TAB_WIDTH: f64 = 640.0;
+pub(super) const TAB_WIDTH: f64 = 880.0;
 pub(super) const TAB_HEIGHT: f64 = 475.0;
 
 pub(super) struct PreferenceTabs {
@@ -33,7 +33,6 @@ pub(super) fn build_tabs(
     config_path: &Path,
     strings: &crate::text::Strings,
     target: &MenuTarget,
-    can_save: bool,
 ) -> PreferenceTabs {
     let (config, config_available) = read_configuration(config_path);
     let tab_view = NSTabView::new(mtm);
@@ -44,13 +43,8 @@ pub(super) fn build_tabs(
     ));
     let general = build_general_tab(mtm, &config, config_available, strings);
     tab_view.addTabViewItem(&general.tab);
-    let (expert_tab, expert_form) = build_expert_tab(
-        mtm,
-        ExpertConfigDraft::new(config.clone()),
-        strings,
-        target,
-        can_save,
-    );
+    let (expert_tab, expert_form) =
+        build_expert_tab(mtm, ExpertConfigDraft::new(config.clone()), strings, target);
     tab_view.addTabViewItem(&expert_tab);
     let (about_tab, about_fields) = super::super::about_tab::build_about_tab(mtm, strings);
     tab_view.addTabViewItem(&about_tab);
@@ -92,7 +86,7 @@ pub(super) fn add_tab_scroll(
     let scroll = NSScrollView::new(mtm);
     scroll.setFrame(NSRect::new(
         NSPoint::new(10.0, 90.0),
-        NSSize::new(640.0, 490.0),
+        NSSize::new(880.0, 490.0),
     ));
     scroll.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,

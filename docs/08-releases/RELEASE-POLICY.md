@@ -32,11 +32,11 @@ and must never carry a version tag.
 the owner-published prerelease
 [v0.1.0-alpha.1](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.1),
 which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
-The old Git tag ref was removed on 2026-11-29. Before the alpha.59 publication,
-`v0.1.0-alpha.54` through `v0.1.0-alpha.58` were retained.
-`v0.1.0-alpha.55` through `v0.1.0-alpha.59` remain.
-The owner directed publication of `v0.1.0-alpha.59` on 2026-11-30, accepting the DLNA
-seek header fix for LG webOS Smart TVs and the F-17 optional transcoding runner foundation.
+The old Git tag ref was removed on 2026-11-29. Before the alpha.60 publication,
+`v0.1.0-alpha.55` through `v0.1.0-alpha.59` were retained.
+`v0.1.0-alpha.56` through `v0.1.0-alpha.60` remain.
+The owner directed publication of `v0.1.0-alpha.60` on 2026-11-30, accepting the overhauled
+expert settings layout with AppKit dropdowns and atomic configuration saves during active operation.
 a non-notarized macOS alpha despite the open evidence checklist. After credentials became
 available, the GitHub app assets were replaced with notarized builds. The open technical
 acceptance checklist remains; notarization does not close those other release criteria.

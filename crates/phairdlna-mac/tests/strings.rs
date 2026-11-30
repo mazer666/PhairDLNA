@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use phairdlna_mac::text::{Strings, StringsError, SUPPORTED_LOCALES};
-use support::locale_contract::{ALLOWED_LITERALS, EXPECTED_KEYS, TECHNICAL_LITERALS};
+use support::locale_contract::{expected_keys, ALLOWED_LITERALS, TECHNICAL_LITERALS};
 use support::{collect_unknown_literals, collect_user_texts, is_unknown_literal, string_literals};
 
 /// The tests that read the environment must not run at the same time: the
@@ -27,7 +27,7 @@ static ENVIRONMENT: Mutex<()> = Mutex::new(());
 
 #[test]
 fn every_language_carries_every_key() {
-    let mut expected = EXPECTED_KEYS.to_vec();
+    let mut expected = expected_keys();
     expected.sort_unstable();
     for locale in SUPPORTED_LOCALES {
         let strings = Strings::load(locale).expect("the language is shipped");
@@ -51,7 +51,7 @@ fn the_languages_carry_the_same_keys() {
 fn every_key_has_a_text() {
     for locale in SUPPORTED_LOCALES {
         let strings = Strings::load(locale).expect("the language is shipped");
-        for key in EXPECTED_KEYS {
+        for key in expected_keys() {
             assert!(
                 !strings.text(key).is_empty(),
                 "the language {locale} has no text for the key {key}"

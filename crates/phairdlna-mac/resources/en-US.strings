@@ -162,11 +162,12 @@ prefs.config_unavailable = Configuration unavailable. Check the file and its per
 # Guided expert settings: a plain-language explanation accompanies each value.
 prefs.expert_intro = Advanced server settings. Changes are checked before saving.
 prefs.expert_save_help = Hover over a setting for help. Separate list items with commas.
-prefs.expert_stopped_confirmation = Confirm the server is stopped before saving.
-prefs.expert_restart_notice = Saved. Restart the server to apply these settings.
+prefs.expert_restart_notice = Saved. The running server keeps its current settings and active streams. Restart it to apply the saved changes.
+prefs.expert_saved_stopped = Saved. Restart the server to apply these settings.
 prefs.expert_save = Save expert settings
 prefs.expert_saved = Expert settings saved.
 prefs.expert_server_active = The server is running or its state is unknown, so saving is blocked. Stop it with “phairdlna-cli service stop” or your service manager, then try again.
+prefs.expert_port_conflict = Settings were not saved because the new media port is already in use. Choose another port and try again.
 prefs.expert_invalid = Settings were not saved. Review the values and try again.
 prefs.expert_conflict = The configuration changed on disk. Quit and reopen PhairDLNA, then open Expert Settings again before saving.
 prefs.expert.section.server = Server — identity, ports and discovery.
@@ -175,6 +176,19 @@ prefs.expert.section.library = Library — artwork, storage paths and scan sched
 prefs.expert.section.limits = Limits — ceilings for resources, requests and connections.
 prefs.expert.section.security = Security — client access and administration exposure.
 prefs.expert.section.logging = Logging — detail level and privacy.
+prefs.expert.server_symlink_policy.option.skip = Skip symbolic links
+prefs.expert.server_symlink_policy.option.follow = Follow links within shared folders
+prefs.expert.server_symlink_policy.option.index_as_link = List links without following
+prefs.expert.logging_level.option.debug = Debug
+prefs.expert.logging_level.option.info = Information
+prefs.expert.logging_level.option.warn = Warnings
+prefs.expert.logging_level.option.error = Errors only
+prefs.expert.library_scan_schedule.option.manual_only = Manual scans only
+prefs.expert.library_scan_schedule.option.hourly = Every hour
+prefs.expert.library_scan_schedule.option.six_hours = Every 6 hours
+prefs.expert.library_scan_schedule.option.twelve_hours = Every 12 hours
+prefs.expert.library_scan_schedule.option.daily = Every 24 hours
+prefs.expert.library_scan_schedule.option.custom_interval = Every {seconds} seconds (current setting)
 
 
 prefs.expert.server_ssdp_port.label = Discovery port

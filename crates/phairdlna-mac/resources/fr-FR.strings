@@ -157,11 +157,12 @@ prefs.config_unavailable = Configuration indisponible. Vérifiez le fichier et s
 # Guided expert settings: a plain-language explanation accompanies each value.
 prefs.expert_intro = Réglages avancés du serveur. Les modifications sont vérifiées avant enregistrement.
 prefs.expert_save_help = Survolez un réglage pour obtenir de l’aide. Séparez les éléments d’une liste par des virgules.
-prefs.expert_stopped_confirmation = Confirmez que le serveur est arrêté avant l’enregistrement.
-prefs.expert_restart_notice = Enregistré. Redémarrez le serveur pour appliquer ces réglages.
+prefs.expert_restart_notice = Enregistré. Le serveur en cours garde ses réglages et les diffusions actives. Redémarrez-le pour appliquer les changements enregistrés.
+prefs.expert_saved_stopped = Enregistré. Redémarrez le serveur pour appliquer ces réglages.
 prefs.expert_save = Enregistrer les réglages experts
 prefs.expert_saved = Réglages experts enregistrés.
 prefs.expert_server_active = Le serveur fonctionne ou son état est inconnu ; l’enregistrement est refusé. Arrêtez-le avec « phairdlna-cli service stop » ou via votre gestionnaire de services, puis réessayez.
+prefs.expert_port_conflict = Réglages non enregistrés, car le nouveau port multimédia est déjà utilisé. Choisissez un autre port et réessayez.
 prefs.expert_invalid = Réglages non enregistrés. Vérifiez les valeurs puis réessayez.
 prefs.expert_conflict = La configuration sur le disque a changé. Quittez puis relancez PhairDLNA. Rouvrez ensuite les réglages experts avant d’enregistrer.
 prefs.expert.section.server = Serveur — identité, ports et découverte.
@@ -170,6 +171,19 @@ prefs.expert.section.library = Bibliothèque — illustrations, stockage et plan
 prefs.expert.section.limits = Limites — ressources, requêtes et connexions.
 prefs.expert.section.security = Sécurité — accès client et exposition de l’administration.
 prefs.expert.section.logging = Journaux — niveau de détail et confidentialité.
+prefs.expert.server_symlink_policy.option.skip = Ignorer les liens symboliques
+prefs.expert.server_symlink_policy.option.follow = Suivre les liens dans les dossiers partagés
+prefs.expert.server_symlink_policy.option.index_as_link = Lister les liens sans les suivre
+prefs.expert.logging_level.option.debug = Débogage
+prefs.expert.logging_level.option.info = Informations
+prefs.expert.logging_level.option.warn = Avertissements
+prefs.expert.logging_level.option.error = Erreurs uniquement
+prefs.expert.library_scan_schedule.option.manual_only = Analyses manuelles uniquement
+prefs.expert.library_scan_schedule.option.hourly = Toutes les heures
+prefs.expert.library_scan_schedule.option.six_hours = Toutes les 6 heures
+prefs.expert.library_scan_schedule.option.twelve_hours = Toutes les 12 heures
+prefs.expert.library_scan_schedule.option.daily = Toutes les 24 heures
+prefs.expert.library_scan_schedule.option.custom_interval = Toutes les {seconds} secondes (réglage actuel)
 
 
 prefs.expert.server_ssdp_port.label = Port de découverte

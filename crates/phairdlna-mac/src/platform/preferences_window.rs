@@ -38,13 +38,12 @@ impl PreferencesWindow {
         config_path: &Path,
         strings: &crate::text::Strings,
         target: &MenuTarget,
-        can_save: bool,
     ) -> Self {
         let panel = create_panel(mtm, strings);
         let Some(content) = panel.contentView() else {
             return Self::fallback(mtm, panel, strings, target);
         };
-        let tabs = build_tabs(mtm, config_path, strings, target, can_save);
+        let tabs = build_tabs(mtm, config_path, strings, target);
         let tab_scroll = add_tab_scroll(mtm, &content, &tabs.tab_view);
         let window = Self {
             panel,
@@ -69,7 +68,6 @@ impl PreferencesWindow {
             crate::app::ExpertConfigDraft::new(phairdlna_core::config::Config::default()),
             strings,
             target,
-            false,
         );
         Self {
             panel,
@@ -102,7 +100,7 @@ impl PreferencesWindow {
             .panel
             .contentView()
             .map(|view| view.bounds().size)
-            .unwrap_or(NSSize::new(660.0, 590.0));
+            .unwrap_or(NSSize::new(900.0, 590.0));
         let scroll_frame = tab_scroll_frame(content_size);
         self.tab_scroll.setFrame(scroll_frame);
         self.tab_view.setFrame(NSRect::new(
@@ -122,13 +120,13 @@ impl PreferencesWindow {
     /// Reads the draft controls before an expert save.
     pub fn expert_values(
         &self,
-    ) -> Result<(crate::app::ExpertConfigDraft, bool), crate::app::SettingsError> {
+    ) -> Result<crate::app::ExpertConfigDraft, crate::app::SettingsError> {
         self.expert_form.values()
     }
 
     /// Updates the save control from the direct port-availability check.
-    pub fn update_save_availability(&self, can_save: bool, strings: &crate::text::Strings) {
-        self.expert_form.update_state(can_save, strings);
+    pub fn refresh_expert_save_controls(&self, strings: &crate::text::Strings) {
+        self.expert_form.update_state(strings);
     }
 
     /// Marks the currently displayed draft as the saved baseline.
@@ -144,8 +142,8 @@ impl PreferencesWindow {
 
 fn create_panel(mtm: MainThreadMarker, strings: &crate::text::Strings) -> Retained<NSPanel> {
     let panel = NSPanel::new(mtm);
-    panel.setContentSize(NSSize::new(660.0, 590.0));
-    panel.setMinSize(NSSize::new(660.0, 590.0));
+    panel.setContentSize(NSSize::new(900.0, 590.0));
+    panel.setMinSize(NSSize::new(900.0, 590.0));
     panel.setStyleMask(
         NSWindowStyleMask::Titled
             | NSWindowStyleMask::Closable

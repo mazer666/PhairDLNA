@@ -1615,8 +1615,8 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "CFG-020": (
         "`crates/phairdlna-mac/src/app/expert_settings.rs`,"
         " `crates/phairdlna-mac/tests/expert_settings.rs`"
-        " — typed expert controls validate the complete candidate, refuse writes while the"
-        " server is active or stop state is unconfirmed, and preserve the prior file on error",
+        " — typed expert controls validate the complete candidate, save it atomically while"
+        " the server is active or stopped, and preserve the prior file on error",
         "Implemented",
     ),
     "OPS-017": (

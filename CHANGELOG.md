@@ -5,6 +5,26 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.60] - 2026-11-30
+
+Owner-directed alpha publication overhauling the macOS expert settings layout and enabling
+safe, atomic configuration saves during live operation (DEC-085).
+
+### Changed & Improved
+
+- **Visual Grouping & Clean Layout:**
+  Expert settings are now organized into distinct, labeled sections (Server & Discovery,
+  Network, Library & Scanning, Resource Limits, Security & Access, Logging). The window and
+  scroll view dimensions were widened, and row and help text wrapping margins increased
+  to eliminate clipped labels and tooltips.
+- **Native Dropdown Boxes (`NSPopUpButton`):**
+  Replaced error-prone text input fields for choice-based settings (Symlink Policy, Log Level,
+  and Scan Schedule) with localized macOS drop-down selectors in all 5 supported locales.
+- **Live-Safe Configuration Application:**
+  Valide expert configurations can now be safely saved while the background server is running.
+  Changes are validated and written atomically. If the server is active, the app notifies the
+  user that running streams remain safe and new settings take effect on daemon reload/restart.
+
 ## [0.1.0-alpha.59] - 2026-11-30
 
 Owner-directed alpha publication resolving DLNA media forward/rewind seek negotiation

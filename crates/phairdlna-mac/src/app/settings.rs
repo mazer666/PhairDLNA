@@ -54,10 +54,10 @@ pub enum SettingsError {
     Unwritable,
     /// The server is not known to be stopped.
     ServerNotStopped,
-    /// The user did not confirm the stopped server state.
-    StopConfirmationRequired,
     /// The configured media port could not be verified as unused.
     ServerStatusUnknown,
+    /// The selected replacement media port is already in use.
+    PortInUse,
     /// The file changed after the editor was opened.
     Conflict,
 }
@@ -76,8 +76,8 @@ impl SettingsError {
             Self::InvalidField => "prefs.expert_invalid",
             Self::Unwritable => "error.settings_not_saved",
             Self::ServerNotStopped => "prefs.expert_server_active",
-            Self::StopConfirmationRequired => "prefs.expert_stopped_confirmation",
             Self::ServerStatusUnknown => "prefs.expert_server_active",
+            Self::PortInUse => "prefs.expert_port_conflict",
             Self::Conflict => "prefs.expert_conflict",
         }
     }
@@ -151,25 +151,27 @@ impl App {
         &mut self,
         expected: &Config,
         candidate: &Config,
-        confirmed_stopped: bool,
     ) -> Result<(), SettingsError> {
-        if !confirmed_stopped {
-            return Err(SettingsError::StopConfirmationRequired);
-        }
         let current = Config::load(&self.config_path).map_err(|_| SettingsError::Unreadable)?;
         if &current != expected {
             return Err(SettingsError::Conflict);
         }
         validate(candidate).map_err(|_| SettingsError::Invalid)?;
-        let _current_port = self.reserve_server_port(&current)?;
-        let _candidate_port = if current.server.http_port != candidate.server.http_port {
-            Some(self.reserve_server_port(candidate)?)
-        } else {
-            None
-        };
+        self.check_candidate_port(&current, candidate)?;
         candidate
             .save(&self.config_path)
             .map_err(|_| SettingsError::Unwritable)
+    }
+
+    fn check_candidate_port(
+        &self,
+        current: &Config,
+        candidate: &Config,
+    ) -> Result<(), SettingsError> {
+        if current.server.http_port == candidate.server.http_port {
+            return Ok(());
+        }
+        check_port_available(candidate.server.http_port)
     }
 
     /// Refuses configuration writes while the service is active or uncertain.
@@ -199,5 +201,39 @@ impl App {
             }
             Err(_) => Err(SettingsError::ServerStatusUnknown),
         }
+    }
+}
+
+fn check_port_available(port: u16) -> Result<(), SettingsError> {
+    map_port_check(TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).map(drop))
+}
+
+fn map_port_check(result: std::io::Result<()>) -> Result<(), SettingsError> {
+    match result {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {
+            Err(SettingsError::PortInUse)
+        }
+        Err(_) => Err(SettingsError::ServerStatusUnknown),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{map_port_check, SettingsError};
+
+    #[test]
+    fn an_occupied_replacement_port_is_reported_as_a_conflict() {
+        let occupied = Err(std::io::Error::from(std::io::ErrorKind::AddrInUse));
+        assert_eq!(map_port_check(occupied), Err(SettingsError::PortInUse));
+    }
+
+    #[test]
+    fn an_unverifiable_replacement_port_is_reported_as_unknown() {
+        let denied = Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+        assert_eq!(
+            map_port_check(denied),
+            Err(SettingsError::ServerStatusUnknown)
+        );
     }
 }

@@ -2,7 +2,7 @@
 
 Status: **Draft — app process launch observed after Launch Services reset; visual/accessibility run incomplete** · Owner role: QA / Accessibility
 
-Version/date: 5.8 / 2026-11-29
+Version/date: 5.9 / 2026-11-30
 Purpose: Record repeatable observations of first launch, the native overview, editable overview settings, read-only Preferences, language selection, keyboard use and VoiceOver.
 References: `../docs/03-features/F-15-macos-native-experience.md`, `../docs/05-quality/QUALITY-GATES.md`
 
@@ -78,6 +78,7 @@ Expected: the window has one clear visual priority and preserves the simple four
 
 | Version/date | Change |
 | --- | --- |
+| 5.9 / 2026-11-30 | Replaces stopped-state confirmation checks with active-service save, dropdown, stream continuity and restart-status acceptance. |
 | 5.8 / 2026-11-29 | Updates execution status for the responsive overview and settings toggle; distinguishes editable overview controls from read-only Preferences. |
 | 5.7 / 2026-11-29 | Adds manual acceptance for the wide default dashboard, responsive one-column fallback, editable settings toggle and settings-save feedback (DEC-082). |
 | 5.5 / 2026-11-19 | Confirms the post-reset PhairDLNA overview is visible in a fresh screenshot and records its displayed running state and library count. |
@@ -330,28 +331,27 @@ Run these checks on the alpha.58 candidate on an actual Mac. The configuration f
 global expert values; per-folder exclusions and symlink overrides remain outside this
 form and must not be counted as covered.
 
-1. Open Preferences → Expert with the server stopped. Check that the six sections are
-   visible and each field shows an understandable explanation; hover over fields and
-   confirm the tooltip repeats the full help without hiding the current value.
+1. Open Preferences → Expert with the server stopped. Check that the six populated
+   sections are distinct, and each field shows an understandable explanation. Confirm
+   symbolic-link policy, log level and scan schedule use dropdowns with clear options.
+   Hover over fields and confirm the tooltip repeats the full help.
 2. In each of en-US, en-GB, de-DE, fr-FR and es-ES, inspect the longest field explanations
    and section names. Resize the window and check that long translated explanations stay
    readable, do not overlap controls and remain reachable by scrolling.
-3. Change one numeric value, one list, one choice and each type of boolean toggle. Before
-   saving, confirm the edited values are visible in their controls. Try malformed numbers,
-   an unsupported choice and out-of-range values; the inline status must explain the
+3. Change one numeric value, one list, each dropdown and each type of boolean toggle.
+   Before saving, confirm edited values are visible in their controls. Try malformed
+   numbers, an unsupported choice and out-of-range values; inline status must explain the
    failure and the on-disk configuration must remain unchanged.
-4. Leave the stopped-server checkbox clear and activate Save. Confirm inline feedback says
-   confirmation is required and that no file changed. Then confirm the server is stopped
-   through the CLI/service manager, check the confirmation control and save a valid change.
-   Confirm the status is visible in Preferences and says a restart is needed.
-5. Start the server and open Preferences again. Confirm Save is disabled. If the server
-   starts between status polls, activate Save and verify the backend still refuses it.
-   Stop the server, change the configuration externally while Preferences is open, then
-   save: the editor must detect the changed baseline and give the documented recovery
-   step. Quit/reopen the app and verify the new external value is shown.
-6. Use keyboard-only navigation and VoiceOver to operate every toggle, field, the stopped
-   confirmation and Save. Confirm accessible labels announce the setting and the save
-   status, including the need to restart.
+4. Save a valid change while stopped. Confirm the status reports that saving succeeded
+   and a restart is needed to apply the setting.
+5. Start the server, keep an existing stream active, and save a valid non-port change.
+   Confirm Save remains available, the file changes atomically, the stream continues, and
+   status says the running server keeps its current settings until restart. If practical,
+   occupy a candidate HTTP port and confirm only that port change is refused. Change the
+   configuration externally while Preferences is open, then save: the editor must detect
+   the changed baseline and give the documented recovery step.
+6. Use keyboard-only navigation and VoiceOver to operate every toggle, field, dropdown
+   and Save. Confirm accessible labels announce the setting and save status.
 
 **Execution status:** `NOT RUN — this session has no observed rendered Expert tab, window
 resize, keyboard-only or VoiceOver run. Automated configuration/locale tests are recorded

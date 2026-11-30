@@ -165,7 +165,7 @@
 | `crates/phairdlna-mac/src/platform/` | The AppKit adapter: status menu, native overview and preferences windows (`desktop/windows.rs`), runtime bridge and workspace; server lifecycle controls are not integrated while OD-14/OD-15 remain open | F-15 |
 | `crates/phairdlna-mac/src/platform/service_control.rs` | The mechanism that starts and stops the job `org.phairdlna.server` with `launchctl`; the mechanism is built, but no user-facing control calls it while OD-14/OD-15 remain open | F-15 |
 | `crates/phairdlna-mac/tests/service_control.rs` | Acceptance checks for the commands of `launchctl`, the refusal of the service manager and the absence of any privilege in the control | F-15 |
-| `crates/phairdlna-mac/src/platform/desktop/windows.rs` | Main and preferences window lifecycle, inline initial-configuration guidance, and diagnostics save-panel flow | F-15 |
+| `crates/phairdlna-mac/src/platform/desktop/windows.rs`, `crates/phairdlna-mac/src/platform/desktop/settings.rs` | Main and preferences window lifecycle, inline initial-configuration guidance, diagnostics save-panel flow, and overview/expert settings saves | F-15 |
 | `crates/phairdlna-mac/src/platform/main_window.rs` | The native overview window lifecycle and controls | F-15 |
 | `crates/phairdlna-mac/src/platform/main_window/layout/` | Responsive card-based dashboard layout, wide default, editable settings toggle, grid calculation (`grid.rs`), card placement (`placement.rs`) and dynamic text reflow (`reflow.rs`) | F-15, UX-020 … UX-023 |
 | `crates/phairdlna-mac/src/app/settings.rs` | Direct server settings management (device name, HTTP port) and atomic persistence | F-12, F-15 |
@@ -182,7 +182,7 @@
 | `crates/phairdlna-mac/src/platform/preferences_window/roots.rs` | Read-only media-root presentation in preferences | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/controls.rs` | Preference controls and standard text placement in preferences | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/expert.rs` | Localized native expert settings form, help tooltips, stopped-server confirmation and save action | F-15 |
-| `crates/phairdlna-mac/src/platform/preferences_window/expert/build.rs` | Responsive expert editor sections, translated help layout and inline save status | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/expert/build.rs`, `crates/phairdlna-mac/src/platform/preferences_window/expert/build/choices.rs`, `crates/phairdlna-mac/src/platform/preferences_window/expert/build/fields.rs` | Responsive, grouped expert editor layout, localized dropdown options, translated help and inline save status | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window/tabs.rs` | Resizable outer viewport and tab construction for general, expert and About preferences | F-15 |
 | `crates/phairdlna-mac/src/platform/preferences_window.rs`, `crates/phairdlna-mac/src/platform/about_tab.rs` | Preferences window lifecycle and About tab | F-15 |
 | `crates/phairdlna-mac/tests/expert_settings.rs` | Typed-field, validation, stopped-state, confirmation, conflict and persistence checks for the expert editor | F-12, F-15 |
@@ -190,7 +190,7 @@
 | `crates/phairdlna-mac/src/platform/bridge/menu_items.rs` | Disabled status rows for non-action menu information | F-15 |
 | `crates/phairdlna-mac/resources/` | Localized UI text, bundle metadata, the app-icon source artwork (`AppIcon-v2.png`) and its multi-resolution ICNS resource | F-15 |
 | `crates/phairdlna-mac/tests/` | The acceptance criteria of F-15 — the client, the menu, the application, the worker, the views, the bundle and the network | F-15 |
-| `crates/phairdlna-mac/tests/support/mod.rs`, `crates/phairdlna-mac/tests/support/locale_contract.rs` | The reader of application source strings and the canonical locale-key/literal allowlists used by the F-15 locale checks | F-15 |
+| `crates/phairdlna-mac/tests/support/mod.rs`, `crates/phairdlna-mac/tests/support/locale_contract.rs`, `crates/phairdlna-mac/tests/support/locale_contract/expert.rs` | The reader of application source strings and the canonical locale-key/literal allowlists used by the F-15 locale checks | F-15 |
 | `crates/phairdlna-mac/tests/strings/recovery_copy.rs` | Checks translated first-run and stopped-server recovery text against unavailable installer and app-control claims | F-15 |
 | `qa/macos-usability-protocol.md` | Manual setup, keyboard, VoiceOver, text-size and read-only configuration acceptance protocol | F-15 |
 | `qa/evidence/macos-state-matrix.md` | Recorded macOS state matrix, visual hierarchy, keyboard focus order and VoiceOver labels | F-15 |

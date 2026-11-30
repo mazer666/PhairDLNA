@@ -157,11 +157,12 @@ prefs.config_unavailable = Konfiguration nicht verfügbar. Prüfe Datei und Bere
 # Guided expert settings: a plain-language explanation accompanies each value.
 prefs.expert_intro = Erweiterte Servereinstellungen. Änderungen werden vor dem Speichern geprüft.
 prefs.expert_save_help = Bewege den Zeiger über eine Einstellung, um Hilfe zu sehen. Listeneinträge durch Kommas trennen.
-prefs.expert_stopped_confirmation = Bestätige vor dem Speichern, dass der Server beendet ist.
-prefs.expert_restart_notice = Gespeichert. Starte den Server neu, damit die Einstellungen gelten.
+prefs.expert_restart_notice = Gespeichert. Der laufende Server und aktive Streams behalten ihre Einstellungen. Starte ihn neu, damit die Änderungen gelten.
+prefs.expert_saved_stopped = Gespeichert. Starte den Server neu, damit die Einstellungen gelten.
 prefs.expert_save = Experteneinstellungen speichern
 prefs.expert_saved = Experteneinstellungen gespeichert.
 prefs.expert_server_active = Der Server läuft oder sein Status ist unbekannt. Das Speichern wird verweigert. Beende ihn mit „phairdlna-cli service stop“ oder über deine Dienstverwaltung und versuche es erneut.
+prefs.expert_port_conflict = Einstellungen nicht gespeichert: Der neue Medienport wird bereits verwendet. Wähle einen anderen Port und versuche es erneut.
 prefs.expert_invalid = Einstellungen nicht gespeichert. Prüfe die Werte und versuche es erneut.
 prefs.expert_conflict = Die Konfiguration auf dem Datenträger wurde geändert. Beende PhairDLNA und starte es neu. Öffne danach die Experteneinstellungen erneut, bevor du speicherst.
 prefs.expert.section.server = Server — Identität, Ports und Auffindbarkeit.
@@ -170,6 +171,19 @@ prefs.expert.section.library = Mediathek — Coverbilder, Speicherorte und Scan-
 prefs.expert.section.limits = Grenzwerte — Ressourcen, Anfragen und Verbindungen.
 prefs.expert.section.security = Sicherheit — Clientzugriff und Reichweite der Administration.
 prefs.expert.section.logging = Protokolle — Detailgrad und Datenschutz.
+prefs.expert.server_symlink_policy.option.skip = Symbolische Links überspringen
+prefs.expert.server_symlink_policy.option.follow = Links innerhalb freigegebener Ordner verfolgen
+prefs.expert.server_symlink_policy.option.index_as_link = Links auflisten, aber nicht verfolgen
+prefs.expert.logging_level.option.debug = Fehlersuche
+prefs.expert.logging_level.option.info = Informationen
+prefs.expert.logging_level.option.warn = Warnungen
+prefs.expert.logging_level.option.error = Nur Fehler
+prefs.expert.library_scan_schedule.option.manual_only = Nur manuelle Scans
+prefs.expert.library_scan_schedule.option.hourly = Jede Stunde
+prefs.expert.library_scan_schedule.option.six_hours = Alle 6 Stunden
+prefs.expert.library_scan_schedule.option.twelve_hours = Alle 12 Stunden
+prefs.expert.library_scan_schedule.option.daily = Alle 24 Stunden
+prefs.expert.library_scan_schedule.option.custom_interval = Alle {seconds} Sekunden (aktuelle Einstellung)
 
 
 prefs.expert.server_ssdp_port.label = SSDP-Port

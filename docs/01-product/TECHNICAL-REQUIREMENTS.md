@@ -238,7 +238,7 @@ guidelines require of a media server.
 | CFG-013 | Unknown configuration keys shall be reported as errors rather than ignored, so that a typo never silently disables a security setting. | MUST |
 | CFG-014 | Secrets (such as an administration token) shall be readable from a file with owner-only permissions and shall never appear in the configuration file itself. | MUST |
 | CFG-015 | The configuration file shall never contain a value that is expanded from an environment variable without an explicit opt-in, to keep the file's meaning unambiguous. | SHOULD |
-| CFG-020 | The macOS application shall edit global, non-secret expert settings through typed controls, validate the complete configuration, require confirmation that the server is stopped, and atomically persist a valid candidate without changing the prior file on failure. | MUST |
+| CFG-020 | The macOS application shall edit global, non-secret expert settings through typed controls, validate the complete configuration, and atomically persist a valid candidate without changing the prior file on failure, whether the server is running or stopped. | MUST |
 
 ## 11. Command line and service operation
 

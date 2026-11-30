@@ -1,7 +1,7 @@
 # Open decisions requiring owner approval — PhairDLNA
 
-Status: **Open — OD-05, OD-08, OD-14, OD-16, OD-17, OD-18 and OD-01 signing direction recorded; OD-15 remains evidence-gated** · Owner role: Project Owner · Compiled: 2026-11-29
-Version/date: 2.2 / 2026-11-29
+Status: **Open — OD-05, OD-08, OD-14, OD-16, OD-17, OD-18 and OD-01 signing direction recorded; OD-15 remains evidence-gated** · Owner role: Project Owner · Compiled: 2026-11-30
+Version/date: 2.3 / 2026-11-30
 Related: `DECISION-LOG.md` (decisions already taken), `../01-product/TECHNICAL-REQUIREMENTS.md`
 
 These are the decisions that materially affect **product scope, architecture,
@@ -36,15 +36,15 @@ required evidence are complete.
 | OD-13 | The Apple media libraries | Own folders only; the libraries stay opt-in and unbuilt | Option A |
 | OD-14 | macOS app integration with the system service | **Decided by DEC-079:** app-managed `SMAppService` registration for the bundled service; keep CLI installation available | The helper type follows OD-15; runtime approval and recovery still need verification |
 | OD-15 | macOS service privilege and selected-folder access | **Owner direction by DEC-079:** test a per-user `LaunchAgent` first; revise PLT-013 and ship only if selected access, sibling denial, revocation and Local Network behavior pass independent security review | Do not implement lifecycle controls until the real-Mac experiment and review pass |
-| OD-16 | How the app bootstraps, saves and activates server settings | **Updated by owner direction DEC-084:** use an offline, typed editor; require stopped-server state and user confirmation; validate and atomically save; report that a manual restart is required | Do not write while active or uncertain; verify state guard, full-schema validation, atomicity, conflict handling and recovery before accepting the editor |
+| OD-16 | How the app bootstraps, saves and activates server settings | **Updated by owner direction DEC-085:** allow validated atomic saves while active; preserve the running process and streams until restart; check a changed HTTP port for conflicts | Preserve offline typed editing and no runtime reload; verify full-schema validation, atomicity, conflict handling and recovery |
 | OD-17 | How users enlarge text in the macOS app | App-level text-size control with reflowing layouts; macOS does not support Dynamic Type | **Decided: option A by DEC-077** |
 | OD-18 | Reconcile accepted XML/HTTP dependency targets with the current implementation | **Decided: option A by DEC-078** — implement the accepted targets | M-02 stays open until implementation, security review and required tests pass |
 
 **OD-05** (the minimum macOS version) was decided on 2026-11-15 (macOS 15 and later).
 **OD-14** has owner direction in **DEC-079**. It selects app-managed `SMAppService`
 registration while retaining CLI lifecycle support. OD-16 was updated by owner direction
-**DEC-084** to select a validated offline editor with explicit stopped-server confirmation
-and a required manual restart; its implementation still needs verification.
+**DEC-085** to allow validated offline saves during operation while preserving no runtime
+reload and requiring a restart to apply changes; its implementation still needs verification.
 **OD-15** remains evidence-gated: first test a per-user service against selected-folder access,
 sibling denial, revocation and Local Network behavior; only a passing independent review permits
 the PLT-013 change and lifecycle implementation. Status and

@@ -27,6 +27,7 @@ use super::bridge;
 use super::status_item::StatusItem;
 use super::workspace;
 
+mod settings;
 mod windows;
 
 /// How often the timer of the menu bar ticks, in seconds.
@@ -130,79 +131,6 @@ impl Desktop {
             }
             _ => {}
         }
-    }
-
-    /// Saves the settings entered in the overview window.
-    fn save_window_settings(&mut self) {
-        let Some(ref window) = self.main_window else {
-            return;
-        };
-        let (device_name, http_port) = window.input_values();
-        match self.app.save_settings(&device_name, &http_port) {
-            Ok(()) => {
-                let notice = self.app.localized_text("notice.settings_saved");
-                self.app.set_notice(notice);
-            }
-            Err(e) => {
-                let notice = self.app.localized_text(e.notice_key());
-                self.app.set_notice(notice);
-            }
-        }
-        self.write();
-    }
-
-    /// Validates and saves the complete expert configuration draft.
-    fn save_expert_settings(&mut self) {
-        let Some(ref window) = self.prefs_window else {
-            return;
-        };
-        let (draft, confirmed) = match window.expert_values() {
-            Ok(values) => values,
-            Err(error) => {
-                let message = self.app.localized_text(error.notice_key());
-                if let Some(window) = &self.prefs_window {
-                    window.set_expert_status(&message);
-                }
-                self.app.set_notice(message);
-                self.write();
-                return;
-            }
-        };
-        let candidate = match draft.validated_candidate() {
-            Ok(config) => config.clone(),
-            Err(error) => {
-                let message = self.app.localized_text(error.notice_key());
-                if let Some(window) = &self.prefs_window {
-                    window.set_expert_status(&message);
-                }
-                self.app.set_notice(message);
-                self.write();
-                return;
-            }
-        };
-        match self
-            .app
-            .save_expert_config(draft.original(), &candidate, confirmed)
-        {
-            Ok(()) => {
-                if let Some(window) = self.prefs_window.as_mut() {
-                    window.expert_saved(candidate);
-                }
-                let message = self.app.localized_text("prefs.expert_restart_notice");
-                if let Some(window) = &self.prefs_window {
-                    window.set_expert_status(&message);
-                }
-                self.app.set_notice(message);
-            }
-            Err(error) => {
-                let message = self.app.localized_text(error.notice_key());
-                if let Some(window) = &self.prefs_window {
-                    window.set_expert_status(&message);
-                }
-                self.app.set_notice(message);
-            }
-        }
-        self.write();
     }
 
     /// Removes the folder selected in the overview folder picker.
@@ -320,7 +248,7 @@ impl Desktop {
             );
         }
         if let Some(ref window) = self.prefs_window {
-            window.update_save_availability(can_edit_settings, self.app.strings());
+            window.refresh_expert_save_controls(self.app.strings());
         }
         if entries == self.written {
             return;

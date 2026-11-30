@@ -157,11 +157,12 @@ prefs.config_unavailable = Configuración no disponible. Comprueba el archivo y 
 # Guided expert settings: a plain-language explanation accompanies each value.
 prefs.expert_intro = Ajustes avanzados del servidor. Los cambios se validan antes de guardarlos.
 prefs.expert_save_help = Pasa el cursor sobre un ajuste para ver ayuda. Separa los elementos de listas con comas.
-prefs.expert_stopped_confirmation = Confirma que el servidor está detenido antes de guardar.
-prefs.expert_restart_notice = Guardado. Reinicia el servidor para aplicar estos ajustes.
+prefs.expert_restart_notice = Guardado. El servidor en ejecución mantiene sus ajustes y las transmisiones activas. Reinícialo para aplicar los cambios guardados.
+prefs.expert_saved_stopped = Guardado. Reinicia el servidor para aplicar estos ajustes.
 prefs.expert_save = Guardar ajustes expertos
 prefs.expert_saved = Ajustes expertos guardados.
 prefs.expert_server_active = El servidor está en ejecución o se desconoce su estado, por lo que se bloquea el guardado. Deténlo con « phairdlna-cli service stop » o desde tu gestor de servicios y vuelve a intentarlo.
+prefs.expert_port_conflict = No se guardaron los ajustes porque el nuevo puerto multimedia ya está en uso. Elige otro puerto y vuelve a intentarlo.
 prefs.expert_invalid = No se guardaron los ajustes. Revisa los valores y vuelve a intentarlo.
 prefs.expert_conflict = La configuración del disco ha cambiado. Cierra y vuelve a iniciar PhairDLNA; después, abre de nuevo los ajustes expertos antes de guardar.
 prefs.expert.section.server = Servidor — identidad, puertos y descubrimiento.
@@ -170,6 +171,19 @@ prefs.expert.section.library = Biblioteca — imágenes, rutas de almacenamiento
 prefs.expert.section.limits = Límites — recursos, solicitudes y conexiones.
 prefs.expert.section.security = Seguridad — acceso de clientes y exposición de la administración.
 prefs.expert.section.logging = Registros — nivel de detalle y privacidad.
+prefs.expert.server_symlink_policy.option.skip = Omitir enlaces simbólicos
+prefs.expert.server_symlink_policy.option.follow = Seguir enlaces dentro de carpetas compartidas
+prefs.expert.server_symlink_policy.option.index_as_link = Mostrar enlaces sin seguirlos
+prefs.expert.logging_level.option.debug = Depuración
+prefs.expert.logging_level.option.info = Información
+prefs.expert.logging_level.option.warn = Advertencias
+prefs.expert.logging_level.option.error = Solo errores
+prefs.expert.library_scan_schedule.option.manual_only = Solo análisis manuales
+prefs.expert.library_scan_schedule.option.hourly = Cada hora
+prefs.expert.library_scan_schedule.option.six_hours = Cada 6 horas
+prefs.expert.library_scan_schedule.option.twelve_hours = Cada 12 horas
+prefs.expert.library_scan_schedule.option.daily = Cada 24 horas
+prefs.expert.library_scan_schedule.option.custom_interval = Cada {seconds} segundos (ajuste actual)
 
 
 prefs.expert.server_ssdp_port.label = Puerto de descubrimiento

@@ -1,12 +1,12 @@
 # F-15 — Native macOS experience
 
-Status: In progress — the macOS app has a responsive overview and a guided editor for global, non-secret expert settings with localized help, validation, stopped-state confirmation and atomic local saves; per-folder overrides, first-run setup, runtime activation, approved service lifecycle, discovery verification and rendered accessibility acceptance remain open under M2.6 and OD-15
+Status: In progress — the macOS app has a responsive overview and a guided editor for global, non-secret expert settings with localized help, validation and atomic saves during operation; settings take effect after restart, while per-folder overrides, first-run setup, approved service lifecycle, discovery verification and rendered accessibility acceptance remain open under M2.6 and OD-15
 
 Owner role: Product/Requirements
 
-Version/date: 2.86 / 2026-11-29
+Version/date: 2.87 / 2026-11-30
 Purpose: Specify the native macOS application as the primary graphical setup and administration surface.
-References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `F-14`, `F-13`, `../07-project/ROADMAP.md`, `DEC-075`, `DEC-076`, `OD-14`, `OD-15`, `OD-16`.
+References: `../00-governance/PROJECT-STANDARDS.md`, `../00-governance/REQUIREMENTS-METHOD.md`, `F-14`, `F-13`, `../07-project/ROADMAP.md`, `DEC-075`, `DEC-076`, `DEC-085`, `OD-14`, `OD-15`, `OD-16`.
 
 Requirements: UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, UX-013, UX-014, UX-015, UX-016, UX-017, UX-018, UX-019, UX-020, UX-021, UX-022, UX-023, UX-030, CFG-020, MB-001, MB-002, MB-003, MB-004, MB-005, MB-006, MB-007, MB-008, MB-009, PLT-004
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
@@ -439,7 +439,7 @@ automated view-model test plus manual macOS usability protocol · Planned locati
 
 **AC-24** — *Given* the app opens on a wide display, *when* the main overview appears, *then* its cards are arranged in two columns and a labelled settings button is visible in the heading row. Selecting the button reveals the editable server name and port controls; selecting it again hides them. The button and its changing labels remain fully visible in each shipped locale. When the user narrows the window below the responsive breakpoint, cards reflow to one column without clipping or hiding actions. Saving a setting shows a localized success notice, and a failed save shows actionable recovery guidance. Requirements: UX-021, UX-022, UX-023, UX-017, MB-002 · Verification: automated grid-boundary test plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/src/platform/main_window/layout/grid.rs` and `qa/macos-usability-protocol.md`
 
-**AC-25** — *Given* any global, non-secret expert setting presented by the app, *when* the Preferences expert tab is inspected, *then* it has a localized typed control, plain-language explanation and tooltip with accepted values; networking and administration exposure controls show a visible safety warning. *Given* the server is active or the user has not confirmed it stopped, *then* saving is disabled or refused; after a valid save, the app states that a server restart is required. Requirements: CFG-020, UX-030, UX-017, UX-016 · Verification: automated settings/locale tests plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/tests/expert_settings.rs`, `crates/phairdlna-mac/tests/strings.rs`, `qa/macos-usability-protocol.md`
+**AC-25** — *Given* any global, non-secret expert setting presented by the app, *when* the Preferences expert tab is inspected, *then* it has a localized typed control, plain-language explanation and tooltip with accepted values; choice fields use labelled dropdowns, settings are grouped by purpose, and resizing/reflow keeps all labels and controls visible. Networking and administration exposure controls show a visible safety warning. *Given* the server is active or stopped, *when* a valid candidate is saved, *then* the app reports that the file was saved atomically and that the running process and active streams keep their current settings until restart. Requirements: CFG-020, UX-030, UX-017, UX-016 · Verification: automated settings/locale tests plus manual macOS usability protocol · Planned location: `crates/phairdlna-mac/tests/expert_settings.rs`, `crates/phairdlna-mac/tests/strings.rs`, `qa/macos-usability-protocol.md`
 
 ## 11. Test strategy and dependencies
 
@@ -634,3 +634,4 @@ first-run text), F-08 and F-12 (roots, scans and the configuration the assistant
 | 2.19 / 2026-11-19 | Replaces terminal-oriented and raw transport/authentication errors with localized app guidance for everyday users. |
 | 2.20 / 2026-11-19 | Removes raw system-error details from server controls, display preferences, diagnostics saving and item-opening messages. |
 | 2.21 / 2026-11-19 | Applies the same plain-language handling to view-preference persistence and application startup errors. |
+| 2.22 / 2026-11-30 | Groups and widens expert settings, adds localized dropdowns, and records safe atomic saving while the service runs. |
