@@ -51,7 +51,32 @@ The scripts the workflows call are `scripts/check-file-size.sh` (QG-13),
 
 ---
 
-## 3. Rules for a workflow
+## 3. The run history
+
+The rule below is a decision; this table is the **evidence**, and it is the part that must
+be read before any claim that "CI is green".
+
+| Date | Workflow | Trigger | Commit | Result |
+| --- | --- | --- | --- | --- |
+| 2026-11-15 | CI | `workflow_dispatch` | `3cdcd0d9` | cancelled |
+| 2026-11-15 | CI | `workflow_dispatch` | `847be8e2` | **failure** |
+| 2026-11-15 | CI | `workflow_dispatch` | `b558cb51` | success |
+| 2026-11-15 | CI | `workflow_dispatch` | `d6a47e88` | success |
+| 2026-11-15 | CI | `workflow_dispatch` | `8ae216a5` | success |
+| — | Build matrix | — | — | **never run** |
+
+**Since 2026-11-15 no workflow has been triggered.** The project has landed 212 of its
+245 commits in that time, including every release from `v0.1.0-alpha.58` to
+`v0.1.0-alpha.61`. The self-hosted runners the workflows require are evidently not
+registered or not online, because the build matrix has never produced a run at all.
+
+The current CI state is therefore **`NOT RUN — no runner available`**, in the vocabulary
+of § 5. The audit of 2026-11-30 measured that the current HEAD does not pass the gate
+set this policy describes — see
+[the audit](../05-quality/reviews/AUDIT-2026-11-30.md). The owner decision is recorded in
+[the decision log](../00-governance/DECISION-LOG.md).
+
+## 4. Rules for a workflow
 
 1. **`workflow_dispatch` only.** No `push`, no `pull_request`, no `schedule`.
 2. **Pinned actions.** Actions are pinned to an exact release tag or full commit SHA.
@@ -69,7 +94,7 @@ The scripts the workflows call are `scripts/check-file-size.sh` (QG-13),
 
 ---
 
-## 4. The gate set a run must execute
+## 5. The gate set a run must execute
 
 The full list is in `../05-quality/QUALITY-GATES.md`. A `ci.yml` run covers:
 
@@ -90,7 +115,7 @@ state of each is in `../05-quality/QUALITY-GATES.md`.
 
 ---
 
-## 5. Reporting a CI result
+## 6. Reporting a CI result
 
 | Label | Meaning |
 | --- | --- |
@@ -104,7 +129,7 @@ that "CI is green", the run list and the runner list must both be checked.
 
 ---
 
-## 6. Before a workflow may become automatic
+## 7. Before a workflow may become automatic
 
 1. Its gates have been run manually at least **three** times, green.
 2. The **negative test** of every gate in it has been demonstrated at least once.
@@ -117,4 +142,5 @@ Until then, manual only — without exception.
 
 | Version/date | Change |
 | --- | --- |
+| 1.2 / 2026-11-30 | Adds the actual run history. No workflow has been triggered since 2026-11-15 and the build matrix has never run; the current CI state is `NOT RUN`. |
 | 1.1 / 2026-11-19 | Records self-hosted workflow routing, current gate coverage and QG-11's documentation-reference check; independent review remains pending. |

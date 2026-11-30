@@ -1,6 +1,6 @@
 # Quality gates — PhairDLNA
 
-Status: **In Review (v1.1 proposed, 2026-11-19)** · Owner role: QA / Performance Engineer
+Status: **In Review (v1.1 proposed, 2026-11-19; gate state re-measured 2026-11-30)** · Owner role: QA / Performance Engineer
 Version/date: 1.1 / 2026-11-19
 Purpose: Define the checks and evidence required to accept project milestones.
 Requirements: `DOC-001` … `DOC-012`, `SUP-001` … `SUP-008`, `PERF-010`, `PERF-011`
@@ -83,15 +83,15 @@ recorded, may be accepted with a reason.
 | QG-03 | No `unsafe` | `scripts/check-no-unsafe.sh` | blocker | every milestone | **exists** | `SUP-008`; any `unsafe` needs an ADR. **Implemented and running** — one file of the workspace is exempt: the bridge to the Objective-C runtime of the menu bar application, which carries the marker `gate: unsafe-exempt ADR-0013`; the gate fails when the record does not exist |
 | QG-04 | Build | `cargo build --workspace --all-targets` | blocker | every milestone | **exists** | Plus the release profile and the macOS universal binary. macOS negative tests show `lipo` rejects a missing slice and strict `codesign` rejects a modified sealed resource; source checks confirm the packager invokes both guards (`phairdlna-mac/tests/universal_binary.rs`). This is not end-to-end fault injection through the packager. |
 | QG-05 | Unit tests | `cargo test --workspace` | blocker | every milestone | **exists** | `cargo-nextest` is the planned switch (it is not installed in the reference environment); `cargo test --workspace` is what the CI runs |
-| QG-06 | Integration tests | `cargo test --workspace --test '*'` | blocker | M1+ | **exists** | **Implemented and running** — 26 integration test targets, all green. `cargo-nextest` is the planned switch |
+| QG-06 | Integration tests | `cargo test --workspace --test '*'` | blocker | M1+ | **exists** | **Implemented and running** — 106 integration test targets (126 test files), measured 2026-11-30. `cargo-nextest` is the planned switch |
 | QG-07 | Doctests | `cargo test --workspace --doc` | blocker | every milestone | **exists** | nextest does not cover these |
 | QG-08 | Licences | `cargo deny check licenses` | blocker | M0+ | **exists** | Project licence `AGPL-3.0-or-later`; third-party allowances are limited to the active `deny.toml` list. `unused-allowed-license = warn` requires `cargo-deny`. |
 | QG-09 | Advisories | `cargo audit` | blocker | M0+ | **exists** | Fail on any un-waived advisory Requires `cargo-audit`. |
 | QG-10 | Bans and sources | `cargo deny check bans sources` | blocker | M0+ | **exists** | Banned crates list in `deny.toml` Requires `cargo-deny`. |
-| QG-11 | Documentation references | `scripts/check-doc-links.sh` | blocker | every milestone | **exists** | Resolves every relative link in tracked markdown and every current source path in `WHERE_TO_CHANGE.md`; `lychee` is the planned replacement for external links |
+| QG-11 | Documentation references | `scripts/check-doc-links.sh` | blocker | every milestone | **exists** | Resolves every relative link in tracked markdown and every current source path in `WHERE_TO_CHANGE.md`; `lychee` is the planned replacement for external links. **Known gap (audit of 2026-11-30):** the gate resolves bracketed link syntax only — the backticked path references that the documentation actually uses, and the `path::symbol` references in the traceability matrix, are not resolved |
 | QG-12 | Spelling | `typos` | warning | every milestone | planned |  |
 | QG-13 | File size | `scripts/check-file-size.sh` | blocker | M1+ | **exists** | ≤ 300 lines target, > 500 hard limit; no maintained Rust tool exists, so the project writes its own. **Implemented and running** |
-| QG-14 | Complexity | `clippy::excessive_nesting` + `clippy::too_many_lines` (blocking) | blocker | M1+ | **exists** | The thresholds are in `clippy.toml`: 60 lines per function, 3 levels of nesting — the hard limits of `PROJECT-STANDARDS.md`. The 40-line target stays a review rule. `rust-code-analysis-cli` is stale (2023) and MPL-2.0 → advisory only, never gating |
+| QG-14 | Complexity | `clippy::excessive_nesting` + `clippy::too_many_lines` (blocking) | blocker | M1+ | **exists** | The thresholds are in `clippy.toml`: 60 lines per function, 4 levels of nesting — the hard limits of `PROJECT-STANDARDS.md`. The 40-line target stays a review rule. `rust-code-analysis-cli` is stale (2023) and MPL-2.0 → advisory only, never gating |
 | QG-15 | Binary size | *planned* — an `xtask` command | warning | release | planned | Budget per binary, documented |
 | QG-16 | Snapshot review | `cargo insta test --check` | blocker | M1+ | planned | `INSTA_UPDATE=no`, `INSTA_FORCE_PASS` unset |
 | QG-17 | DIDL-Lite conformance | *planned* — an `xtask` command validating against the vendored `didl-lite.xsd` via the `xmlschema` crate | blocker | M1+ | planned | Arrives with the DIDL-Lite writer |
@@ -117,7 +117,7 @@ The **State** column says whether the gate can run today. `exists` means the com
 is in the repository and works; `planned` means it arrives with the code it guards.
 A gate in the `planned` state is reported as `NOT RUN — <reason>`, never as a pass.
 
-**Thirteen gates can run today**: QG-01 … QG-11, QG-13, QG-14 and QG-28. Five of them have
+**Fourteen gates can run today**: QG-01 … QG-11, QG-13, QG-14 and QG-28. Five of them have
 a script of their own and are observed running: **QG-03** (no `unsafe`), **QG-06**
 (integration tests), **QG-11** (link check), **QG-13** (file size) and **QG-28** (crate
 boundaries). The formatting, lint, build, complexity and test gates come with the Rust

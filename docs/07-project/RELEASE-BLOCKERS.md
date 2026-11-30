@@ -39,6 +39,26 @@ release gates are cleared. See [project status](STATUS.md) and
 
 ## Open release blockers
 
+- [ ] **Restore the quality gates on `main`.** The audit of 2026-11-30 measured that the
+      current HEAD (`cda509d`) does **not** pass the local gate set: QG-02 reports three
+      clippy errors in `crates/phairdlna-cli/src/serve/media_route.rs`, QG-14 reports one
+      complexity error in `crates/phairdlna-core/src/config/schema.rs`, and QG-05/QG-06
+      report three failing tests. The gates have not detected this because GitHub Actions
+      has not run since 2026-11-15. **This blocks every further release** until the gates
+      are green again on the release commit.
+- [ ] **Bring continuous integration back.** Five manual runs exist, all from 2026-11-15;
+      the build matrix has never run at all. The self-hosted runners the workflows
+      require are evidently not registered. Until a run exists on the release commit, the
+      licence, advisory, ban, source, documentation-reference and requirement-view gates
+      have produced no evidence for `alpha.58` … `alpha.61`.
+- [ ] **Reconcile the evidence records with the repository.** The requirement index marks
+      311 of 351 requirements `Verified` although the declared verification method was
+      never run for many of them; the device-trial record claims a conformance result
+      that no test can produce; and four of six trial rows date the trial before the
+      commit it was run against. Until the status is derived from the evidence rather
+      than maintained by hand, the interoperability and requirement evidence cannot be
+      cited as proof.
+
 - [x] Re-run the **complete local quality/security gate set** against the latest app-first
       source and requirement baseline with `scripts/local-ci.sh` (2026-11-29); result:
       **PASS**. This closes the rerun item only. Physical-device, fuzz, soak, service-boundary,

@@ -81,13 +81,16 @@ The conformance checklist in `INTEROPERABILITY-MATRIX.md` §2 lists 26 checks
 fixtures — not mocks — so that the wire format is what is tested.
 
 **The SSDP corpus must be captured by the project.** The only public SSDP packet
-capture available contains no `M-SEARCH` requests at all, so the corpus starts empty
-and grows with every real client observed. Each captured request is stored as a
+capture available contains no `M-SEARCH` requests at all, so the corpus starts nearly empty
+and grows with every real client observed. The first captured request is already in the
+repository at `qa/fixtures/ssdp-replay/sample-msearch.http`. Each captured request is stored as a
 fixture and answered by the server in a test.
 
-**The DIDL-Lite XSD is public** (`upnp.org/schemas/av/didl-lite.xsd`) and is vendored
-into the repository with rewritten `schemaLocation` references so that the check runs
-offline. There is **no** official XSD for a UPnP device description — every
+**The DIDL-Lite XSD is public** (`upnp.org/schemas/av/didl-lite.xsd`). It is **not vendored
+into the repository** — there is no `.xsd` file in the tree and no `qa/xsd/` directory — so
+the conformance check (QG-17, and the matrix rows PC-14 and PC-26) is `planned` and cannot
+run offline as written. Vendoring it with rewritten `schemaLocation` references is the
+first step of that gate. There is **no** official XSD for a UPnP device description — every
 `upnp.org/schemas/device/*` path answers with HTML — so the device description is
 validated against hand-written fixtures instead.
 

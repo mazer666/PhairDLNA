@@ -2,6 +2,10 @@
 
 **Start here:** [README.md](README.md) → [docs/06-development/GETTING-STARTED.md](docs/06-development/GETTING-STARTED.md) → this file → the feature specification → the source and test paths.
 
+**The project audit of 2026-11-30** is recorded in
+[docs/05-quality/reviews/AUDIT-2026-11-30.md](docs/05-quality/reviews/AUDIT-2026-11-30.md); its
+findings are filed as GitHub issues with the `audit` label.
+
 ## The rules
 
 | Rule | Where it is written down |
@@ -38,6 +42,7 @@
 | `deny.toml` | Licence, advisory, ban and source policy | F-19 |
 | `crates/phairdlna-core/src/lib.rs` | The portable domain core — the crate root and the error type | — |
 | `crates/phairdlna-core/src/error.rs` | The core error type | F-12 |
+| `crates/phairdlna-core/src/lifecycle/` | Server states, sleep/wake and network recovery — the module exists today and is listed here, not in the planned layout | F-13 |
 | `crates/phairdlna-core/src/xml/` | The one XML writer of the project — the escaping, the length rules and the writer | F-02, F-05 |
 | `crates/phairdlna-core/src/platform/` | The capability traits, the path model, the portable filesystem adapter, the native filesystem change watcher (`fs_watcher.rs`, `change.rs`), the memory of the process (`memory.rs`) and the default implementation | F-08, F-09, F-13, F-14, F-15 |
 | `crates/phairdlna-core/tests/catalogue_incremental.rs` | Acceptance test for incremental rescan verifying unchanged files are not re-read (PERF-003) | F-09, F-21 |
@@ -224,10 +229,7 @@ belongs.
 
 | Planned path | Responsibility | Feature |
 | --- | --- | --- |
-| `crates/phairdlna-core/src/platform/` | Platform traits and per-OS implementations | F-08, F-13, F-15 |
-| `crates/phairdlna-core/src/lifecycle/` | Server states, sleep/wake and network recovery | F-13 |
 | `crates/phairdlna-core/src/logging/` | Structured logging and redaction | F-13, F-16 |
-| `crates/phairdlna-core/src/error.rs` | The crate error type | — |
 | `crates/phairdlna-mac/src/platform/verify.rs` | The verification step that asks whether a client has found the server | F-15 |
 
 ### The scripts

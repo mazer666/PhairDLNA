@@ -30,6 +30,7 @@ docs/
 | the owner | [07-project/STATUS.md](07-project/STATUS.md) and [07-project/OPEN-DECISIONS.md](07-project/OPEN-DECISIONS.md) |
 | looking up a term | [01-product/GLOSSARY.md](01-product/GLOSSARY.md) |
 | checking a claim against its source | [09-research/](09-research/) — the briefs the specifications cite |
+| reviewing the project as a whole | [05-quality/reviews/AUDIT-2026-11-30.md](05-quality/reviews/AUDIT-2026-11-30.md) — the full project audit of 2026-11-30 and the issues it raised |
 
 ## The three documents that explain the most
 
@@ -61,10 +62,11 @@ The repository contains an actively implemented Rust server and a native macOS a
 the project is not yet release-ready. The live implementation state and evidence are
 summarized in [07-project/STATUS.md](07-project/STATUS.md), while historical dated
 entries in that report preserve earlier observations. The generated requirements index
-currently contains 349 requirements.
+currently contains 351 requirements.
 
 ## Revision history
 
 | Version/date | Change |
 | --- | --- |
+| 1.2 / 2026-11-30 | Adds the link to the project audit of 2026-11-30 and corrects the requirement count to 351. |
 | 1.1 / 2026-11-29 | Replaces the stale “status does not exist” onboarding text with the current status-report path and current project state. |

@@ -5,6 +5,28 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- **Full project audit of 2026-11-30.** A read-only audit of the whole repository at
+  `cda509d` produced 43 findings across functionality, usability, visual design,
+  security, continuous integration, release hygiene and documentation. The report is
+  `docs/05-quality/reviews/AUDIT-2026-11-30.md`; every finding is filed as a GitHub issue
+  with the `audit` label. **No source code was changed by the audit.**
+- The documentation was reconciled with the repository: the requirement count in
+  `docs/README.md`, the gate and test-target counts in `docs/05-quality/QUALITY-GATES.md`,
+  the conformance coverage in `docs/05-quality/INTEROPERABILITY-MATRIX.md`, the XSD and
+  corpus claims in `docs/05-quality/TEST-STRATEGY.md`, the gate tables in
+  `docs/06-development/BUILD-AND-TEST.md`, the duplicated planned paths in
+  `WHERE_TO_CHANGE.md`, the feature-specification links in
+  `docs/01-product/FEATURE-CATALOG.md`, the CI run history in
+  `docs/07-project/CI-POLICY.md` and the outstanding `unsafe` exemption in
+  `docs/00-governance/EXCEPTIONS.md`.
+- The status report and the release blockers now record the **measured** gate state of the
+  current HEAD: the lint, complexity and test gates fail at `cda509d`, and no continuous
+  integration run has happened since 2026-11-15.
+
 ## [0.1.0-alpha.61] - 2026-11-30
 
 Owner-directed alpha publication implementing DEC-086: live on-the-fly audio remuxing
