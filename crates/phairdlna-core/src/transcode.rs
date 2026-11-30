@@ -7,6 +7,7 @@
 //! Example: construct [`TranscodeRunner`] from `Config::transcode`, call
 //!      [`TranscodeRunner::spawn`] with `&["-i", input]`, then [`TranscodeChild::wait`].
 
+use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -62,6 +63,35 @@ impl std::fmt::Display for TranscodeError {
 }
 
 impl std::error::Error for TranscodeError {}
+
+/// Builds the ffmpeg argument vector for a live audio remux.
+///
+/// Video packets are copied unchanged while audio is encoded to `audio_codec`;
+/// Matroska is written to stdout so the daemon can stream it to the client.
+/// The returned values are individual argv entries and must never be joined
+/// into a shell command.
+pub fn build_audio_remux_args(
+    input_path: &Path,
+    start_seconds: Option<f64>,
+    audio_codec: &str,
+) -> Vec<String> {
+    let mut args = Vec::with_capacity(12);
+    if let Some(seconds) = start_seconds.filter(|seconds| seconds.is_finite() && *seconds >= 0.0) {
+        args.extend(["-ss".to_owned(), seconds.to_string()]);
+    }
+    args.extend([
+        "-i".to_owned(),
+        input_path.to_string_lossy().into_owned(),
+        "-c:v".to_owned(),
+        "copy".to_owned(),
+        "-c:a".to_owned(),
+        audio_codec.to_owned(),
+        "-f".to_owned(),
+        "matroska".to_owned(),
+        "-".to_owned(),
+    ]);
+    args
+}
 
 /// Starts the executable configured for optional transcoding.
 #[derive(Debug, Clone)]

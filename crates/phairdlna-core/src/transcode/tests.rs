@@ -8,11 +8,34 @@ fn defaults_and_empty_configuration_keep_transcoding_off() {
     let config = Config::default();
     assert!(!config.transcode.enabled);
     assert_eq!(config.transcode.command, None);
-    assert_eq!(config.transcode.target_audio_codec, None);
+    assert_eq!(config.transcode.target_audio_codec.as_deref(), Some("ac3"));
     assert_eq!(config.transcode.max_process_duration_seconds, 30);
 
     let parsed = Config::parse("").expect("empty config has safe defaults");
     assert_eq!(parsed.transcode, config.transcode);
+}
+
+#[test]
+fn audio_remux_arguments_keep_each_value_as_an_argv_entry() {
+    use std::path::Path;
+    assert_eq!(
+        build_audio_remux_args(Path::new("/media/a b.mkv"), None, "ac3"),
+        vec![
+            "-i",
+            "/media/a b.mkv",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "ac3",
+            "-f",
+            "matroska",
+            "-"
+        ]
+    );
+    assert_eq!(
+        build_audio_remux_args(Path::new("movie.mkv"), Some(12.5), "aac")[..2],
+        ["-ss", "12.5"]
+    );
 }
 
 #[test]

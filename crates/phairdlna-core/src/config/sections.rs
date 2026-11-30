@@ -244,7 +244,7 @@ impl Default for TranscodeSection {
         Self {
             enabled: false,
             command: None,
-            target_audio_codec: None,
+            target_audio_codec: Some("ac3".to_owned()),
             max_process_duration_seconds: 30,
         }
     }

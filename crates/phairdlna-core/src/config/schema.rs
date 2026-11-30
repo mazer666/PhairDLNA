@@ -195,9 +195,9 @@ fn expert_storage_settings() -> Vec<SettingDoc> {
             key: "transcode.target_audio_codec".to_owned(),
             label: "Target Audio Codec".to_owned(),
             tier: SettingTier::Expert,
-            summary: "Optional output codec selected for a transcoding request.".to_owned(),
-            tooltip: "Examples include ac3 and aac. The core runner does not choose a codec automatically.".to_owned(),
-            default_value: "None".to_owned(),
+            summary: "Output audio codec used for an explicit live remux request.".to_owned(),
+            tooltip: "Defaults to ac3; set a codec such as aac to override it.".to_owned(),
+            default_value: "ac3".to_owned(),
         },
         SettingDoc {
             key: "transcode.max_process_duration_seconds".to_owned(),

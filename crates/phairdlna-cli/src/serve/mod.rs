@@ -18,6 +18,7 @@
 pub mod address;
 #[cfg(feature = "admin")]
 pub mod admin;
+pub mod artwork_route;
 pub mod guard;
 pub mod http;
 pub mod index;
@@ -26,6 +27,8 @@ pub mod lifecycle;
 pub mod limit;
 pub mod log;
 pub mod media;
+pub mod media_file;
+pub mod media_remux;
 pub mod media_route;
 pub mod pictures;
 pub mod resources;
@@ -34,6 +37,7 @@ pub mod signal;
 pub mod source_offer;
 pub mod ssdp;
 pub mod stream;
+pub mod transcode_stream;
 pub mod transfers;
 pub mod watch;
 

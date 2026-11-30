@@ -1083,6 +1083,19 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         " — transfers and associated permits are cleaned up safely when connections terminate",
         "Verified",
     ),
+    "FUN-047": (
+        "`crates/phairdlna-core/src/transcode/tests.rs::audio_remux_arguments_keep_each_value_as_an_argv_entry`,"
+        " `crates/phairdlna-core/src/transcode/tests.rs::defaults_and_empty_configuration_keep_transcoding_off`"
+        " — the opt-in argument vector and the ac3 codec default exist; explicit client request selection and broader compatibility policy remain incomplete",
+        "Implemented",
+    ),
+    "FUN-048": (
+        "`crates/phairdlna-core/src/transcode/tests.rs::argv_values_are_passed_without_shell_interpretation`,"
+        " `crates/phairdlna-core/src/transcode/tests.rs::cancellation_kills_and_reaps_the_child`,"
+        " `crates/phairdlna-core/src/transcode/tests.rs::disabled_missing_and_timeout_fail_explicitly`"
+        " — direct argv, wall-clock limits and process cancellation are covered; queue, memory and CPU budgets remain incomplete",
+        "Implemented",
+    ),
     "FUN-050": (
         "`crates/phairdlna-core/tests/http_framing.rs::a_body_that_is_too_large_is_refused`,"
         " `crates/phairdlna-core/tests/resource_bounds.rs::a_document_that_grows_past_its_bound_is_not_written`"
@@ -2479,9 +2492,12 @@ def render_trace(rows: list[dict]) -> str:
     }
     for r in rows:
         evidence, status = EVIDENCE.get(r["id"], ("—", "Not implemented"))
+        area = module_area[r["domain"]]
+        if r["feature"] == "F-17":
+            area = "crates/phairdlna-core/src/transcode.rs, crates/phairdlna-cli/src/serve/media_route.rs, crates/phairdlna-cli/src/serve/transcode_stream.rs"
         out.append(
             f"| `{r['id']}` | `{r['feature']}` | {r['milestone']} | "
-            f"`{module_area[r['domain']]}` | {r['verification']} | {evidence} | {status} |"
+            f"`{area}` | {r['verification']} | {evidence} | {status} |"
         )
     out.append(
         "\n---\n\n## How evidence is recorded\n\n"

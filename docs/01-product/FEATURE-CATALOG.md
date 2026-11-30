@@ -29,7 +29,7 @@ the code.
 | Administration | F-14 Local administration and diagnostics | `F-14-local-administration-and-diagnostics.md` | M2 | MUST |
 | User experience | F-15 Native macOS experience | `F-15-macos-native-experience.md` | M2 | MUST |
 | Security | F-16 Security hardening and privacy guarantees | `F-16-security-and-privacy.md` | M1 | MUST |
-| Optional | F-17 Optional transcoding | `F-17-optional-transcoding.md` | M5 | COULD |
+| Optional | F-17 Optional transcoding (live audio remux) | `F-17-optional-transcoding.md` | M5 | COULD |
 | Quality | F-18 Performance and reliability budgets | `F-18-performance-and-reliability.md` | M1–M4 | MUST |
 | Quality | F-19 Quality gates and developer experience | `F-19-quality-gates-and-developer-experience.md` | M0 | MUST |
 | Proposed | F-20 Compatibility Inspector (proposed, deferred) | `F-20-compatibility-inspector.md` | — | COULD |
@@ -45,7 +45,8 @@ the security and privacy guarantees.
 
 **Deferred (M4):** the client compatibility profiles and the real-device matrix.
 
-**Deferred (M5):** transcoding.
+**M5/prerelease:** explicit live audio remuxing under DEC-086. Broader transcoding
+policies and resource-budget work remain deferred within F-17.
 
 **Platform:** F-22 owns the portability rules, the platform traits and the build
 matrix that proves them.

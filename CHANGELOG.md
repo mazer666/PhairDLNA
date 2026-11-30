@@ -5,6 +5,25 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.61] - 2026-11-30
+
+Owner-directed alpha publication implementing DEC-086: live on-the-fly audio remuxing
+and transcode streaming via an external FFmpeg process for incompatible audio codecs
+(e.g., DTS on modern LG Smart TVs).
+
+### Added
+
+- **Live Audio Remux / Transcode Streaming (DEC-086):**
+  Added real-time asynchronous streaming via `TranscodeStream` in `phairdlna-cli` when
+  optional transcoding is enabled (`[transcode] enabled = true`). The video stream is preserved
+  losslessly (`-c:v copy`), while audio is converted to a widely compatible codec (such as AC-3 5.1).
+- **Graceful Process Management & Lifecycle:**
+  The external transcoding child process is cleanly terminated and reaped when the DLNA client
+  disconnects or finishes playback, preventing leaked FFmpeg instances.
+- **DLNA Protocol Compliance for Transcoded Streams:**
+  Transcoded streams provide appropriate DLNA streaming headers, chunked transfer encoding,
+  and bypass raw file byte-range clamping.
+
 ## [0.1.0-alpha.60] - 2026-11-30
 
 Owner-directed alpha publication overhauling the macOS expert settings layout and enabling

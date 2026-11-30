@@ -15,8 +15,8 @@ license = "AGPL-3.0-or-later"
 repository = "https://github.com/mazer666/PhairDLNA"
 
 [workspace.dependencies]
-phairdlna-core = { path = "crates/phairdlna-core", version = "0.1.0-alpha.60" }
-phairdlna-admin = { path = "crates/phairdlna-admin", version = "0.1.0-alpha.60" }
+phairdlna-core = { path = "crates/phairdlna-core", version = "0.1.0-alpha.61" }
+phairdlna-admin = { path = "crates/phairdlna-admin", version = "0.1.0-alpha.61" }
 # The object identifiers of the catalogue (ADR-0007). The `pure` feature keeps the
 # build free of a C compiler, so the core stays portable and every platform in the
 # build matrix compiles it without a toolchain beyond Rust itself.
@@ -32,7 +32,7 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 quick-xml = { version = "0.42.0", default-features = false }
 # The stream of a media answer: the trait every stream implements.
 futures-core = "0.3"
-tokio = { version = "1.54", features = ["rt-multi-thread", "net", "signal", "time", "macros", "io-util", "fs"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "net", "signal", "time", "macros", "io-util", "fs", "process", "sync"] }
 # The accepted HTTP handler-future timeout middleware (ADR-0002).
 tower-http = { version = "0.7.1", default-features = false, features = ["timeout"] }
 serde = { version = "1.0", features = ["derive"] }

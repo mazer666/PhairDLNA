@@ -1,22 +1,24 @@
 # F-17 — Optional transcoding
 
-Status: Draft · **Deferred feature**
+Status: Approved M5 implementation scope · **Prerelease** (DEC-086)
 
 Owner role: Product/Requirements
 
-Version/date: 0.1 / 2026-11-14
+Version/date: 0.2 / 2026-11-30
 
 Requirements: FUN-047, FUN-048, FUN-049
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
 
-**Implementation status (2026-11-30):** The core now contains the F-17 configuration
-section and an isolated process-runner foundation. The runner handles explicit argv,
-disabled or missing-command errors, wall-clock timeout, cancellation and child reaping.
-This is a partial implementation of FUN-047/FUN-048 and the explicit-error foundation
-for FUN-049; it is not connected to media selection, output streaming, scheduling,
-queueing, OS resource limits, or client compatibility reporting. The complete feature
-remains deferred to M5.
+**Implementation status (2026-11-30):** DEC-086 promotes explicit live audio remuxing
+to M5/prerelease. A request carrying `X-PhairDLNA-Transcode: audio-remux` is streamed
+as Matroska when `[transcode] enabled = true` and a user-supplied executable is
+configured. Video is copied, audio uses `target_audio_codec` (default `ac3`), argv is
+passed directly, a wall-clock timeout is enforced, and dropping the response kills the
+child. When disabled, the existing direct file and byte-range delivery remains active.
+Automatic compatibility selection, cached output, CPU/memory ceilings, a bounded
+transcode admission queue, and device interoperability remain unimplemented and are
+not claimed complete.
 
 ## 1. Purpose and user story
 
@@ -56,8 +58,8 @@ catalogue, which belong to the configuration surface (F-12); and the direct-play
 ## 3. Functional requirements
 
 **FUN-047** — The server shall implement optional transcoding only when the user has explicitly enabled it and selected a target format. [DESIGN]
-Transcoding is **off by default** and a *target format* is part of the opt-in, not a separate default: enabling the feature without naming a target is
-a configuration error, not a request for a default. The switch is a configuration value of the same typed, validated, versioned schema as everything
+Transcoding is **off by default**. When enabled, the target audio codec is selected by the `target_audio_codec` setting, which defaults to `ac3` and may
+be explicitly overridden. The switch is a configuration value of the same typed, validated, versioned schema as everything
 else (CFG-001 … CFG-004) and it is off in the shipped defaults, so an empty configuration file yields a direct-play server (CFG-004). With the feature
 off, the server contains no code path that can start a transcoder at all.
 
@@ -92,27 +94,29 @@ shown below, so an empty file keeps direct playback and starts no transcoder:
 [transcode]
 enabled = false
 command = "/opt/homebrew/bin/ffmpeg" # optional path to a user-installed executable
-target_audio_codec = "aac"           # optional; for example "ac3" or "aac"
+target_audio_codec = "ac3"           # optional override; the default is "ac3"
 max_process_duration_seconds = 30
 ```
 
-`command` and `target_audio_codec` default to `None`. `enabled` defaults to `false`, and
-`max_process_duration_seconds` defaults to `30`. The section denies unknown fields and
+`command` defaults to `None`. `target_audio_codec` defaults to `"ac3"`. `enabled`
+defaults to `false`, and `max_process_duration_seconds` defaults to `30`. The section denies unknown fields and
 participates in ordinary typed configuration serialization and deserialization. The
 runner in `crates/phairdlna-core/src/transcode.rs` starts the configured executable
 directly using a `&[&str]` argument list, never a shell. It checks cancellation and the
 wall-clock limit while waiting, and kills and reaps the child on either condition.
 Attempting a run while disabled or without a configured command returns a distinct,
 readable error; it does not start a child. A configured but unavailable executable also
-returns a spawn error. The runner does not yet construct FFmpeg arguments from these
-fields or connect its output to HTTP delivery.
+returns a spawn error. For the M5 audio-remux path, `build_audio_remux_args` creates the
+separate FFmpeg-style argv entries and the daemon pipes the process stdout into the HTTP
+body. The request header is `X-PhairDLNA-Transcode: audio-remux`; byte-range headers are
+ignored for that explicitly selected remux response, which returns status 200 without
+range or content-length claims.
 
 - **No shipped transcoder.** The project ships **no FFmpeg** and links no GPL code (DEPENDENCY-LICENSE-REVIEW §1 rule 7; security-landscape §9.3). The
   only acceptable shape is: *a user-supplied external binary, invoked out of process with an argument array, never a shell.* The server does not
   download it, does not install it, does not verify its licence and does not ship it in a release artefact.
-- **Invocation.** The configuration names the program path and an argument *template* with fixed placeholders for the input path, the output
-  destination and the target format. The server substitutes arguments as separate `argv` entries — never a shell string — and the placeholder values
-  are quoted by the operating system, not by us. A file name containing a space, a quote or a semicolon is one argument, always.
+- **Invocation.** The configuration names the executable path. The audio-remux argument
+  vector carries input path and codec as separate argv entries; no shell is started.
 - **Output.** [DESIGN] Two output shapes are possible and the choice matters for seeking: a **pipe** (the transcoder writes to the HTTP response as it
   runs — cheap, but the output is not seekable) or a **cached file** (the transcoder writes into the bounded on-disk cache — costs disk, but the
   result is seekable and can be reused). Because `INT-079` permits `DLNA.ORG_OP=01` (byte-range seeking advertised) **only** when seeking is actually
@@ -197,24 +201,27 @@ No transcoding failure may crash the server, corrupt the catalogue or alter a so
 
 ## 10. Acceptance criteria and traceability
 
-All criteria below are *planned*; no test file exists yet, and they are **not binding before M5**.
+The criteria below describe the full F-17 scope. DEC-086 makes the explicit audio-remux
+slice binding for M5; broader criteria remain deferred. Automated evidence currently
+covers argument formation and direct argv behavior in `transcode::tests`; HTTP child
+streaming and real-device interoperability still need dedicated acceptance coverage.
 
 **AC-01** — *Given* the shipped default configuration, *when* a client plays a file whose format the client cannot handle, *then* the server serves
 the original bytes, no external program is started, the process-spawn counter stays at zero and the file is reported as incompatible. Requirements:
 FUN-047, FUN-049, FUN-040 · Verification: automated test · Planned location: `crates/phairdlna-core/tests/transcode_policy.rs`
 
-**AC-02** — *Given* a configuration that enables transcoding but names no target format, *when* the configuration is validated, *then* start-up aborts
-with a message naming the field, the file and the accepted values, and no transcoder is started. Requirements: FUN-047, CFG-002 · Verification:
-automated test · Planned location: `crates/phairdlna-cli/tests/cli_config.rs`
+**AC-02** — *Given* a configuration that enables transcoding without overriding `target_audio_codec`, *when* an audio-remux request is made,
+*then* the daemon uses `ac3` as the output codec. Requirements: FUN-047 · Verification: automated test · Planned location:
+`crates/phairdlna-core/src/transcode/tests.rs`
 
-**AC-03** — *Given* transcoding enabled with a target format, *when* a file matching a user-written rule is requested, *then* the configured external
-program is started with the input path, the output destination and the target format as **separate arguments**, and the response body is the program's
-output. Requirements: FUN-047, FUN-048 · Verification: automated test with a stub program · Planned location:
-`crates/phairdlna-core/tests/transcode_policy.rs`
+**AC-03** — *Given* transcoding enabled and an external command configured, *when* a media request carries
+`X-PhairDLNA-Transcode: audio-remux`, *then* the daemon streams Matroska output from the child with copied video and the configured audio codec.
+Requirements: FUN-047, FUN-048 · Verification: automated test with a stub program · Planned location:
+`crates/phairdlna-cli/src/serve/transcode_stream.rs`
 
 **AC-04** — *Given* a file name containing a space, a quote and a semicolon, *when* it is transcoded, *then* the program receives it as exactly one
 argument and no shell is involved. Requirements: FUN-048, SEC-005 · Verification: negative test · Planned location:
-`crates/phairdlna-core/tests/transcode_policy.rs`
+`crates/phairdlna-core/src/transcode/tests.rs`
 
 **AC-05** — *Given* transcoding enabled, *when* more jobs arrive than the queue bound allows, *then* the excess requests are refused with a clear
 error, the queue depth never exceeds its bound and the server keeps answering browse requests. Requirements: FUN-048, RES-002 · Verification:
@@ -246,11 +253,13 @@ advisory gate · Planned location: `scripts/quality-gates.sh`
 
 ## 11. Test strategy and dependencies
 
-**Planned test locations** (none of these files exists yet):
+**Test locations:** argument formation and direct-argv tests currently live in the core
+module; broader policy and budget coverage remains planned.
 
 | Purpose | Planned path |
 | --- | --- |
-| Opt-in policy, incompatible reporting, argument array | `crates/phairdlna-core/tests/transcode_policy.rs` |
+| Argument formation, direct argv, basic timeout and cancellation | `crates/phairdlna-core/src/transcode/tests.rs` |
+| Opt-in policy and incompatible reporting | `crates/phairdlna-core/tests/transcode_policy.rs` |
 | Queue bound, resource budget, cancellation | `crates/phairdlna-core/tests/transcode_budget.rs` |
 | Configuration validation for the opt-in | `crates/phairdlna-cli/tests/cli_config.rs` |
 | Protocol information with and without transcoding | `crates/phairdlna-core/tests/connection_manager.rs` |
@@ -272,9 +281,9 @@ and the release-artefact check), and the scheduler of RES-001.
    line and on optional GPL parts being disabled (security-landscape §9.3). *Proposed decision, not in the baseline:* the project documents the
    **command-template mechanism** and leaves the choice of program to the user, with a note in the documentation that the user is responsible for the
    licence of the program they run. *Closes when:* the owner decides whether a "known-good programs" page is acceptable.
-2. **[OPEN] Pipe or cached output.** A pipe is cheap but not seekable; a cached file costs disk but can be sought and reused. `INT-079` makes the
-   consequence visible to clients. *Proposed decision, not in the baseline:* cached file by default, pipe available for users who prefer to spend no
-   disk. *Closes when:* the owner picks one and the configuration reference carries it.
+2. **[CLOSED by DEC-086] Pipe or cached output.** The M5 audio-remux path uses a live
+   pipe. The response is not seekable, carries no content length, and does not advertise
+   byte-range support.
 3. **[OPEN] How a "user-written rule" selects a file.** `FUN-049` forbids a silent fallback but permits an explicit rule; the baseline does not say
    what a rule matches on. *Proposed reading, used here:* a rule names a source container/codec, a target format and an optional client profile; a
    file that matches no rule is reported as incompatible. *Closes when:* the owner fixes the rule shape in the configuration reference.

@@ -3,6 +3,16 @@
 Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-29
 Owner role: Lead / Project Manager
 
+> **M5 F-17 audio-remux implementation (2026-11-30, DEC-086).** The daemon now accepts
+> `X-PhairDLNA-Transcode: audio-remux` when `[transcode] enabled = true`, starts the
+> user-configured executable directly, and streams Matroska stdout with copied video
+> and audio encoded as `ac3` by default. The configured wall-clock timeout and HTTP
+> body cancellation path are implemented. Core unit coverage and CLI compilation pass;
+> the full workspace test run is blocked by sandbox-denied loopback binds, and three
+> core FSEvent watcher tests cannot start under this sandbox. Queue/CPU/memory budgets,
+> output protocol advertisement, independent client interoperability and device trials
+> remain open; M5 is not complete.
+
 > **Responsive macOS overview and settings toggle (2026-11-29).** DEC-082 records the
 > wide two-column default, responsive single-column fallback and a localized button that
 > reveals the editable server-name and port fields only when requested. Descriptive

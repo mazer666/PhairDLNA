@@ -57,7 +57,8 @@
 | `crates/phairdlna-core/tests/browse_pagination_scale.rs` | Acceptance tests for sublinear browse pagination scaling and bounded page materialization (`PERF-009`) | F-05, F-08 |
 | `crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs` | Acceptance tests for bounded scheduler shutdown timeout under blocked worker mount operations (`RES-009`, `OPS-008`) | F-13, F-18 |
 | `crates/phairdlna-core/src/media/` | The pictures and container probing of the library — the discovery of the artwork of a media file (`artwork/`), the pictures that are embedded in it (`id3/`, `mp4/`), container duration/resolution/bitrate probing (`probe.rs`), the images that lie next to it (`sidecar.rs`), the thumbnail of a photo (`thumbnail.rs`) and the disposable cache of the pictures that were produced (`cache.rs`) | F-09, F-10 |
-| `crates/phairdlna-core/src/transcode.rs`, `crates/phairdlna-core/src/transcode/` | The opt-in external transcoder process runner, direct argv invocation, wall-clock timeout, cancellation and focused tests; it does not yet connect jobs to media delivery | F-17, FUN-047 … FUN-049 |
+| `crates/phairdlna-core/src/transcode.rs`, `crates/phairdlna-core/src/transcode/` | The opt-in external transcoder process runner, direct argv invocation, audio-remux argument builder, wall-clock timeout, cancellation and focused tests | F-17, FUN-047 … FUN-049 |
+| `crates/phairdlna-cli/src/serve/media_remux.rs`, `crates/phairdlna-cli/src/serve/transcode_stream.rs` | Explicit live remux response assembly, bounded stdout delivery, timeout and child cancellation on client disconnect | F-17, DEC-086 |
 | `crates/phairdlna-core/tests/catalogue_metadata.rs` | Acceptance tests for pure-Rust container metadata probing without external tools (`FUN-012`) | F-09 |
 | `crates/phairdlna-core/src/profile.rs` | Client compatibility profiles, declarative quirk mitigation and evidence gate | F-07 |
 | `crates/phairdlna-core/tests/client_profiles.rs` | Acceptance tests for client compatibility profiles, evidence gate, and disable switch | F-07 |
@@ -103,6 +104,9 @@
 | `crates/phairdlna-cli/src/serve/admin.rs` | The wiring of the administration surface — the view of the daemon that the surface asks | F-14 |
 | `crates/phairdlna-cli/src/serve/lifecycle.rs` | The daemon lifecycle controller and local timeline event recorder | F-13 |
 | `crates/phairdlna-cli/src/serve/resources.rs` | The scheduler of the daemon — the classes of the work, the hints about the machine and the place of a transfer | F-18 |
+| `crates/phairdlna-cli/src/serve/media_route.rs` | Media request selection and response orchestration, including explicit live audio-remux selection | F-06, F-17 |
+| `crates/phairdlna-cli/src/serve/media_file.rs` | Direct file streaming, byte-range response and stream lifetime guards | F-06 |
+| `crates/phairdlna-cli/src/serve/artwork_route.rs` | Artwork response, disposable cache lookup and thumbnail production | F-10 |
 | `crates/phairdlna-cli/src/serve/index.rs` | The index of the catalogue in the daemon — the opening of the file, the catalogue that is read out of it and the warnings that belong to the server | F-09 |
 | `crates/phairdlna-cli/src/service/` | The background service commands (install, uninstall, start, stop, status), layout, managers, and systemd readiness notification | F-13 |
 | `crates/phairdlna-cli/src/main.rs` | The argument parsing and the exit code | F-13 |

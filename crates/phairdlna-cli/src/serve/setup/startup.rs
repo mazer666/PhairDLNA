@@ -338,6 +338,7 @@ fn build_server_context(
         transfers,
         resources: prepared.resources.clone(),
         profiles,
+        transcode: config.transcode.clone(),
     });
     Ok((context, limits))
 }

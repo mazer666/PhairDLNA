@@ -25,11 +25,12 @@ use phairdlna_core::upnp::Dispatcher;
 use phairdlna_core::upnp::ServiceSpec;
 use tower_http::timeout::TimeoutLayer;
 
+use super::artwork_route::artwork;
 use super::guard::{self, Guard};
 use super::library::Library;
 use super::log::Logger;
 use super::media::MediaLibrary;
-use super::media_route::{artwork, media};
+use super::media_route::media;
 use super::pictures::Pictures;
 use super::resources::Resources;
 use super::source_offer::source_offer;
@@ -57,6 +58,8 @@ pub struct ServerContext {
     pub resources: Resources,
     /// Client compatibility profile registry (F-07, INT-100..INT-104).
     pub profiles: ProfileStore,
+    /// User-selected external transcoder settings, kept for media delivery.
+    pub transcode: phairdlna_core::config::TranscodeSection,
 }
 
 /// The content type of an XML answer.

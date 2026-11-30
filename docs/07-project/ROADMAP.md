@@ -180,18 +180,24 @@ high finding.
 
 ---
 
-## 7. M5 — Optional transcoding (deferred)
+## 7. M5 — Optional transcoding (DEC-086 slice in implementation)
 
 **Goal:** format conversion for the files a client cannot play — explicitly, never by
 surprise.
 
-**Entry condition:** the user has explicitly enabled transcoding and selected a
-target format. No transcoding happens because the server "thought it would help".
+**Entry condition:** the user explicitly enables transcoding and requests the remux
+through `X-PhairDLNA-Transcode: audio-remux`; audio defaults to `ac3`. No conversion
+happens because the server "thought it would help".
 
 **Exit criteria:** a bounded, cancellable, isolated transcoding path; a per-stream
 resource budget; a documented licence position (no FFmpeg shipped; a user-supplied
 external binary only); and evidence that direct play is unaffected when transcoding is
 off.
+
+**DEC-086 progress:** explicit live audio remuxing is implemented with a configured
+wall-clock timeout and disconnect cancellation. CPU/memory limits, transcode queue,
+compatibility selection, protocol advertisement and physical-device verification remain
+open; this slice does not close M5.
 
 ---
 
