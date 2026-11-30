@@ -5,6 +5,34 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.59] - 2026-11-30
+
+Owner-directed alpha publication resolving DLNA media forward/rewind seek negotiation
+on LG webOS Smart TVs and establishing the foundation for optional external transcoding
+per F-17 / ADR-0009.
+
+### Added
+
+- **DLNA Media Byte-Seek Headers (LG TV Trick Play Fix):**
+  Populated verified DLNA content features (`DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=...`)
+  on media responses in `phairdlna-cli` / `phairdlna-core`. This enables native forward and
+  rewind seeking on LG webOS Smart TVs and conforming DLNA digital media renderers.
+- **F-17 Optional Transcoding Architecture Foundation:**
+  Added the `[transcode]` configuration section (disabled by default) and an isolated,
+  out-of-process runner (`crates/phairdlna-core/src/transcode.rs`) that safely executes
+  user-supplied external binaries with direct `argv` arrays (never `sh -c`), timeouts,
+  child process reaping and clean cancellation.
+- Automated core and CLI integration tests for DLNA seek response headers and transcode process
+  isolation.
+
+### Known limitations
+
+- Incompatible audio codecs on renderers without licensing (such as DTS/DTS-HD on newer LG webOS
+  models) require either direct transcoding pipe delivery or remuxing into AC-3/AAC; full on-the-fly
+  stream piping remains deferred to M5.
+- Soak, broad multi-vendor interoperability and remaining project release gates stay open;
+  see `docs/07-project/RELEASE-BLOCKERS.md`.
+
 ## [0.1.0-alpha.58] - 2026-11-29
 
 Owner-directed alpha publication with a guided macOS expert-settings editor. The app

@@ -130,6 +130,7 @@ header and answer `200` with the full representation. [SPEC] RFC 9110 §13.1.5 (
 
 **INT-096** — The media server shall emit the DLNA response headers `transferMode.dlna.org` and
 `contentFeatures.dlna.org` on media responses, and shall answer `406` when the client requests a transfer mode the server does not support for that content. [OBSERVED] MiniDLNA emits both and answers `406` for `Streaming` on an image (standards §5.2).
+When the response is the original file and byte ranges are supported, `contentFeatures.dlna.org` shall include `DLNA.ORG_OP=01`, `DLNA.ORG_CI=0` and the byte-seek flag; `DLNA.ORG_PN` is included only when the server has evidence for that profile (INT-079).
 
 **INT-097** — The media server shall answer a request carrying `getcontentFeatures.dlna.org: 1` with the `contentFeatures.dlna.org` header and shall reject any other value of that header with `400`. [OBSERVED] MiniDLNA treats any value but `1` as invalid (§8.8 N6).
 

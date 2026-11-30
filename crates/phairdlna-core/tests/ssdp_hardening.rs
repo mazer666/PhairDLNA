@@ -356,10 +356,12 @@ fn the_server_runs_no_process_at_all() {
     }
 
     // Allow runner.rs in phairdlna-cli/src/service and service_control.rs in phairdlna-mac
-    // which control launchctl/systemctl per F-13 / LIFE-001 / MB-008.
+    // which control launchctl/systemctl per F-13 / LIFE-001 / MB-008, as well as the opt-in
+    // out-of-process transcode runner in phairdlna-core/src/transcode.rs per F-17 / FUN-048.
     offenders.retain(|item| {
         !item.contains("phairdlna-cli/src/service/runner.rs")
             && !item.contains("phairdlna-mac/src/platform/service_control.rs")
+            && !item.contains("phairdlna-core/src/transcode.rs")
     });
 
     assert!(

@@ -11,6 +11,7 @@
 use std::path::{Path, PathBuf};
 
 use phairdlna_core::catalogue::{ContentItem, ContentSource, MediaKind};
+use phairdlna_core::didl::{DlnaFlags, ProtocolPolicy};
 use phairdlna_core::http::source::{ContentKind, MediaObject, MediaSource};
 
 use super::library::Library;
@@ -82,6 +83,13 @@ fn media_object(item: &ContentItem) -> MediaObject {
         content_type_of(item),
         content_kind(item.kind),
     );
+    // Files are served directly and the HTTP delivery path supports byte ranges,
+    // so advertise only that verified DLNA capability (INT-079).
+    if let Some(protocol_info) = ProtocolPolicy::dlna(true, DlnaFlags::BYTE_BASED_SEEK)
+        .protocol_info(&object.mime_type, None)
+    {
+        object.content_features = protocol_info.additional_info;
+    }
     object.validator = item.metadata.date.clone();
     object
 }

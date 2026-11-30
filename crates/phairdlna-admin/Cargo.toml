@@ -1,6 +1,6 @@
 [package]
 name = "phairdlna-admin"
-version = "0.1.0-alpha.58"
+version = "0.1.0-alpha.59"
 description = "The optional loopback-only administration surface of PhairDLNA."
 edition.workspace = true
 rust-version.workspace = true

@@ -1,0 +1,161 @@
+//! Runs an explicitly configured transcoder as an isolated child process.
+//!
+//! What: starts a configured executable with a discrete argument list and
+//!      enforces a wall-clock limit and cancellation.
+//! Why: a user-installed media tool must not be interpreted by a shell or left
+//!      running after its transfer is abandoned.
+//! Example: construct [`TranscodeRunner`] from `Config::transcode`, call
+//!      [`TranscodeRunner::spawn`] with `&["-i", input]`, then [`TranscodeChild::wait`].
+
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use crate::config::TranscodeSection;
+
+/// A clear reason that a requested transcode could not be run.
+#[derive(Debug)]
+pub enum TranscodeError {
+    /// Transcoding was not explicitly enabled.
+    Disabled,
+    /// Transcoding was enabled but no executable path was configured.
+    MissingCommand,
+    /// The configured executable could not be started.
+    Spawn(std::io::Error),
+    /// The child exceeded its configured wall-clock duration and was killed.
+    TimedOut,
+    /// The caller cancelled the job and the child was killed.
+    Cancelled,
+    /// The child exited unsuccessfully.
+    Failed(ExitStatus),
+    /// Waiting for or terminating the child failed.
+    Process(std::io::Error),
+}
+
+impl std::fmt::Display for TranscodeError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Disabled => {
+                formatter.write_str("transcoding is disabled; direct play is retained")
+            }
+            Self::MissingCommand => formatter.write_str(
+                "transcoding is enabled but no command is configured; file is incompatible",
+            ),
+            Self::Spawn(error) => write!(
+                formatter,
+                "could not start the configured transcoder: {error}"
+            ),
+            Self::TimedOut => {
+                formatter.write_str("transcoder exceeded its time limit and was terminated")
+            }
+            Self::Cancelled => {
+                formatter.write_str("transcode was cancelled and its child was terminated")
+            }
+            Self::Failed(status) => write!(formatter, "transcoder exited unsuccessfully: {status}"),
+            Self::Process(error) => write!(
+                formatter,
+                "could not manage the transcoder process: {error}"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for TranscodeError {}
+
+/// Starts the executable configured for optional transcoding.
+#[derive(Debug, Clone)]
+pub struct TranscodeRunner {
+    enabled: bool,
+    command: Option<String>,
+    timeout: Duration,
+}
+
+impl From<&TranscodeSection> for TranscodeRunner {
+    fn from(section: &TranscodeSection) -> Self {
+        Self {
+            enabled: section.enabled,
+            command: section.command.clone(),
+            timeout: Duration::from_secs(section.max_process_duration_seconds),
+        }
+    }
+}
+
+impl TranscodeRunner {
+    /// Creates a runner from the typed transcode configuration.
+    pub fn new(section: &TranscodeSection) -> Self {
+        Self::from(section)
+    }
+
+    /// Starts the configured executable with each argument passed separately.
+    ///
+    /// No shell is started. If transcoding is disabled or no executable is
+    /// configured, this returns an explicit error and starts no child.
+    pub fn spawn(&self, args: &[&str]) -> Result<TranscodeChild, TranscodeError> {
+        if !self.enabled {
+            return Err(TranscodeError::Disabled);
+        }
+        let command = self
+            .command
+            .as_deref()
+            .ok_or(TranscodeError::MissingCommand)?;
+        let mut process = Command::new(command);
+        process
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        let child = process.spawn().map_err(TranscodeError::Spawn)?;
+        Ok(TranscodeChild {
+            child,
+            timeout: self.timeout,
+        })
+    }
+}
+
+/// A running transcoder process that must be waited on or cancelled.
+#[derive(Debug)]
+pub struct TranscodeChild {
+    child: Child,
+    timeout: Duration,
+}
+
+impl TranscodeChild {
+    /// Waits for the child, checking cancellation and the configured time limit.
+    pub fn wait(mut self, cancelled: &AtomicBool) -> Result<ExitStatus, TranscodeError> {
+        let started = Instant::now();
+        loop {
+            if cancelled.load(Ordering::Acquire) {
+                return self.terminate(TranscodeError::Cancelled);
+            }
+            if started.elapsed() >= self.timeout {
+                return self.terminate(TranscodeError::TimedOut);
+            }
+            match self.child.try_wait().map_err(TranscodeError::Process)? {
+                Some(status) if status.success() => return Ok(status),
+                Some(status) => return Err(TranscodeError::Failed(status)),
+                None => thread::sleep(Duration::from_millis(10)),
+            }
+        }
+    }
+
+    /// Kills and reaps the child immediately.
+    pub fn cancel(mut self) -> Result<(), TranscodeError> {
+        self.terminate(TranscodeError::Cancelled).map(|_| ())
+    }
+
+    fn terminate(&mut self, reason: TranscodeError) -> Result<ExitStatus, TranscodeError> {
+        match self.child.try_wait().map_err(TranscodeError::Process)? {
+            Some(_) => Err(reason),
+            None => {
+                self.child.kill().map_err(TranscodeError::Process)?;
+                self.child.wait().map_err(TranscodeError::Process)?;
+                Err(reason)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "transcode/tests.rs"]
+mod tests;

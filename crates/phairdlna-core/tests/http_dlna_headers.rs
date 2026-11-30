@@ -123,6 +123,26 @@ fn a_request_for_the_content_features_is_answered_with_them() {
     );
 }
 
+/// The response header carries the same truthful seek contract used by DLNA.
+#[test]
+fn byte_seek_content_features_are_sent_on_media_responses() {
+    let mut media = TestMedia::new();
+    media.with_features(
+        "a3f1",
+        "video/mp4",
+        ContentKind::Video,
+        1000,
+        "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=20000000000000000000000000000000",
+        None,
+    );
+    let response = evaluate(&request(Method::Get, "/media/a3f1"), &media);
+
+    assert_eq!(
+        response.headers.get(CONTENT_FEATURES),
+        Some("DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=20000000000000000000000000000000")
+    );
+}
+
 /// AC-09 — a request for the content features with another value is answered
 /// with `400`.
 #[test]

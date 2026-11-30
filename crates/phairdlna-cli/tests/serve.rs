@@ -144,6 +144,13 @@ fn a_media_file_is_served() {
         whole.header("content-length"),
         Some(FILM.len().to_string().as_str())
     );
+    let features = whole.header("contentfeatures.dlna.org");
+    assert!(
+        features
+            .is_some_and(|value| value.contains("DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=")),
+        "the response advertises supported byte seeking: {:?}",
+        features
+    );
 }
 
 /// The positive case: a byte range is answered with `206` and the slice.

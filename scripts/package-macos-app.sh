@@ -60,7 +60,25 @@ fi
 # Sign only after every bundle resource has been copied, then verify the final
 # bundle as produced by this packaging run.
 echo "=== Signing and Verifying Bundle ==="
-codesign --force --deep --sign - "${APP_PATH}"
+# Allow override via SIGN_IDENTITY, or auto-detect Apple Development / Developer ID, or fallback to ad-hoc (-)
+if [[ -z "${SIGN_IDENTITY:-}" ]]; then
+    # Auto-detect Developer ID Application or Apple Development if available
+    DETECTED_ID="$(security find-identity -v -p codesigning | grep -E "Developer ID Application|Apple Development" | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/' || true)"
+    if [[ -n "${DETECTED_ID}" ]]; then
+        SIGN_IDENTITY="${DETECTED_ID}"
+        echo "Auto-detected signing identity: ${SIGN_IDENTITY}"
+    else
+        SIGN_IDENTITY="-"
+        echo "No Apple signing identity found; falling back to ad-hoc signing (-)."
+    fi
+fi
+
+if [[ "${SIGN_IDENTITY}" == "-" ]]; then
+    codesign --force --deep --sign - "${APP_PATH}"
+else
+    # Hardened runtime is recommended / required for notarization and modern macOS
+    codesign --force --deep --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}"
+fi
 codesign --verify --deep --strict --verbose=2 "${APP_PATH}"
 
 echo "=== Verifying Bundle Structure ==="

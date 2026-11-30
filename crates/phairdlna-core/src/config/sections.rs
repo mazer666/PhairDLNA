@@ -220,6 +220,36 @@ pub struct LoggingSection {
     pub redact: bool,
 }
 
+/// The optional external media transcoder.
+///
+/// Transcoding is disabled by default, so an empty configuration never starts
+/// a child process. The configured command is executed directly, without a shell.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+#[serde(deny_unknown_fields)]
+pub struct TranscodeSection {
+    /// Whether a caller may start a transcoding job.
+    pub enabled: bool,
+    /// The path to the user-installed transcoder executable.
+    pub command: Option<String>,
+    /// The selected output audio codec, such as `ac3` or `aac`.
+    pub target_audio_codec: Option<String>,
+    /// Maximum wall-clock duration of one child process, in seconds.
+    pub max_process_duration_seconds: u64,
+}
+
+impl Default for TranscodeSection {
+    /// Safe direct-play defaults with no external process configured.
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            command: None,
+            target_audio_codec: None,
+            max_process_duration_seconds: 30,
+        }
+    }
+}
+
 /// The severity of a log record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

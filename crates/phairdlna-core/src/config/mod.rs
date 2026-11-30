@@ -36,6 +36,6 @@ pub use paths::{
 pub use schedule::{ScanSchedule, DEFAULT_SCAN_INTERVAL_SECS};
 pub use sections::{
     LibrarySection, LimitsSection, LogLevel, LoggingSection, MediaRoot, NetworkSection,
-    SecuritySection, ServerSection, SymlinkPolicy,
+    SecuritySection, ServerSection, SymlinkPolicy, TranscodeSection,
 };
 pub use validate::validate;

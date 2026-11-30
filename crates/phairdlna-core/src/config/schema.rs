@@ -175,6 +175,38 @@ fn expert_storage_settings() -> Vec<SettingDoc> {
             tooltip: "Keep enabled so exported logs never leak private folder structures or IP addresses.".to_owned(),
             default_value: "true".to_owned(),
         },
+        SettingDoc {
+            key: "transcode.enabled".to_owned(),
+            label: "Optional Audio Transcoding".to_owned(),
+            tier: SettingTier::Expert,
+            summary: "Allows explicitly requested audio transcoding through a local program.".to_owned(),
+            tooltip: "Off by default. Without an enabled setting and configured command, playback stays direct and transcode requests return an explicit error.".to_owned(),
+            default_value: "false".to_owned(),
+        },
+        SettingDoc {
+            key: "transcode.command".to_owned(),
+            label: "Transcoder Program".to_owned(),
+            tier: SettingTier::Expert,
+            summary: "Path to a user-installed transcoder executable.".to_owned(),
+            tooltip: "The executable is launched directly with separate arguments; no shell is involved.".to_owned(),
+            default_value: "None".to_owned(),
+        },
+        SettingDoc {
+            key: "transcode.target_audio_codec".to_owned(),
+            label: "Target Audio Codec".to_owned(),
+            tier: SettingTier::Expert,
+            summary: "Optional output codec selected for a transcoding request.".to_owned(),
+            tooltip: "Examples include ac3 and aac. The core runner does not choose a codec automatically.".to_owned(),
+            default_value: "None".to_owned(),
+        },
+        SettingDoc {
+            key: "transcode.max_process_duration_seconds".to_owned(),
+            label: "Transcoder Time Limit".to_owned(),
+            tier: SettingTier::Expert,
+            summary: "Maximum wall-clock runtime for one transcoding child process.".to_owned(),
+            tooltip: "A child that exceeds this limit is killed and reaped.".to_owned(),
+            default_value: "30".to_owned(),
+        },
     ]
 }
 
@@ -197,6 +229,7 @@ mod tests {
         assert!(!expert.is_empty(), "must have expert settings");
         assert!(standard.iter().any(|s| s.key == "server.device_name"));
         assert!(expert.iter().any(|s| s.key == "server.symlink_policy"));
+        assert!(expert.iter().any(|s| s.key == "transcode.enabled"));
     }
 
     #[test]

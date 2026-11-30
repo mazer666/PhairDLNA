@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use super::sections::{
     LibrarySection, LimitsSection, LogLevel, LoggingSection, NetworkSection, SecuritySection,
-    ServerSection, SymlinkPolicy,
+    ServerSection, SymlinkPolicy, TranscodeSection,
 };
 
 /// The schema version this build writes.
@@ -81,6 +81,10 @@ pub struct Config {
     /// The logging behaviour.
     #[serde(default)]
     pub logging: LoggingSection,
+
+    /// The optional external transcoder, disabled by default.
+    #[serde(default)]
+    pub transcode: TranscodeSection,
 }
 
 impl Default for Config {
@@ -99,6 +103,7 @@ impl Default for Config {
             limits: LimitsSection::default(),
             security: SecuritySection::default(),
             logging: LoggingSection::default(),
+            transcode: TranscodeSection::default(),
         }
     }
 }

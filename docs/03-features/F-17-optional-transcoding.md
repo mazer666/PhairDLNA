@@ -10,6 +10,14 @@ Requirements: FUN-047, FUN-048, FUN-049
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
 
+**Implementation status (2026-11-30):** The core now contains the F-17 configuration
+section and an isolated process-runner foundation. The runner handles explicit argv,
+disabled or missing-command errors, wall-clock timeout, cancellation and child reaping.
+This is a partial implementation of FUN-047/FUN-048 and the explicit-error foundation
+for FUN-049; it is not connected to media selection, output streaming, scheduling,
+queueing, OS resource limits, or client compatibility reporting. The complete feature
+remains deferred to M5.
+
 ## 1. Purpose and user story
 
 **Transcoding** means re-encoding a media file while the server streams it — changing its codec, its container or its resolution because a client
@@ -74,6 +82,30 @@ purpose, and every other file that the client cannot play is reported as incompa
 interface names the reason (UX-004). No automatic profile detection, no "helpful" fallback, no heuristic.
 
 ## 4. Technical requirements
+
+### Configuration and runner foundation
+
+The core configuration accepts this optional section; omitting it uses the defaults
+shown below, so an empty file keeps direct playback and starts no transcoder:
+
+```toml
+[transcode]
+enabled = false
+command = "/opt/homebrew/bin/ffmpeg" # optional path to a user-installed executable
+target_audio_codec = "aac"           # optional; for example "ac3" or "aac"
+max_process_duration_seconds = 30
+```
+
+`command` and `target_audio_codec` default to `None`. `enabled` defaults to `false`, and
+`max_process_duration_seconds` defaults to `30`. The section denies unknown fields and
+participates in ordinary typed configuration serialization and deserialization. The
+runner in `crates/phairdlna-core/src/transcode.rs` starts the configured executable
+directly using a `&[&str]` argument list, never a shell. It checks cancellation and the
+wall-clock limit while waiting, and kills and reaps the child on either condition.
+Attempting a run while disabled or without a configured command returns a distinct,
+readable error; it does not start a child. A configured but unavailable executable also
+returns a spawn error. The runner does not yet construct FFmpeg arguments from these
+fields or connect its output to HTTP delivery.
 
 - **No shipped transcoder.** The project ships **no FFmpeg** and links no GPL code (DEPENDENCY-LICENSE-REVIEW §1 rule 7; security-landscape §9.3). The
   only acceptable shape is: *a user-supplied external binary, invoked out of process with an argument array, never a shell.* The server does not

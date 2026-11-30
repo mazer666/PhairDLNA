@@ -35,6 +35,7 @@ pub mod scheduler;
 pub mod security;
 pub mod ssdp;
 pub mod time;
+pub mod transcode;
 pub mod upnp;
 pub mod xml;
 

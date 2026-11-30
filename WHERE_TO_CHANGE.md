@@ -57,6 +57,7 @@
 | `crates/phairdlna-core/tests/browse_pagination_scale.rs` | Acceptance tests for sublinear browse pagination scaling and bounded page materialization (`PERF-009`) | F-05, F-08 |
 | `crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs` | Acceptance tests for bounded scheduler shutdown timeout under blocked worker mount operations (`RES-009`, `OPS-008`) | F-13, F-18 |
 | `crates/phairdlna-core/src/media/` | The pictures and container probing of the library — the discovery of the artwork of a media file (`artwork/`), the pictures that are embedded in it (`id3/`, `mp4/`), container duration/resolution/bitrate probing (`probe.rs`), the images that lie next to it (`sidecar.rs`), the thumbnail of a photo (`thumbnail.rs`) and the disposable cache of the pictures that were produced (`cache.rs`) | F-09, F-10 |
+| `crates/phairdlna-core/src/transcode.rs`, `crates/phairdlna-core/src/transcode/` | The opt-in external transcoder process runner, direct argv invocation, wall-clock timeout, cancellation and focused tests; it does not yet connect jobs to media delivery | F-17, FUN-047 … FUN-049 |
 | `crates/phairdlna-core/tests/catalogue_metadata.rs` | Acceptance tests for pure-Rust container metadata probing without external tools (`FUN-012`) | F-09 |
 | `crates/phairdlna-core/src/profile.rs` | Client compatibility profiles, declarative quirk mitigation and evidence gate | F-07 |
 | `crates/phairdlna-core/tests/client_profiles.rs` | Acceptance tests for client compatibility profiles, evidence gate, and disable switch | F-07 |
@@ -93,7 +94,7 @@
 | `crates/phairdlna-core/tests/catalogue_recovery.rs` | The recovery of the index — the damaged file, the file of another schema and the rebuild | F-09 |
 | `crates/phairdlna-cli/tests/catalogue_index.rs` | The index of the running daemon — the write, the restart and the damaged index | F-09 |
 | `crates/phairdlna-cli/src/catalogue.rs` | The catalogue commands — the tree of the library and the document a client receives | F-08, F-09, F-13 |
-| `crates/phairdlna-cli/src/serve/` | The daemon — the start of the server, the HTTP routes, the discovery socket, the library and the watch of the drives, the media of the library, the body of a media answer, the cache of the pictures, the log, the signals and the transfers that run (`transfers.rs`) | F-01, F-02, F-03, F-04, F-06, F-08, F-10, F-13 |
+| `crates/phairdlna-cli/src/serve/` | The daemon — the start of the server, the HTTP routes, the discovery socket, the library and the watch of the drives, the media of the library (including truthful byte-seek DLNA response features), the body of a media answer, the cache of the pictures, the log, the signals and the transfers that run (`transfers.rs`) | F-01, F-02, F-03, F-04, F-06, F-08, F-10, F-13 |
 | `crates/phairdlna-cli/src/serve/limit.rs`, `crates/phairdlna-cli/src/serve/limit/tests.rs` | Shared connection-cap enforcement and per-read/per-write socket deadlines, with focused connection-budget tests | F-13, F-16 |
 | `crates/phairdlna-cli/src/serve/guard.rs`, `crates/phairdlna-cli/src/serve/guard/tests.rs` | Request admission rules and their private-helper tests: client access, host, framing and bounded transfers | F-13, F-16 |
 | `crates/phairdlna-cli/src/serve/source_offer.rs` | Unauthenticated AGPL Corresponding Source Offer endpoint handler (`OPS-016`, `SEC-070`) | F-14, F-16 |
