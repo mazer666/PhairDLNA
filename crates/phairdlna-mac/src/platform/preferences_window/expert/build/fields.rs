@@ -18,8 +18,8 @@ use crate::app::{ExpertField, ExpertFieldKind};
 use crate::platform::bridge::MenuTarget;
 use crate::text::Strings;
 
-const CARD_WIDTH: f64 = 620.0;
-const LEFT_WIDTH: f64 = 350.0;
+const CARD_WIDTH: f64 = 740.0;
+const LEFT_WIDTH: f64 = 390.0;
 
 pub(super) fn group_for(key: &str) -> Option<&'static str> {
     match key {
@@ -146,10 +146,7 @@ fn build_toggle(
     let toggle = NSButton::new(marker);
     toggle.setButtonType(NSButtonType::Switch);
     toggle.setTitle(&NSString::from_str(""));
-    toggle.setFrame(NSRect::new(
-        NSPoint::new(460.0, y),
-        NSSize::new(150.0, 24.0),
-    ));
+    toggle.setFrame(NSRect::new(NSPoint::new(698.0, y), NSSize::new(26.0, 24.0)));
     toggle.setState(if field.value == "true" {
         NSControlStateValueOn
     } else {
@@ -172,7 +169,7 @@ fn build_choice(
 ) -> (Editor, Vec<String>) {
     let popup = NSPopUpButton::new(marker);
     popup.setFrame(NSRect::new(
-        NSPoint::new(390.0, y),
+        NSPoint::new(504.0, y),
         NSSize::new(220.0, 26.0),
     ));
     let values = choices::add_choice_items(&popup, field, strings);
@@ -195,7 +192,7 @@ fn build_text_editor(
     } else {
         260.0
     };
-    let x = 610.0 - width;
+    let x = 724.0 - width;
     let input = NSTextField::textFieldWithString(&NSString::from_str(&field.value), marker);
     input.setFrame(NSRect::new(NSPoint::new(x, y), NSSize::new(width, 22.0)));
     input.setToolTip(Some(&NSString::from_str(help)));

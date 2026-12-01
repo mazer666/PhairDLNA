@@ -5,6 +5,17 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.63] - 2026-12-01
+
+Owner-directed alpha hotfix correcting macOS window geometry and status notice clearing:
+
+### Fixed
+
+- **Main Window 3-Zone Geometry:**
+  Hero and Shared Media Folders cards now span the full window width (`full_width`) instead of a single half-column, eliminating overlapping buttons and truncated labels, and stale connection error notices clear automatically when the server returns to `Running`.
+- **Preferences Window Geometry & Scroll Framing:**
+  Initialized explicit root frame dimensions (`808 × 554`) on all three tabs so the native tab bar, save button, and right-aligned controls stay inside the visible panel without clipping or overlap, and scrolled the Expert form cleanly to the top section on open.
+
 ## [0.1.0-alpha.62] - 2026-12-01
 
 Owner-directed alpha publication delivering a complete macOS UX/UI overhaul (DEC-087)

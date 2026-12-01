@@ -36,11 +36,14 @@ pub(super) struct GridLayout {
     pub col2_x: f64,
     pub col_width: f64,
     pub inner_width: f64,
+    pub full_width: f64,
+    pub full_inner_width: f64,
 }
 
 impl GridLayout {
     /// Computes the grid parameters for a given viewport width.
     pub(super) fn for_width(width: f64) -> Self {
+        let full_w = (width - 2.0 * MARGIN).max(300.0);
         if width >= TWO_COL_BREAKPOINT {
             let total_usable = (width - 2.0 * MARGIN - GAP).max(200.0);
             let col_w = (total_usable / 2.0).floor();
@@ -50,15 +53,18 @@ impl GridLayout {
                 col2_x: MARGIN + col_w + GAP,
                 col_width: col_w,
                 inner_width: col_w - 2.0 * PAD,
+                full_width: col_w * 2.0 + GAP,
+                full_inner_width: col_w * 2.0 + GAP - 2.0 * PAD,
             }
         } else {
-            let col_w = (width - 2.0 * MARGIN).max(300.0);
             Self {
                 is_two_col: false,
                 col1_x: MARGIN,
                 col2_x: MARGIN,
-                col_width: col_w,
-                inner_width: col_w - 2.0 * PAD,
+                col_width: full_w,
+                inner_width: full_w - 2.0 * PAD,
+                full_width: full_w,
+                full_inner_width: full_w - 2.0 * PAD,
             }
         }
     }

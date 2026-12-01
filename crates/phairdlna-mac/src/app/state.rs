@@ -50,8 +50,13 @@ impl App {
             snapshot.state = ServerState::Scanning;
         }
         self.snapshot = snapshot;
-        if matches!(before.state, ServerState::Stopped | ServerState::Refused)
-            && self.snapshot.state == ServerState::Running
+        if matches!(
+            before.state,
+            ServerState::Checking
+                | ServerState::Stopped
+                | ServerState::Refused
+                | ServerState::Unavailable
+        ) && self.snapshot.state == ServerState::Running
         {
             self.notice = None;
         }

@@ -27,6 +27,10 @@ pub fn build_about_tab(
     let tab = NSTabViewItem::new();
     tab.setLabel(&NSString::from_str(strings.text("prefs.tab_about")));
     let view = NSView::new(mtm);
+    view.setFrame(NSRect::new(
+        NSPoint::new(0.0, 0.0),
+        NSSize::new(808.0, 554.0),
+    ));
     view.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );

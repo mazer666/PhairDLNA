@@ -34,10 +34,10 @@ impl OverviewViews {
             .map(|view| view.contentView().bounds().size.width)
             .unwrap_or(600.0);
         let grid = GridLayout::for_width(width);
-        let heights = measure(self, grid.inner_width);
-        let folder_height = 96.0 + heights.folders;
+        let heights = measure(self, &grid);
+        let folder_height = 98.0 + heights.folders;
         let info_height = info_card_height(&heights);
-        let hero_height = 106.0
+        let hero_height = 112.0
             + if heights.notice > 0.0 {
                 heights.notice + 6.0
             } else {
@@ -102,21 +102,23 @@ fn configure_fonts(views: &OverviewViews) {
     }
 }
 
-fn measure(views: &OverviewViews, width: f64) -> Heights {
+fn measure(views: &OverviewViews, grid: &GridLayout) -> Heights {
     let notice = views.notice.stringValue().to_string();
+    let full_w = grid.full_inner_width;
+    let col_w = grid.inner_width;
     Heights {
-        folders: height(&views.folders, width, BODY_SIZE),
-        connection: height(&views.connection, width, BODY_SIZE),
-        activity: height(&views.activity, width, BODY_SIZE),
+        folders: height(&views.folders, full_w, BODY_SIZE),
+        connection: height(&views.connection, col_w, BODY_SIZE),
+        activity: height(&views.activity, col_w, BODY_SIZE),
         notice: if notice.is_empty() {
             0.0
         } else {
-            wrapped_lines(&notice, GUIDANCE_SIZE, width) as f64 * 17.0
+            wrapped_lines(&notice, GUIDANCE_SIZE, full_w) as f64 * 17.0
         },
         read_only: wrapped_lines(
             &views.read_only.stringValue().to_string(),
             GUIDANCE_SIZE,
-            width,
+            col_w,
         ) as f64
             * 17.0,
     }

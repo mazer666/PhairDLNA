@@ -26,6 +26,10 @@ pub(super) fn build(
     let tab = NSTabViewItem::new();
     tab.setLabel(&NSString::from_str(strings.text("prefs.tab_general")));
     let root = NSView::new(marker);
+    root.setFrame(NSRect::new(
+        NSPoint::new(0.0, 0.0),
+        NSSize::new(808.0, 554.0),
+    ));
     root.setAutoresizingMask(
         objc2_app_kit::NSAutoresizingMaskOptions::ViewWidthSizable
             | objc2_app_kit::NSAutoresizingMaskOptions::ViewHeightSizable,

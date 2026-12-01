@@ -21,9 +21,9 @@ use crate::text::Strings;
 mod choices;
 mod fields;
 
-const DOCUMENT_WIDTH: f64 = 620.0;
+const DOCUMENT_WIDTH: f64 = 740.0;
 const SCROLL_Y: f64 = 56.0;
-const SCROLL_HEIGHT: f64 = 466.0;
+const SCROLL_HEIGHT: f64 = 446.0;
 
 /// Builds the editable expert settings tab.
 pub(crate) fn build_expert_tab(
@@ -35,6 +35,10 @@ pub(crate) fn build_expert_tab(
     let tab = NSTabViewItem::new();
     tab.setLabel(&NSString::from_str(strings.text("prefs.tab_expert")));
     let root = NSView::new(mtm);
+    root.setFrame(NSRect::new(
+        NSPoint::new(0.0, 0.0),
+        NSSize::new(808.0, 554.0),
+    ));
     root.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );
@@ -59,8 +63,8 @@ fn add_intro(root: &NSView, mtm: MainThreadMarker, strings: &Strings) {
         mtm,
     );
     intro.setFrame(NSRect::new(
-        NSPoint::new(18.0, 540.0),
-        NSSize::new(790.0, 30.0),
+        NSPoint::new(16.0, 512.0),
+        NSSize::new(776.0, 30.0),
     ));
     intro.setFont(Some(&NSFont::systemFontOfSize(13.0)));
     intro.setAutoresizingMask(
@@ -79,8 +83,8 @@ fn add_scrolling_fields(
 ) -> Vec<Input> {
     let scroll = NSScrollView::new(mtm);
     scroll.setFrame(NSRect::new(
-        NSPoint::new(14.0, SCROLL_Y),
-        NSSize::new(800.0, SCROLL_HEIGHT),
+        NSPoint::new(16.0, SCROLL_Y),
+        NSSize::new(776.0, SCROLL_HEIGHT),
     ));
     scroll.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
@@ -97,7 +101,7 @@ fn add_scrolling_fields(
     scroll.setDocumentView(Some(&document));
     scroll
         .contentView()
-        .scrollToPoint(NSPoint::new(0.0, height));
+        .scrollToPoint(NSPoint::new(0.0, (height - SCROLL_HEIGHT).max(0.0)));
     scroll.reflectScrolledClipView(&scroll.contentView());
     root.addSubview(&scroll);
     inputs
@@ -112,8 +116,8 @@ fn add_save_controls(
     let save = NSButton::new(mtm);
     save.setTitle(&NSString::from_str(strings.text("prefs.expert_save")));
     save.setFrame(NSRect::new(
-        NSPoint::new(650.0, 10.0),
-        NSSize::new(160.0, 30.0),
+        NSPoint::new(612.0, 12.0),
+        NSSize::new(180.0, 30.0),
     ));
     save.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewMinXMargin | NSAutoresizingMaskOptions::ViewMaxYMargin,
@@ -125,8 +129,8 @@ fn add_save_controls(
         mtm,
     );
     status.setFrame(NSRect::new(
-        NSPoint::new(18.0, 4.0),
-        NSSize::new(620.0, 42.0),
+        NSPoint::new(16.0, 6.0),
+        NSSize::new(580.0, 40.0),
     ));
     status.setFont(Some(&NSFont::systemFontOfSize(11.0)));
     status.setLineBreakMode(objc2_app_kit::NSLineBreakMode::ByWordWrapping);

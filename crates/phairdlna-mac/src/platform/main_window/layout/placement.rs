@@ -12,7 +12,7 @@ use super::OverviewViews;
 
 /// Places the full-width hero card and its three direct actions.
 pub(super) fn place_hero(views: &OverviewViews, h: &Heights, grid: &GridLayout, top: f64) -> f64 {
-    let height = 106.0
+    let height = 112.0
         + if h.notice > 0.0 {
             h.notice + TIGHT_GAP
         } else {
@@ -20,39 +20,43 @@ pub(super) fn place_hero(views: &OverviewViews, h: &Heights, grid: &GridLayout, 
         };
     views
         .status_card
-        .setFrame(frame(grid.col1_x, top - height, grid.col_width, height));
+        .setFrame(frame(grid.col1_x, top - height, grid.full_width, height));
     let left = grid.col1_x + PAD;
-    let button_width = 112.0;
     let button_gap = 8.0;
-    let action_width = button_width * 3.0 + button_gap * 2.0;
-    let action_x = grid.col1_x + grid.col_width - PAD - action_width;
-    views.controls.toggle.setFrame(frame(
-        action_x,
-        top - PAD - BUTTON_HEIGHT,
-        button_width,
-        BUTTON_HEIGHT,
-    ));
+    let toggle_w = 136.0;
+    let rescan_w = 126.0;
+    let settings_w = 138.0;
+    let action_width = toggle_w + rescan_w + settings_w + button_gap * 2.0;
+    let action_x = grid.col1_x + grid.full_width - PAD - action_width;
+    let btn_y = top - PAD - BUTTON_HEIGHT;
+    views
+        .controls
+        .toggle
+        .setFrame(frame(action_x, btn_y, toggle_w, BUTTON_HEIGHT));
     views.rescan_button.setFrame(frame(
-        action_x + button_width + button_gap,
-        top - PAD - BUTTON_HEIGHT,
-        button_width,
+        action_x + toggle_w + button_gap,
+        btn_y,
+        rescan_w,
         BUTTON_HEIGHT,
     ));
     views.settings_button.setFrame(frame(
-        action_x + 2.0 * (button_width + button_gap),
-        top - PAD - BUTTON_HEIGHT,
-        button_width,
+        action_x + toggle_w + rescan_w + button_gap * 2.0,
+        btn_y,
+        settings_w,
         BUTTON_HEIGHT,
     ));
-    let text_width = (action_x - left - 12.0).max(200.0);
+    let text_width = (action_x - left - 16.0).max(200.0);
     let mut cursor = top - PAD;
-    place(&views.heading, left, text_width, 28.0, &mut cursor, 2.0);
-    place(&views.status, left, text_width, 22.0, &mut cursor, 2.0);
+    place(&views.heading, left, text_width, 28.0, &mut cursor, 4.0);
+    place(&views.status, left, text_width, 22.0, &mut cursor, 4.0);
     place(&views.library, left, text_width, 20.0, &mut cursor, 0.0);
     if h.notice > 0.0 {
-        views
-            .notice
-            .setFrame(frame(left, top - height + PAD, grid.inner_width, h.notice));
+        views.notice.setFrame(frame(
+            left,
+            top - height + PAD,
+            grid.full_inner_width,
+            h.notice,
+        ));
     }
     top - height - GAP
 }
@@ -64,56 +68,58 @@ pub(super) fn place_folders(
     grid: &GridLayout,
     top: f64,
 ) -> f64 {
-    let height = 96.0 + h.folders;
+    let height = 98.0 + h.folders;
     views
         .folders_card
-        .setFrame(frame(grid.col1_x, top - height, grid.col_width, height));
+        .setFrame(frame(grid.col1_x, top - height, grid.full_width, height));
     let x = grid.col1_x + PAD;
-    let right = x + grid.inner_width;
+    let right = x + grid.full_inner_width;
     let mut cursor = top - PAD;
-    let title_width = grid.inner_width - 140.0;
+    let add_w = 175.0;
+    let title_width = (grid.full_inner_width - add_w - 12.0).max(160.0);
     place(
         &views.folders_heading,
         x,
         title_width,
-        22.0,
+        24.0,
         &mut cursor,
         TIGHT_GAP,
     );
     views.add_folders.setFrame(frame(
-        right - 140.0,
-        top - PAD - BUTTON_HEIGHT,
-        140.0,
+        right - add_w,
+        top - PAD - BUTTON_HEIGHT + 4.0,
+        add_w,
         BUTTON_HEIGHT,
     ));
     place(
         &views.folders,
         x,
-        grid.inner_width,
+        grid.full_inner_width,
         h.folders,
         &mut cursor,
         TIGHT_GAP,
     );
-    let picker_width = (grid.inner_width * 0.48).max(150.0);
+    let action_gap = 8.0;
+    let reveal_w = 165.0;
+    let remove_w = 165.0;
+    let picker_width = (grid.full_inner_width - reveal_w - remove_w - action_gap * 2.0).max(180.0);
     views.controls.folder_picker.setFrame(frame(
         x,
         cursor - PICKER_HEIGHT,
         picker_width,
         PICKER_HEIGHT,
     ));
-    let action_gap = 8.0;
-    let action_width = ((grid.inner_width - picker_width - action_gap) / 2.0).max(100.0);
     let action_x = x + picker_width + action_gap;
     views.controls.reveal_folder.setFrame(frame(
         action_x,
-        cursor - BUTTON_HEIGHT,
-        action_width,
+        cursor - BUTTON_HEIGHT + 2.0,
+        reveal_w,
         BUTTON_HEIGHT,
     ));
     views.controls.remove_folder.setFrame(frame(
-        action_x + action_width + action_gap,
-        cursor - BUTTON_HEIGHT,
-        action_width,
+        action_x + reveal_w + action_gap,
+        cursor - BUTTON_HEIGHT + 2.0,
+        remove_w,
         BUTTON_HEIGHT,
     ));
     top - height - GAP
