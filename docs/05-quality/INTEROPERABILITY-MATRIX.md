@@ -46,7 +46,7 @@ ceiling.
 | PC-11 | `GetSearchCapabilities` and `GetSortCapabilities` return only implemented capabilities | `INT-035`, `INT-049` | Automated fixture |
 | PC-12 | No non-standard ContentDirectory action is advertised | `INT-048` | Automated fixture |
 | PC-13 | `GetProtocolInfo` lists only MIME types the server can serve | `INT-050`, `INT-051` | Automated fixture |
-| PC-14 | The DIDL-Lite document validates against the vendored XSD | `INT-060` … `INT-079` | Automated (`cargo xtask validate-didl`) |
+| PC-14 | The DIDL-Lite document validates against the vendored XSD | `INT-060` … `INT-079` | **planned** — no XSD is vendored and no `xtask` crate exists (audit of 2026-11-30) |
 | PC-15 | The `Result` element carries the DIDL-Lite document escaped a second time | `INT-073` | Automated fixture |
 | PC-16 | `GET` without a range returns 200 with `Content-Length` | `INT-080` | Automated fixture |
 | PC-17 | A single byte range returns 206 with a correct `Content-Range` | `INT-081` | Automated fixture |
@@ -58,11 +58,21 @@ ceiling.
 | PC-23 | A traversal attempt in the media URL is rejected | `INT-098`, `SEC-001` | Negative test |
 | PC-24 | An unknown SOAP action returns a UPnP fault, not a crash | `INT-025` | Negative test |
 | PC-25 | A malformed SOAP body is rejected without a panic | `SEC-010` | Negative test |
-| PC-26 | A DIDL-Lite document with a missing required attribute fails XSD validation | `INT-060`, `INT-066` | Negative test |
+| PC-26 | A DIDL-Lite document with a missing required attribute fails XSD validation | `INT-060`, `INT-066` | **planned** — depends on PC-14 |
 
 The SSDP and SOAP **fixture corpus** must be captured by the project itself: the only
 public SSDP packet capture found contains no `M-SEARCH` requests at all. The corpus
 therefore starts empty and grows with every real client observed.
+
+**Coverage of this list.** The audit of 2026-11-30 resolved every `PC-` identifier used in
+`crates/`. The identifiers that appear in the source are `PC-01`, `PC-02`, `PC-04`,
+`PC-05`, `PC-06`, `PC-07`, `PC-08`, `PC-09`, `PC-10`, `PC-11`, `PC-12`, `PC-13`, `PC-15`,
+`PC-22`, `PC-24`, `PC-25`, `PC-26`, `PC-27`, `PC-28` (plus `PC-29` … `PC-32` in the
+security fixture, which are **not** rows of this list). **Nine rows of this list have no
+test at all: PC-03, PC-14, PC-16, PC-17, PC-18, PC-19, PC-20, PC-21 and PC-23.**
+PC-05 is defined as a *manual* check and exercises `InterfaceRouter`, which the daemon
+does not call. Until those rows are implemented or demoted, this list describes the
+intended floor, not the achieved one.
 
 **Where the checks of this list run.** Since M1.11 the daemon is not only a library of
 rules: `phairdlna-cli serve` serves the documents, the SOAP control and the media over a

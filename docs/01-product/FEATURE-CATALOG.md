@@ -13,28 +13,28 @@ the code.
 
 | Product area | Feature | Specification | Milestone | Priority |
 | --- | --- | --- | --- | --- |
-| Discovery | F-01 SSDP discovery and advertisement | `F-01-ssdp-discovery.md` | M1 | MUST |
-| Description | F-02 UPnP device and service description | `F-02-upnp-device-description.md` | M1 | MUST |
-| Browsing | F-03 ContentDirectory browsing and search | `F-03-content-directory.md` | M1 | MUST |
-| Transfer | F-04 ConnectionManager and transfer protocols | `F-04-connection-manager.md` | M1 | MUST |
-| Metadata | F-05 DIDL-Lite metadata generation | `F-05-didl-lite-metadata.md` | M1 | MUST |
-| Playback | F-06 HTTP media delivery, byte ranges and seeking | `F-06-http-media-delivery.md` | M1 | MUST |
-| Compatibility | F-07 Client compatibility profiles | `F-07-client-compatibility.md` | M4 | MUST |
-| Library | F-08 Media roots and filesystem safety | `F-08-media-roots-and-filesystem.md` | M1 | MUST |
-| Library | F-09 Catalogue index and incremental scanning | `F-09-catalogue-index.md` | M1 | MUST |
-| Library | F-10 Metadata extraction and artwork | `F-10-metadata-and-artwork.md` | M2 | MUST |
-| Library | F-11 Playlists, subtitles and organisation | `F-11-playlists-and-subtitles.md` | M2 | SHOULD |
-| Configuration | F-12 Configuration | `F-12-configuration.md` | M2 | MUST |
-| Operations | F-13 Command line and service lifecycle | `F-13-cli-and-service-lifecycle.md` | M0 | MUST |
-| Administration | F-14 Local administration and diagnostics | `F-14-local-administration-and-diagnostics.md` | M2 | MUST |
-| User experience | F-15 Native macOS experience | `F-15-macos-native-experience.md` | M2 | MUST |
-| Security | F-16 Security hardening and privacy guarantees | `F-16-security-and-privacy.md` | M1 | MUST |
-| Optional | F-17 Optional transcoding (live audio remux) | `F-17-optional-transcoding.md` | M5 | COULD |
-| Quality | F-18 Performance and reliability budgets | `F-18-performance-and-reliability.md` | M1–M4 | MUST |
-| Quality | F-19 Quality gates and developer experience | `F-19-quality-gates-and-developer-experience.md` | M0 | MUST |
-| Proposed | F-20 Compatibility Inspector (proposed, deferred) | `F-20-compatibility-inspector.md` | — | COULD |
-| Proposed | F-21 Playback Doctor (proposed, deferred) | `F-21-playback-doctor.md` | — | COULD |
-| Platform | F-22 Platform portability and the build matrix | `F-22-platform-portability.md` | M0 | MUST |
+| Discovery | F-01 SSDP discovery and advertisement | [`F-01-ssdp-discovery.md`](../03-features/F-01-ssdp-discovery.md) | M1 | MUST |
+| Description | F-02 UPnP device and service description | [`F-02-upnp-device-description.md`](../03-features/F-02-upnp-device-description.md) | M1 | MUST |
+| Browsing | F-03 ContentDirectory browsing and search | [`F-03-content-directory.md`](../03-features/F-03-content-directory.md) | M1 | MUST |
+| Transfer | F-04 ConnectionManager and transfer protocols | [`F-04-connection-manager.md`](../03-features/F-04-connection-manager.md) | M1 | MUST |
+| Metadata | F-05 DIDL-Lite metadata generation | [`F-05-didl-lite-metadata.md`](../03-features/F-05-didl-lite-metadata.md) | M1 | MUST |
+| Playback | F-06 HTTP media delivery, byte ranges and seeking | [`F-06-http-media-delivery.md`](../03-features/F-06-http-media-delivery.md) | M1 | MUST |
+| Compatibility | F-07 Client compatibility profiles | [`F-07-client-compatibility.md`](../03-features/F-07-client-compatibility.md) | M4 | MUST |
+| Library | F-08 Media roots and filesystem safety | [`F-08-media-roots-and-filesystem.md`](../03-features/F-08-media-roots-and-filesystem.md) | M1 | MUST |
+| Library | F-09 Catalogue index and incremental scanning | [`F-09-catalogue-index.md`](../03-features/F-09-catalogue-index.md) | M1 | MUST |
+| Library | F-10 Metadata extraction and artwork | [`F-10-metadata-and-artwork.md`](../03-features/F-10-metadata-and-artwork.md) | M2 | MUST |
+| Library | F-11 Playlists, subtitles and organisation | [`F-11-playlists-and-subtitles.md`](../03-features/F-11-playlists-and-subtitles.md) | M2 | SHOULD |
+| Configuration | F-12 Configuration | [`F-12-configuration.md`](../03-features/F-12-configuration.md) | M2 | MUST |
+| Operations | F-13 Command line and service lifecycle | [`F-13-cli-and-service-lifecycle.md`](../03-features/F-13-cli-and-service-lifecycle.md) | M0 | MUST |
+| Administration | F-14 Local administration and diagnostics | [`F-14-local-administration-and-diagnostics.md`](../03-features/F-14-local-administration-and-diagnostics.md) | M2 | MUST |
+| User experience | F-15 Native macOS experience | [`F-15-macos-native-experience.md`](../03-features/F-15-macos-native-experience.md) | M2 | MUST |
+| Security | F-16 Security hardening and privacy guarantees | [`F-16-security-and-privacy.md`](../03-features/F-16-security-and-privacy.md) | M1 | MUST |
+| Optional | F-17 Optional transcoding (live audio remux) | [`F-17-optional-transcoding.md`](../03-features/F-17-optional-transcoding.md) | M5 | COULD |
+| Quality | F-18 Performance and reliability budgets | [`F-18-performance-and-reliability.md`](../03-features/F-18-performance-and-reliability.md) | M1–M4 | MUST |
+| Quality | F-19 Quality gates and developer experience | [`F-19-quality-gates-and-developer-experience.md`](../03-features/F-19-quality-gates-and-developer-experience.md) | M0 | MUST |
+| Proposed | F-20 Compatibility Inspector (proposed, deferred) | [`F-20-compatibility-inspector.md`](../03-features/F-20-compatibility-inspector.md) | — | COULD |
+| Proposed | F-21 Playback Doctor (proposed, deferred) | [`F-21-playback-doctor.md`](../03-features/F-21-playback-doctor.md) | — | COULD |
+| Platform | F-22 Platform portability and the build matrix | [`F-22-platform-portability.md`](../03-features/F-22-platform-portability.md) | M0 | MUST |
 
 ## Scope summary
 

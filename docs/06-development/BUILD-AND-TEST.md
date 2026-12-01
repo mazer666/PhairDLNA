@@ -59,8 +59,9 @@ cargo test --workspace                 # unit + integration
 cargo test --workspace --doc           # doctests
 ```
 
-`cargo nextest` is faster and is what the CI workflow uses, but it is **not installed
-by default** — install it once with:
+`cargo nextest` is faster, but the CI workflow uses `cargo test --workspace` — the
+workflow does not run nextest. Nextest is **not installed by default** — install it once
+with:
 
 ```bash
 cargo install cargo-nextest --locked
@@ -79,7 +80,7 @@ Until it is installed, use `cargo test --workspace`; the two run the same tests.
 | QG-03 no `unsafe` | `scripts/check-no-unsafe.sh` |
 | QG-04 build | `cargo build --workspace --all-targets` |
 | QG-05 unit tests | `cargo nextest run --workspace` (or `cargo test --workspace`) |
-| QG-06 integration tests | `cargo nextest run --workspace --test '*'` (planned — no integration tests exist yet) |
+| QG-06 integration tests | `cargo test --workspace --test '*'` (**exists** — 106 integration test targets) |
 | QG-07 doctests | `cargo test --workspace --doc` |
 | QG-08 licences | `cargo deny check licenses` |
 | QG-09 advisories | `cargo audit` |
@@ -87,9 +88,10 @@ Until it is installed, use `cargo test --workspace`; the two run the same tests.
 | QG-11 link check | `scripts/check-doc-links.sh` |
 | QG-12 spelling | `typos` *(planned — not installed by any documented step)* |
 | QG-13 file size | `scripts/check-file-size.sh` |
-| QG-14 complexity | `cargo clippy --workspace --all-targets -- -D clippy::excessive_nesting -D clippy::too_many_lines` *(planned — the lints are not yet enabled in the workspace)* |
+| QG-14 complexity | `cargo clippy --workspace --all-targets -- -D clippy::excessive_nesting -D clippy::too_many_lines` (**exists** — the thresholds are in `clippy.toml`) |
 | QG-16 snapshots | `INSTA_UPDATE=no cargo insta test --check` *(planned — no snapshots exist yet)* |
-| QG-17 DIDL-Lite conformance | *planned* — an `xtask` command against the vendored XSD |
+| QG-17 DIDL-Lite conformance | *planned* — an `xtask` command against the XSD, which is **not vendored** today |
+| QG-28 crate boundaries | `scripts/check-crate-boundaries.sh` (**exists** — 4 sibling dependencies across 4 manifests) |
 | QG-18 property tests | `cargo nextest run --workspace --test '*' proptest` *(planned — no property tests exist yet)* |
 | QG-21 benchmark baseline | `cargo bench --workspace -- --save-baseline` *(planned — no benchmarks exist yet)* |
 

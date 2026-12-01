@@ -32,6 +32,7 @@ account or cloud service, and does not need internet access during normal operat
 | work on a feature | [Feature catalog](docs/01-product/FEATURE-CATALOG.md) · [Feature specifications](docs/03-features/) |
 | check security and privacy | [Security model](docs/04-security/SECURITY-MODEL.md) · [Privacy model](docs/04-security/PRIVACY.md) |
 | check quality and compatibility evidence | [Quality gates](docs/05-quality/QUALITY-GATES.md) · [Test strategy](docs/05-quality/TEST-STRATEGY.md) · [Interoperability matrix](docs/05-quality/INTEROPERABILITY-MATRIX.md) |
+| read the full project audit | [Audit of 2026-11-30](docs/05-quality/reviews/AUDIT-2026-11-30.md) — 43 findings across functionality, usability, security, CI and documentation, each filed as an issue |
 | see the plan and current state | [Roadmap](docs/07-project/ROADMAP.md) · [Status](docs/07-project/STATUS.md) · [Open decisions](docs/07-project/OPEN-DECISIONS.md) |
 | build and verify the project | [Getting started](docs/06-development/GETTING-STARTED.md) · [Build and test](docs/06-development/BUILD-AND-TEST.md) |
 | find where to change code | [WHERE_TO_CHANGE.md](WHERE_TO_CHANGE.md) |
@@ -95,10 +96,14 @@ are documented in [Build and Test](docs/06-development/BUILD-AND-TEST.md).
   delivery. They do not substitute for a physical TV or receiver trial.
 - Multiple roots, a persistent SQLite catalogue, artwork, playlists and sidecar
   subtitles have implementation and automated test coverage.
-- Local CI passed on the 2026-11-29 UI revision. The universal app bundle passed its
-  architecture and signature checks. The collapsed wide overview was visually
-  inspected; settings-panel interaction, resized rendering, keyboard-only use and
-  VoiceOver remain `NOT RUN`.
+- The local gate set passed on the 2026-11-29 UI revision (`966aef0`). **The current
+  HEAD does not pass it**: the lint gate, the complexity gate and three tests fail at
+  `cda509d`, because no CI run has happened since 2026-11-15. See
+  [the audit of 2026-11-30](docs/05-quality/reviews/AUDIT-2026-11-30.md) and the issues it
+  raised.
+- The universal app bundle passed its architecture and signature checks. The collapsed
+  wide overview was visually inspected; settings-panel interaction, resized rendering,
+  keyboard-only use and VoiceOver remain `NOT RUN`.
 - Physical-device interoperability, the complete seven-day soak, final install and
   upgrade validation, source/provenance completion and release acceptance remain open.
 

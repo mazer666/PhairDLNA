@@ -3,6 +3,37 @@
 Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-29
 Owner role: Lead / Project Manager
 
+> **Full project audit of 2026-11-30.** A read-only audit of the whole repository at
+> `cda509d` — 4 crates, 406 Rust files, 154 documents, 2 CI workflows — was performed.
+> **No source code was changed.** The audit measured the build, the gate set and the
+> GitHub state, reviewed the implementation of the discovery, delivery, catalogue,
+> security and macOS surfaces, and cross-checked the evidence records against the
+> repository. It produced **43 findings** — 5 critical, 14 high, 18 medium, 6 low —
+> which are filed as issues with the `audit` label. The full report is
+> [AUDIT-2026-11-30.md](../05-quality/reviews/AUDIT-2026-11-30.md).
+>
+> The audit also **measured the current gate state**, which is recorded here because it
+> contradicts the entry above: on Linux x64 with the pinned `stable` toolchain,
+> `cargo clippy --workspace --all-targets -- -D warnings` reports **3 errors** in
+> `crates/phairdlna-cli/src/serve/media_route.rs`, the complexity gate reports **1 error**
+> in `crates/phairdlna-core/src/config/schema.rs:136` (`expert_storage_settings` is 74
+> lines, the limit is 60), and `cargo test --workspace --no-fail-fast` reports **1253
+> passed and 3 failed**. The formatting, documentation-link, file-size,
+> crate-boundary and requirement-view gates pass. Two of the three test failures are
+> environment-dependent (they assume a service manager and a non-root user) and are
+> filed as a portability defect; the third is the same class. GitHub Actions has not
+> run since **2026-11-15**, so no run has detected any of this.
+>
+> The audit also found that the evidence layer overstates itself in three ways: the
+> requirement index marks **311 of 351** requirements `Verified` although the declared
+> verification method was never executed for many of them (the seven-day soak, eight
+> performance budgets and the macOS accessibility protocol are all still open); the
+> device-trial record claims all 26 protocol-conformance rows were verified although
+> nine have no test and no XSD validation exists; and four of the six trial rows record
+> a test date **before** the commit they were run against. These are filed as issues
+> and are the reason the audit recommends deriving the requirement status instead of
+> maintaining it by hand.
+>
 > **M5 F-17 audio-remux implementation (2026-11-30, DEC-086).** The daemon now accepts
 > `X-PhairDLNA-Transcode: audio-remux` when `[transcode] enabled = true`, starts the
 > user-configured executable directly, and streams Matroska stdout with copied video
