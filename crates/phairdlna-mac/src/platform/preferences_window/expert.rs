@@ -33,6 +33,7 @@ pub(super) struct ExpertForm {
 
 impl ExpertForm {
     pub(super) fn values(&self) -> Result<ExpertConfigDraft, crate::app::SettingsError> {
+        let baseline = self.draft.fields();
         let mut draft = self.draft.clone();
         for input in &self.inputs {
             let value = match &input.editor {
@@ -45,7 +46,9 @@ impl ExpertForm {
                 .to_owned(),
                 Editor::Choice(popup) => self.choice_value(input, popup.indexOfSelectedItem())?,
             };
-            draft.set(input.key, &value)?;
+            if draft_value_changed(&baseline, input.key, &value) {
+                draft.set(input.key, &value)?;
+            }
         }
         Ok(draft)
     }
@@ -80,6 +83,13 @@ impl ExpertForm {
         self.status
             .setAccessibilityLabel(Some(&NSString::from_str(text)));
     }
+}
+
+fn draft_value_changed(fields: &[crate::app::ExpertField], key: &str, value: &str) -> bool {
+    fields
+        .iter()
+        .find(|field| field.key == key)
+        .is_some_and(|field| field.value != value)
 }
 
 mod build;

@@ -116,12 +116,16 @@ fn detail_entries(snapshot: &ServerSnapshot, strings: &Strings) -> Vec<MenuEntry
 pub fn status_line(snapshot: &ServerSnapshot, strings: &Strings) -> String {
     match snapshot.state {
         ServerState::Checking => strings.text("menu.status.checking").to_owned(),
-        ServerState::Running => {
-            let streams = snapshot.active_streams.to_string();
-            strings.format("menu.status.running", &[("streams", &streams)])
-        }
+        ServerState::Starting => strings.text("menu.status.starting").to_owned(),
+        ServerState::Running => strings.plural_text(
+            "menu.status.running.one",
+            "menu.status.running.other",
+            snapshot.active_streams,
+        ),
         ServerState::Scanning => strings.text("menu.status.scanning").to_owned(),
+        ServerState::Degraded => strings.text("menu.status.degraded").to_owned(),
         ServerState::Stopped => strings.text("menu.status.stopped").to_owned(),
+        ServerState::Unavailable => strings.text("menu.status.unavailable").to_owned(),
         ServerState::Refused => strings.text("menu.status.refused").to_owned(),
     }
 }
@@ -130,12 +134,16 @@ pub fn status_line(snapshot: &ServerSnapshot, strings: &Strings) -> String {
 pub fn accessibility_value(snapshot: &ServerSnapshot, strings: &Strings) -> String {
     match snapshot.state {
         ServerState::Checking => strings.text("menu.accessibility.checking").to_owned(),
-        ServerState::Running => {
-            let streams = snapshot.active_streams.to_string();
-            strings.format("menu.accessibility.running", &[("streams", &streams)])
-        }
+        ServerState::Starting => strings.text("menu.status.starting").to_owned(),
+        ServerState::Running => strings.plural_text(
+            "menu.accessibility.running.one",
+            "menu.accessibility.running.other",
+            snapshot.active_streams,
+        ),
         ServerState::Scanning => strings.text("menu.accessibility.scanning").to_owned(),
+        ServerState::Degraded => strings.text("menu.status.degraded").to_owned(),
         ServerState::Stopped => strings.text("menu.accessibility.stopped").to_owned(),
+        ServerState::Unavailable => strings.text("menu.accessibility.unavailable").to_owned(),
         ServerState::Refused => strings.text("menu.accessibility.refused").to_owned(),
     }
 }

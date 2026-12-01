@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-v0.1.0-alpha.4}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_DIR}"
+CARGO_VERSION="$(sed -nE 's/^version = "([^"]+)"/\1/p' Cargo.toml | head -n 1)"
+VERSION="${1:-v${CARGO_VERSION}}"
 
 ASSETS_DIR="${REPO_DIR}/target/release-assets"
 mkdir -p "${ASSETS_DIR}"
@@ -25,8 +26,8 @@ hdiutil create -volname "PhairDLNA" -srcfolder "${DMG_TMP}" -ov -format UDZO "${
 rm -rf "${DMG_TMP}"
 
 echo "=== 3. Packaging CLI Universal Binary ==="
-PATH="${HOME}/.cargo/bin:${PATH}" cargo build --release --target aarch64-apple-darwin --bin phairdlna-cli
-PATH="${HOME}/.cargo/bin:${PATH}" cargo build --release --target x86_64-apple-darwin --bin phairdlna-cli
+PATH="${HOME}/.cargo/bin:${PATH}" cargo build --locked --release --target aarch64-apple-darwin --bin phairdlna-cli
+PATH="${HOME}/.cargo/bin:${PATH}" cargo build --locked --release --target x86_64-apple-darwin --bin phairdlna-cli
 
 CLI_STAGING="${REPO_DIR}/target/cli_staging"
 rm -rf "${CLI_STAGING}"
@@ -43,13 +44,19 @@ CLI_TAR="${ASSETS_DIR}/phairdlna-${VERSION}-macOS-universal-cli.tar.gz"
 tar -czf "${CLI_TAR}" -C "${CLI_STAGING}" phairdlna LICENSE README.md
 rm -rf "${CLI_STAGING}"
 
-echo "=== 4. Packaging Linux Debian Package (M3.3, PLT-016) ==="
-./scripts/package-linux-deb.sh "${VERSION}"
-DEB_PKG="${ASSETS_DIR}/phairdlna_${VERSION#v}_amd64.deb"
+CHECKSUM_FILES=("$(basename "${DMG_PATH}")" "$(basename "${CLI_TAR}")")
+if [[ "$(uname -s)" == "Linux" || -f "${REPO_DIR}/target/x86_64-unknown-linux-gnu/release/phairdlna-cli" ]]; then
+    echo "=== 4. Packaging Linux Debian Package (M3.3, PLT-016) ==="
+    ./scripts/package-linux-deb.sh "${VERSION}"
+    DEB_PKG="${ASSETS_DIR}/phairdlna_${VERSION#v}_amd64.deb"
+    CHECKSUM_FILES+=("$(basename "${DEB_PKG}")")
+else
+    echo "=== 4. Skipping Linux Debian Package (not on Linux and no x86_64-unknown-linux-gnu binary) ==="
+fi
 
 echo "=== 5. Generating SHA256 Checksums ==="
 cd "${ASSETS_DIR}"
-shasum -a 256 "$(basename "${DMG_PATH}")" "$(basename "${CLI_TAR}")" "$(basename "${DEB_PKG}")" > "SHA256SUMS-${VERSION}.txt"
+shasum -a 256 "${CHECKSUM_FILES[@]}" > "SHA256SUMS-${VERSION}.txt"
 
 echo "=== SUCCESS: Assets built ==="
 ls -la "${ASSETS_DIR}"/*"${VERSION}"*

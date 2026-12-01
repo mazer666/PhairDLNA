@@ -174,7 +174,7 @@ fn answer_of<T: Transport>(client: &mut AdminClient<T>, command: Command) -> Ans
 /// The state of the server, out of the answer of the surface.
 fn state_of<T: Transport>(status: &StatusSnapshot, client: &mut AdminClient<T>) -> ServerSnapshot {
     let mut snapshot = ServerSnapshot {
-        state: ServerState::Running,
+        state: lifecycle_state(status.lifecycle_state.as_deref()),
         device_name: status.device_name.clone(),
         device_address: status.device_address.clone(),
         discovery_available: status.discovery_available,
@@ -194,6 +194,15 @@ fn state_of<T: Transport>(status: &StatusSnapshot, client: &mut AdminClient<T>) 
         snapshot.last_scan = diagnostics.last_scan;
     }
     snapshot
+}
+
+fn lifecycle_state(state: Option<&str>) -> ServerState {
+    match state {
+        Some("starting") => ServerState::Starting,
+        Some("degraded") => ServerState::Degraded,
+        Some("stopped") | Some("failed") => ServerState::Stopped,
+        _ => ServerState::Running,
+    }
 }
 
 /// One root of the library, as the menu shows it.

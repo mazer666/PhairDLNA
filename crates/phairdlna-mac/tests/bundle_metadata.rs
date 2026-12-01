@@ -18,6 +18,19 @@ fn plist_path() -> PathBuf {
         .join("Info.plist")
 }
 
+#[test]
+fn bundle_privacy_resources_are_present() {
+    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources");
+    let entitlements = std::fs::read_to_string(resources.join("PhairDLNA.entitlements"))
+        .expect("the app entitlements are shipped");
+    let privacy = std::fs::read_to_string(resources.join("PrivacyInfo.xcprivacy"))
+        .expect("the privacy manifest is shipped");
+    assert!(entitlements.contains("com.apple.security.app-sandbox"));
+    assert!(privacy.contains("NSPrivacyTracking</key><false"));
+    assert!(privacy.contains("NSPrivacyCollectedDataTypes"));
+    assert!(privacy.contains("NSPrivacyAccessedAPITypes"));
+}
+
 /// The text of the file of the metadata of the bundle.
 fn plist_source() -> String {
     std::fs::read_to_string(plist_path()).expect("the file of the bundle is read")

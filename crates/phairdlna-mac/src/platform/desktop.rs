@@ -120,15 +120,9 @@ impl Desktop {
     /// Handles actions triggered directly from the main window controls.
     fn handle_window_actions(&mut self, action: MenuAction) {
         match action {
-            MenuAction::SaveSettings => self.save_window_settings(),
             MenuAction::SaveExpertSettings => self.save_expert_settings(),
             MenuAction::RemoveMediaFolder => self.remove_selected_folder(),
             MenuAction::RevealSelectedFolder => self.reveal_selected_folder(),
-            MenuAction::ToggleServerSettings => {
-                if let Some(ref window) = self.main_window {
-                    window.toggle_server_settings(self.app.strings());
-                }
-            }
             _ => {}
         }
     }
@@ -236,7 +230,7 @@ impl Desktop {
     /// of the user does not flicker on every tick of the timer.
     fn write(&mut self) {
         let entries = self.app.entries();
-        let can_edit_settings = self.app.can_add_media_roots();
+        let can_edit_settings = true;
         if let Some(ref window) = self.main_window {
             let settings = self.app.settings();
             window.update(

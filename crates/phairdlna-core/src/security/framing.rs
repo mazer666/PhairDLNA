@@ -100,30 +100,33 @@ pub fn check(
 /// the connection would not read the same body (`SEC-TH-13`).
 fn check_length(headers: &[(String, String)]) -> Result<(), FramingError> {
     let lengths = values_of(headers, CONTENT_LENGTH);
-    let encoding = value_of(headers, TRANSFER_ENCODING);
+    let encodings = values_of(headers, TRANSFER_ENCODING);
 
-    if !lengths.is_empty() && encoding.is_some() {
+    if !lengths.is_empty() && !encodings.is_empty() {
         return Err(FramingError::ConflictingLength);
     }
     if lengths.len() > 1 && lengths.iter().any(|length| *length != lengths[0]) {
         return Err(FramingError::ConflictingLength);
     }
     for length in &lengths {
-        if !length.trim().parse::<u64>().is_ok() {
+        if length.is_empty()
+            || !length.bytes().all(|byte| byte.is_ascii_digit())
+            || length.parse::<u64>().is_err()
+        {
             return Err(FramingError::MalformedLength);
         }
+    }
+    if encodings.len() > 1
+        || encodings
+            .iter()
+            .any(|value| !value.eq_ignore_ascii_case("chunked"))
+    {
+        return Err(FramingError::MalformedLength);
     }
     Ok(())
 }
 
 /// The value of a header, without regard to case.
-fn value_of<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
-    headers
-        .iter()
-        .find(|(key, _)| key.eq_ignore_ascii_case(name))
-        .map(|(_, value)| value.as_str())
-}
-
 /// Every value of a header, without regard to case.
 ///
 /// A header may be sent more than once; the checks read all of them, because
@@ -177,6 +180,33 @@ mod tests {
             check(100, &headers, 0, &Limits::default()),
             Err(FramingError::MalformedLength)
         );
+    }
+
+    /// Length syntax is decimal digits only; a leading plus is not accepted.
+    #[test]
+    fn a_signed_content_length_is_refused() {
+        let headers: HeaderPairs = vec![("Content-Length".to_owned(), "+5".to_owned())];
+        assert_eq!(
+            check(100, &headers, 5, &Limits::default()),
+            Err(FramingError::MalformedLength)
+        );
+    }
+
+    /// Transfer encoding must occur once and name only chunked.
+    #[test]
+    fn duplicate_or_unsupported_transfer_encoding_is_refused() {
+        for headers in [
+            vec![
+                ("Transfer-Encoding".to_owned(), "chunked".to_owned()),
+                ("Transfer-Encoding".to_owned(), "chunked".to_owned()),
+            ],
+            vec![("Transfer-Encoding".to_owned(), "gzip".to_owned())],
+        ] {
+            assert_eq!(
+                check(100, &headers, 0, &Limits::default()),
+                Err(FramingError::MalformedLength)
+            );
+        }
     }
 
     /// The same length twice is not a smuggling attempt.

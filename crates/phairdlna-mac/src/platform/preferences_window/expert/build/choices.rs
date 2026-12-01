@@ -21,6 +21,7 @@ pub(super) fn add_choice_items(
             ("follow", "follow"),
             ("index_as_link", "index_as_link"),
         ],
+        "transcode_target_audio_codec" => vec![("ac3", "ac3"), ("aac", "aac"), ("mp3", "mp3")],
         "logging_level" => vec![
             ("debug", "debug"),
             ("info", "info"),

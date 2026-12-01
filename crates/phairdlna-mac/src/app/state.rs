@@ -65,7 +65,8 @@ impl App {
         self.snapshot = ServerSnapshot {
             state: match error {
                 ClientError::Unauthorised | ClientError::Refused { .. } => ServerState::Refused,
-                _ => ServerState::Stopped,
+                ClientError::Unreachable { .. } => ServerState::Unavailable,
+                _ => ServerState::Unavailable,
             },
             ..ServerSnapshot::default()
         };

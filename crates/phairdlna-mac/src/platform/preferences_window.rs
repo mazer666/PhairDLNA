@@ -8,26 +8,20 @@ use std::path::Path;
 
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSFont, NSPanel, NSScrollView, NSTabView, NSWindowStyleMask};
+use objc2_app_kit::{NSAutoresizingMaskOptions, NSFont, NSPanel, NSTabView, NSWindowStyleMask};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
-mod controls;
 mod expert;
 mod general;
-mod roots;
 mod tabs;
 use crate::platform::bridge::MenuTarget;
-use controls::{PreferenceField, PreferenceTextView};
-use tabs::{add_tab_scroll, build_tabs, tab_scroll_frame, TAB_HEIGHT};
+use tabs::build_tabs;
 
 /// Holds the open preferences window and its controls.
 pub struct PreferencesWindow {
     /// The window panel itself.
     pub panel: Retained<NSPanel>,
     tab_view: Retained<NSTabView>,
-    tab_scroll: Retained<NSScrollView>,
-    text_fields: Vec<PreferenceField>,
-    text_views: Vec<PreferenceTextView>,
     expert_form: expert::ExpertForm,
 }
 
@@ -44,13 +38,10 @@ impl PreferencesWindow {
             return Self::fallback(mtm, panel, strings, target);
         };
         let tabs = build_tabs(mtm, config_path, strings, target);
-        let tab_scroll = add_tab_scroll(mtm, &content, &tabs.tab_view);
+        content.addSubview(&tabs.tab_view);
         let window = Self {
             panel,
             tab_view: tabs.tab_view,
-            tab_scroll,
-            text_fields: tabs.text_fields,
-            text_views: tabs.text_views,
             expert_form: tabs.expert_form,
         };
         window.apply_layout();
@@ -72,9 +63,6 @@ impl PreferencesWindow {
         Self {
             panel,
             tab_view: NSTabView::new(mtm),
-            tab_scroll: NSScrollView::new(mtm),
-            text_fields: Vec::new(),
-            text_views: Vec::new(),
             expert_form,
         }
     }
@@ -84,29 +72,20 @@ impl PreferencesWindow {
     /// The window uses the standard fonts of macOS; a long value keeps the
     /// height it needs, so that it is not clipped.
     fn apply_layout(&self) {
-        for field in &self.text_fields {
-            field.apply();
-        }
-        for view in &self.text_views {
-            view.apply();
-        }
         self.tab_view.setFont(&NSFont::systemFontOfSize(13.0));
-        let required_height = self
-            .text_fields
-            .iter()
-            .map(|field| field.document_height())
-            .fold(TAB_HEIGHT, f64::max);
         let content_size = self
             .panel
             .contentView()
             .map(|view| view.bounds().size)
             .unwrap_or(NSSize::new(900.0, 590.0));
-        let scroll_frame = tab_scroll_frame(content_size);
-        self.tab_scroll.setFrame(scroll_frame);
         self.tab_view.setFrame(NSRect::new(
-            NSPoint::new(0.0, 0.0),
-            NSSize::new(scroll_frame.size.width, required_height),
+            NSPoint::new(16.0, 16.0),
+            NSSize::new(content_size.width - 32.0, content_size.height - 32.0),
         ));
+        self.tab_view.setAutoresizingMask(
+            NSAutoresizingMaskOptions::ViewWidthSizable
+                | NSAutoresizingMaskOptions::ViewHeightSizable,
+        );
     }
 
     /// Displays the window and brings it to front.
@@ -142,8 +121,8 @@ impl PreferencesWindow {
 
 fn create_panel(mtm: MainThreadMarker, strings: &crate::text::Strings) -> Retained<NSPanel> {
     let panel = NSPanel::new(mtm);
-    panel.setContentSize(NSSize::new(900.0, 590.0));
-    panel.setMinSize(NSSize::new(900.0, 590.0));
+    panel.setContentSize(NSSize::new(860.0, 640.0));
+    panel.setMinSize(NSSize::new(740.0, 520.0));
     panel.setStyleMask(
         NSWindowStyleMask::Titled
             | NSWindowStyleMask::Closable

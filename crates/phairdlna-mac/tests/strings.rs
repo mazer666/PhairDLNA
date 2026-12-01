@@ -279,3 +279,78 @@ fn resource_path(locale: &str) -> PathBuf {
         .join("resources")
         .join(format!("{locale}.strings"))
 }
+
+#[test]
+fn count_text_uses_singular_for_one_and_plural_for_zero_and_two() {
+    for (locale, singular, plural) in [
+        ("en-US", "1 item in your library", "2 items in your library"),
+        (
+            "de-DE",
+            "1 Objekt in deiner Bibliothek",
+            "2 Objekte in deiner Bibliothek",
+        ),
+        (
+            "fr-FR",
+            "1 élément dans votre bibliothèque",
+            "2 éléments dans votre bibliothèque",
+        ),
+        (
+            "es-ES",
+            "1 elemento en tu biblioteca",
+            "2 elementos en tu biblioteca",
+        ),
+    ] {
+        let strings = Strings::load(locale).expect("the language is shipped");
+        assert_eq!(
+            strings.plural_text(
+                "overview.library_count.one",
+                "overview.library_count.other",
+                1
+            ),
+            singular
+        );
+        assert_eq!(
+            strings.plural_text(
+                "overview.library_count.one",
+                "overview.library_count.other",
+                0
+            ),
+            plural.replace('2', "0")
+        );
+        assert_eq!(
+            strings.plural_text(
+                "overview.library_count.one",
+                "overview.library_count.other",
+                2
+            ),
+            plural
+        );
+    }
+}
+
+#[test]
+fn stream_count_forms_follow_each_locale() {
+    for locale in ["de-DE", "en-US", "en-GB", "es-ES", "fr-FR"] {
+        let strings = Strings::load(locale).expect("the language is shipped");
+        let one = strings.plural_text(
+            "overview.activity_stream_count.one",
+            "overview.activity_stream_count.other",
+            1,
+        );
+        let none = strings.plural_text(
+            "overview.activity_stream_count.one",
+            "overview.activity_stream_count.other",
+            0,
+        );
+        let two = strings.plural_text(
+            "overview.activity_stream_count.one",
+            "overview.activity_stream_count.other",
+            2,
+        );
+        assert!(one.starts_with('1'), "{locale}: {one}");
+        assert!(none.starts_with('0'), "{locale}: {none}");
+        assert!(two.starts_with('2'), "{locale}: {two}");
+        assert_ne!(one, two, "{locale} distinguishes singular and plural");
+        assert_ne!(none, two, "{locale} formats zero as plural");
+    }
+}

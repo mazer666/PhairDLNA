@@ -106,9 +106,10 @@ pub fn browse(
     match arguments.flag {
         BrowseFlag::Metadata => {
             let Some(container) = source.container(&arguments.object_id) else {
-                return item_answer(&arguments, source, base_url, policy);
+                return item_answer("Browse", &arguments, source, base_url, policy);
             };
             Ok(metadata_answer(
+                "Browse",
                 &container,
                 source,
                 arguments.filter.as_deref(),
@@ -130,10 +131,36 @@ pub fn browse(
                 source.container(&arguments.object_id)
             };
             let Some(container) = container else {
-                return item_answer(&arguments, source, base_url, policy);
+                return item_answer("Browse", &arguments, source, base_url, policy);
             };
             children_answer(&container, &arguments, source, base_url, policy)
         }
+    }
+}
+
+/// Answers the standalone ContentDirectory `BrowseMetadata` action.
+pub fn browse_metadata(
+    request: &SoapRequest,
+    source: &dyn ContentSource,
+    base_url: &str,
+    policy: &ProtocolPolicy,
+) -> Result<SoapResponse, UpnpError> {
+    let arguments = BrowseArguments {
+        object_id: request.required_argument("ObjectID")?.trim().to_owned(),
+        flag: BrowseFlag::Metadata,
+        filter: read_filter(request.required_argument("Filter")?),
+        starting_index: 0,
+        requested_count: 1,
+        sort: read_sort("")?,
+    };
+    match source.container(&arguments.object_id) {
+        Some(container) => Ok(metadata_answer(
+            "BrowseMetadata",
+            &container,
+            source,
+            arguments.filter.as_deref(),
+        )),
+        None => item_answer("BrowseMetadata", &arguments, source, base_url, policy),
     }
 }
 

@@ -114,11 +114,37 @@ fn write_item(writer: &mut XmlWriter, item: &Item, filter: Option<&[String]>) {
     write_optional(writer, DATE, item.date.as_deref(), filter);
     write_optional(writer, ALBUM_ART, item.album_art_uri.as_deref(), filter);
     if wants(filter, RESOURCE) {
-        for resource in &item.resources {
-            write_resource(writer, resource);
-        }
+        write_item_resources(writer, &item.resources);
     }
     writer.close("item");
+}
+
+/// Writes the item's media and subtitle resources.
+fn write_item_resources(writer: &mut XmlWriter, resources: &[Resource]) {
+    for resource in resources {
+        if resource.protocol_info.content_format.starts_with("text/") {
+            write_caption_info(writer, resource);
+        }
+        write_resource(writer, resource);
+    }
+}
+
+/// Writes the sidecar URI in the Samsung subtitle extension.
+fn write_caption_info(writer: &mut XmlWriter, resource: &Resource) {
+    let kind = if resource.protocol_info.content_format.contains("srt") {
+        "srt"
+    } else {
+        "smi"
+    };
+    writer.open(
+        "sec:CaptionInfoEx",
+        &[
+            ("xmlns:sec", "http://www.sec.co.kr/"),
+            ("sec:type", kind),
+            ("sec:uri", &resource.uri),
+        ],
+    );
+    writer.close("sec:CaptionInfoEx");
 }
 
 /// Writes a resource.

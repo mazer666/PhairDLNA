@@ -211,6 +211,7 @@ mod tests {
                 "GetSearchCapabilities",
                 "GetSortCapabilities",
                 "GetSystemUpdateID",
+                "BrowseMetadata",
                 "Browse",
                 "Search",
             ]

@@ -11,7 +11,6 @@
 //! the file on the disk, so that a setting the application does not show is
 //! never lost.
 
-use crate::model::ServerState;
 use phairdlna_core::config::{validate, Config};
 use std::net::{Ipv4Addr, SocketAddrV4, TcpListener};
 
@@ -52,8 +51,6 @@ pub enum SettingsError {
     InvalidField,
     /// The configuration file cannot be written.
     Unwritable,
-    /// The server is not known to be stopped.
-    ServerNotStopped,
     /// The configured media port could not be verified as unused.
     ServerStatusUnknown,
     /// The selected replacement media port is already in use.
@@ -75,7 +72,6 @@ impl SettingsError {
             Self::Invalid => "error.settings_invalid",
             Self::InvalidField => "prefs.expert_invalid",
             Self::Unwritable => "error.settings_not_saved",
-            Self::ServerNotStopped => "prefs.expert_server_active",
             Self::ServerStatusUnknown => "prefs.expert_server_active",
             Self::PortInUse => "prefs.expert_port_conflict",
             Self::Conflict => "prefs.expert_conflict",
@@ -134,9 +130,8 @@ impl App {
         config.server.device_name = name.to_owned();
         config.server.http_port = port;
         validate(&config).map_err(|_| SettingsError::Invalid)?;
-        let _original_port = self.reserve_server_port(&original)?;
         let _new_port = if original.server.http_port != config.server.http_port {
-            Some(self.reserve_server_port(&config)?)
+            Some(check_port_available(config.server.http_port)?)
         } else {
             None
         };
@@ -156,6 +151,9 @@ impl App {
         if &current != expected {
             return Err(SettingsError::Conflict);
         }
+        if current == *candidate {
+            return Ok(());
+        }
         validate(candidate).map_err(|_| SettingsError::Invalid)?;
         self.check_candidate_port(&current, candidate)?;
         candidate
@@ -172,35 +170,6 @@ impl App {
             return Ok(());
         }
         check_port_available(candidate.server.http_port)
-    }
-
-    /// Refuses configuration writes while the service is active or uncertain.
-    ///
-    /// The admin API can be disabled, so its absence alone cannot establish
-    /// that the media server stopped. Binding the configured loopback port
-    /// checks the actual wildcard HTTP listener without sending a request.
-    pub(crate) fn verify_server_stopped(&self, config: &Config) -> Result<(), SettingsError> {
-        self.reserve_server_port(config).map(drop)
-    }
-
-    /// Temporarily reserves the HTTP port while a configuration write runs.
-    pub(crate) fn reserve_server_port(
-        &self,
-        config: &Config,
-    ) -> Result<TcpListener, SettingsError> {
-        if self.snapshot.state != ServerState::Stopped {
-            return Err(SettingsError::ServerNotStopped);
-        }
-        match TcpListener::bind(SocketAddrV4::new(
-            Ipv4Addr::LOCALHOST,
-            config.server.http_port,
-        )) {
-            Ok(listener) => Ok(listener),
-            Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {
-                Err(SettingsError::ServerNotStopped)
-            }
-            Err(_) => Err(SettingsError::ServerStatusUnknown),
-        }
     }
 }
 

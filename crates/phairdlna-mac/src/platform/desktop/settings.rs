@@ -8,20 +8,6 @@ use super::Desktop;
 use crate::model::ServerState;
 
 impl Desktop {
-    /// Saves the settings entered in the overview window.
-    pub(super) fn save_window_settings(&mut self) {
-        let Some(ref window) = self.main_window else {
-            return;
-        };
-        let (device_name, http_port) = window.input_values();
-        let notice_key = match self.app.save_settings(&device_name, &http_port) {
-            Ok(()) => "notice.settings_saved",
-            Err(error) => error.notice_key(),
-        };
-        self.app.set_notice(self.app.localized_text(notice_key));
-        self.write();
-    }
-
     /// Validates and saves the complete expert configuration draft.
     pub(super) fn save_expert_settings(&mut self) {
         let Some(ref window) = self.prefs_window else {
@@ -34,6 +20,13 @@ impl Desktop {
                 return;
             }
         };
+        if draft.changed_fields().is_empty() {
+            let message = self.app.localized_text("prefs.expert_no_changes");
+            if let Some(window) = &self.prefs_window {
+                window.set_expert_status(&message);
+            }
+            return;
+        }
         let candidate = match draft.validated_candidate() {
             Ok(config) => config.clone(),
             Err(error) => {
@@ -41,6 +34,9 @@ impl Desktop {
                 return;
             }
         };
+        if !confirm_expert_changes(self.marker, self.app.strings(), &draft) {
+            return;
+        }
         match self.app.save_expert_config(draft.original(), &candidate) {
             Ok(()) => self.report_expert_saved(candidate),
             Err(error) => self.report_expert_error(error.notice_key()),
@@ -72,4 +68,29 @@ impl Desktop {
         }
         self.app.set_notice(message);
     }
+}
+
+fn confirm_expert_changes(
+    marker: objc2::MainThreadMarker,
+    strings: &crate::text::Strings,
+    draft: &crate::app::ExpertConfigDraft,
+) -> bool {
+    let changed = draft.changed_fields();
+    let names = changed
+        .iter()
+        .map(|field| strings.text(field.label_key))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let count = changed.len().to_string();
+    let message = strings.format(
+        "prefs.expert_confirm_message",
+        &[("count", &count), ("settings", &names)],
+    );
+    crate::platform::panels::confirm_expert_save(
+        marker,
+        strings.text("prefs.expert_confirm_title"),
+        &message,
+        strings.text("prefs.expert_confirm_cancel"),
+        strings.text("prefs.expert_confirm_save"),
+    )
 }

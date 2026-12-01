@@ -8,8 +8,8 @@
 
 use crate::http::headers::{
     HeaderMap, ACCEPT_RANGES, ACCEPT_RANGES_VALUE, ALLOW, CONNECTION, CONTENT_FEATURES,
-    CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, REAL_TIME_INFO, REAL_TIME_INFO_VALUE,
-    TRANSFER_MODE,
+    CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, ETAG, LAST_MODIFIED, REAL_TIME_INFO,
+    REAL_TIME_INFO_VALUE, TRANSFER_MODE,
 };
 use crate::http::request::{MediaRequest, Method};
 use crate::http::source::MediaObject;
@@ -110,6 +110,12 @@ pub fn media_response(
         headers.set(CONTENT_RANGE, content_range);
     }
     headers.set(TRANSFER_MODE, object.transfer_mode().as_str());
+    if let Some(validator) = &object.validator {
+        headers.set(ETAG, validator.clone());
+    }
+    if let Some(modified) = &object.last_modified {
+        headers.set(LAST_MODIFIED, modified.clone());
+    }
     if !object.content_features.is_empty() {
         headers.set(CONTENT_FEATURES, object.content_features.clone());
     }

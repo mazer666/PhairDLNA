@@ -10,7 +10,9 @@ mod main_parse;
 use std::process::ExitCode;
 
 use main_parse::parse;
-use phairdlna_cli::{run, EXIT_CONFIGURATION};
+use phairdlna_cli::{run, Command};
+
+const EXIT_USAGE: u8 = 64;
 
 /// The usage text.
 const USAGE: &str = "\
@@ -57,6 +59,17 @@ Options:
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if arguments
+        .iter()
+        .any(|argument| matches!(argument.as_str(), "--version" | "-V"))
+    {
+        print!("{}", run(&Command::Version).stdout);
+        return ExitCode::SUCCESS;
+    }
+    if let Some(help) = help_text(&arguments) {
+        print!("{help}");
+        return ExitCode::SUCCESS;
+    }
     match parse(&arguments) {
         Ok(command) => {
             let outcome = run(&command);
@@ -65,7 +78,26 @@ fn main() -> ExitCode {
         }
         Err(message) => {
             eprint!("{message}\n{USAGE}");
-            ExitCode::from(EXIT_CONFIGURATION as u8)
+            ExitCode::from(EXIT_USAGE)
         }
+    }
+}
+
+/// Selects global or subcommand help.
+fn help_text(arguments: &[String]) -> Option<&'static str> {
+    if !arguments
+        .iter()
+        .any(|argument| matches!(argument.as_str(), "--help" | "-h"))
+    {
+        return None;
+    }
+    match arguments.first().map(String::as_str) {
+        Some("service") => {
+            Some("Usage: phairdlna-cli service <install|uninstall|status|start|stop> [options]\n")
+        }
+        Some("config") => Some(
+            "Usage: phairdlna-cli config <path|validate|show|export|import|explain> [options]\n",
+        ),
+        _ => Some(USAGE),
     }
 }

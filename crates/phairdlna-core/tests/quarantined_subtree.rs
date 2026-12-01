@@ -48,6 +48,12 @@ fn permission_denied_subtree_is_quarantined_and_rest_is_indexed() {
     std::fs::set_permissions(&denied_subdir, Permissions::from_mode(0o000))
         .expect("set permission 000");
 
+    if std::fs::read_dir(&denied_subdir).is_ok() {
+        eprintln!("NOT RUN — effective user can read mode-000 directory");
+        let _ = std::fs::set_permissions(&denied_subdir, original_perms);
+        return;
+    }
+
     let root = MediaRoot {
         name: "TestRoot".to_owned(),
         path: root_path.to_string_lossy().to_string(),

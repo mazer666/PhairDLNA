@@ -28,6 +28,7 @@ pub(super) async fn start(
     settings: &TranscodeSection,
     transfer: TransferHandle,
     permit: OwnedSemaphorePermit,
+    process_permit: OwnedSemaphorePermit,
     token: StreamToken,
 ) -> Result<Body, String> {
     if !settings.enabled {
@@ -57,7 +58,7 @@ pub(super) async fn start(
     let (sender, receiver) = mpsc::channel(4);
     let timeout = Duration::from_secs(settings.max_process_duration_seconds);
     tokio::spawn(async move {
-        let _guards = (transfer, permit, token);
+        let _guards = (transfer, permit, process_permit, token);
         run_child(&mut child, &mut stdout, sender, timeout).await;
     });
     Ok(Body::from_stream(ChannelStream { receiver }))

@@ -79,7 +79,7 @@ fn a_surface_that_is_not_there_is_a_stopped_server() {
     });
 
     assert_eq!(outcome, phairdlna_mac::app::RefreshOutcome::Changed);
-    assert_eq!(app.snapshot().state, ServerState::Stopped);
+    assert_eq!(app.snapshot().state, ServerState::Unavailable);
     let lines = lines_of(&app);
     assert!(
         lines

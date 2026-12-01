@@ -102,12 +102,36 @@ impl Redactor {
     /// as it is: the number of a port and the name of a service are not
     /// private.
     pub fn value(&self, value: &str) -> String {
-        match classify(value) {
-            Some((Kind::Path, _)) => self.pseudonym(Kind::Path, value),
-            Some((Kind::Address, _)) => self.pseudonym(Kind::Address, value),
-            Some((Kind::Device, _)) => self.pseudonym(Kind::Device, value),
-            None => value.to_owned(),
+        if let Some((kind, _)) = classify(value) {
+            return self.pseudonym(kind, value);
         }
+        value
+            .split_inclusive(char::is_whitespace)
+            .map(|part| self.redact_token(part))
+            .collect()
+    }
+
+    /// Redacts one path-like token while retaining surrounding punctuation.
+    fn redact_token(&self, token: &str) -> String {
+        let is_token_character = |character: char| {
+            character.is_alphanumeric() || matches!(character, '/' | '\\' | '.' | '_' | '-')
+        };
+        let start = token
+            .find(|character: char| is_token_character(character))
+            .unwrap_or(token.len());
+        let end = token
+            .rfind(|character: char| is_token_character(character))
+            .map_or(start, |position| {
+                position + token[position..].chars().next().map_or(0, char::len_utf8)
+            });
+        if start >= end {
+            return token.to_owned();
+        }
+        let candidate = &token[start..end];
+        let replacement = classify(candidate)
+            .map(|(kind, _)| self.pseudonym(kind, candidate))
+            .unwrap_or_else(|| candidate.to_owned());
+        format!("{}{}{}", &token[..start], replacement, &token[end..])
     }
 
     /// Redacts every field of a record.
@@ -134,7 +158,9 @@ fn classify(value: &str) -> Option<(Kind, &str)> {
     if is_url(value) {
         return None;
     }
-    if looks_like_path(value) {
+    let absolute_path = value.starts_with('/') || value.starts_with('\\');
+    let path_token = !value.chars().any(char::is_whitespace) && looks_like_path(value);
+    if absolute_path || path_token {
         return Some((Kind::Path, value));
     }
     if is_address(value) {
@@ -179,7 +205,18 @@ fn looks_like_path(value: &str) -> bool {
     if value.starts_with('/') || value.starts_with('\\') {
         return true;
     }
-    value.contains('/') || value.contains('\\')
+    value.contains('/') || value.contains('\\') || is_bare_filename(value)
+}
+
+/// Whether a token has a filename extension but no path separator.
+fn is_bare_filename(value: &str) -> bool {
+    value.rsplit_once('.').is_some_and(|(stem, extension)| {
+        !stem.is_empty()
+            && !extension.is_empty()
+            && extension
+                .chars()
+                .all(|character| character.is_ascii_alphabetic())
+    })
 }
 
 /// Whether a value is a UUID.

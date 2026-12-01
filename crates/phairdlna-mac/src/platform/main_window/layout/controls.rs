@@ -11,7 +11,7 @@ use std::cell::RefCell;
 
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSAccessibility, NSButton, NSPopUpButton, NSTextField};
+use objc2_app_kit::{NSAccessibility, NSButton, NSPopUpButton};
 use objc2_foundation::NSString;
 
 use super::super::super::bridge::MenuTarget;
@@ -31,16 +31,6 @@ pub(in crate::platform::main_window) struct ServerControls {
     pub(super) reveal_folder: Retained<NSButton>,
     /// The button that removes the chosen folder.
     pub(super) remove_folder: Retained<NSButton>,
-    /// The label of the server name.
-    pub(super) device_name_label: Retained<NSTextField>,
-    /// The field of the server name.
-    pub(super) device_name_field: Retained<NSTextField>,
-    /// The label of the HTTP port.
-    pub(super) http_port_label: Retained<NSTextField>,
-    /// The field of the HTTP port.
-    pub(super) http_port_field: Retained<NSTextField>,
-    /// The button that saves the settings.
-    pub(super) save_settings: Retained<NSButton>,
     /// The paths of the folders, in the order of the list.
     roots: RefCell<Vec<String>>,
 }
@@ -55,6 +45,9 @@ impl ServerControls {
     ) -> Self {
         let toggle = button(mtm, strings, "", MenuAction::StartServer, target);
         let folder_picker = NSPopUpButton::new(mtm);
+        folder_picker.setAccessibilityLabel(Some(&NSString::from_str(
+            strings.text("overview.accessibility.folders"),
+        )));
         let reveal_folder = button(
             mtm,
             strings,
@@ -69,35 +62,11 @@ impl ServerControls {
             MenuAction::RemoveMediaFolder,
             target,
         );
-        let (device_name_label, device_name_field) = editable_field(
-            mtm,
-            strings.text("overview.server_name"),
-            &settings.device_name,
-            target,
-        );
-        let (http_port_label, http_port_field) = editable_field(
-            mtm,
-            strings.text("overview.http_port"),
-            &port_text(settings.http_port),
-            target,
-        );
-        let save_settings = button(
-            mtm,
-            strings,
-            strings.text("overview.save_settings"),
-            MenuAction::SaveSettings,
-            target,
-        );
         let controls = Self {
             toggle,
             folder_picker,
             reveal_folder,
             remove_folder,
-            device_name_label,
-            device_name_field,
-            http_port_label,
-            http_port_field,
-            save_settings,
             roots: RefCell::new(Vec::new()),
         };
         controls.set_roots(strings, &settings.roots);
@@ -149,22 +118,6 @@ impl ServerControls {
         }
         self.roots.borrow().get(index as usize).cloned()
     }
-
-    /// Writes the settings into the fields.
-    pub(in crate::platform::main_window) fn set_values(&self, settings: &ServerSettings) {
-        self.device_name_field
-            .setStringValue(&NSString::from_str(&settings.device_name));
-        self.http_port_field
-            .setStringValue(&NSString::from_str(&port_text(settings.http_port)));
-    }
-
-    /// The values the user typed into the fields.
-    pub(in crate::platform::main_window) fn values(&self) -> (String, String) {
-        (
-            self.device_name_field.stringValue().to_string(),
-            self.http_port_field.stringValue().to_string(),
-        )
-    }
 }
 
 /// Builds a button that carries out one action.
@@ -190,34 +143,7 @@ fn tooltip_key(action: MenuAction) -> Option<&'static str> {
     match action {
         MenuAction::RevealSelectedFolder => Some("overview.tooltip.reveal_folder"),
         MenuAction::RemoveMediaFolder => Some("overview.tooltip.remove_folder"),
-        MenuAction::SaveSettings => Some("overview.tooltip.save_settings"),
         _ => None,
-    }
-}
-
-/// Builds a field the user may change, with the label that names it.
-fn editable_field(
-    mtm: MainThreadMarker,
-    label: &str,
-    value: &str,
-    target: &MenuTarget,
-) -> (Retained<NSTextField>, Retained<NSTextField>) {
-    let label_field = NSTextField::wrappingLabelWithString(&NSString::from_str(label), mtm);
-    label_field.setTextColor(Some(&objc2_app_kit::NSColor::secondaryLabelColor()));
-    let field = NSTextField::new(mtm);
-    field.setStringValue(&NSString::from_str(value));
-    field.setEditable(true);
-    field.setSelectable(true);
-    target.configure_rounded_field(&field);
-    field.setAccessibilityLabel(Some(&NSString::from_str(label)));
-    (label_field, field)
-}
-
-/// The port as the text of a field; a port the app does not know stays empty.
-fn port_text(port: u16) -> String {
-    match port {
-        0 => String::new(),
-        port => port.to_string(),
     }
 }
 

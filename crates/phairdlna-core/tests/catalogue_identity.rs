@@ -139,6 +139,40 @@ fn the_identity_key_of_a_file_is_the_same_for_every_root() {
     assert_eq!(through_the_first, through_the_second);
 }
 
+/// Inserting and reordering named roots does not change existing object IDs.
+#[test]
+fn root_edits_preserve_existing_object_ids() {
+    let directory = tempdir().expect("a temporary directory");
+    let music = directory.path().join("Music");
+    let films = directory.path().join("Films");
+    let photos = directory.path().join("Photos");
+    for path in [&music, &films, &photos] {
+        fs::create_dir_all(path).expect("the root is created");
+    }
+    fs::write(music.join("Track.mkv"), MP4_HEAD).expect("the track is written");
+    fs::write(films.join("Film.mkv"), MP4_HEAD).expect("the film is written");
+    fs::write(photos.join("Photo.mkv"), MP4_HEAD).expect("the photo is written");
+    let before = Catalogue::build(
+        &[root("Music", &music), root("Films", &films)],
+        SymlinkPolicy::Skip,
+        &LocalFileSystem,
+    );
+    let expected = [id_of(&before, "Track.mkv"), id_of(&before, "Film.mkv")];
+    let after = Catalogue::build(
+        &[
+            root("Photos", &photos),
+            root("Films", &films),
+            root("Music", &music),
+        ],
+        SymlinkPolicy::Skip,
+        &LocalFileSystem,
+    );
+    assert_eq!(
+        expected,
+        [id_of(&after, "Track.mkv"), id_of(&after, "Film.mkv")]
+    );
+}
+
 /// Two volumes keep two keys for one path.
 #[test]
 fn two_volumes_keep_two_identity_keys() {

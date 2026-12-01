@@ -33,7 +33,8 @@ impl FileStream {
     /// The file is opened for reading only; the daemon never writes to a media
     /// file (`REL-001`).
     pub async fn open(path: PathBuf, offset: u64) -> Result<Self, std::io::Error> {
-        let mut file = File::open(path).await?;
+        let file = open_verified(&path)?;
+        let mut file = File::from_std(file);
         let size = file.metadata().await?.len();
         if offset > 0 {
             file.seek(SeekFrom::Start(offset)).await?;
@@ -62,6 +63,89 @@ impl FileStream {
     pub fn limit(&mut self, length: u64) {
         self.remaining = length.min(self.size);
     }
+}
+
+/// Opens a resolved media path without following a swapped final symlink.
+fn open_verified(path: &std::path::Path) -> Result<std::fs::File, std::io::Error> {
+    open_verified_after_check(path, || {})
+}
+
+/// Opens only if the descriptor still has the identity seen before the open.
+fn open_verified_after_check(
+    path: &std::path::Path,
+    before_open: impl FnOnce(),
+) -> Result<std::fs::File, std::io::Error> {
+    let expected = std::fs::metadata(path)?;
+    before_open();
+    let file = open_no_follow(path)?;
+    let actual = file.metadata()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if actual.dev() != expected.dev() || actual.ino() != expected.ino() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "media file changed while it was opened",
+            ));
+        }
+    }
+    #[cfg(not(unix))]
+    if actual.len() != expected.len() || actual.modified()? != expected.modified()? {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "media file changed while it was opened",
+        ));
+    }
+    Ok(file)
+}
+
+/// Opens the final component without following a symbolic link.
+#[cfg(unix)]
+fn open_no_follow(path: &std::path::Path) -> Result<std::fs::File, std::io::Error> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(target_os = "macos")]
+    const NO_FOLLOW: i32 = 0x100;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const NO_FOLLOW: i32 = 0x2_0000;
+    #[cfg(any(
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const NO_FOLLOW: i32 = 0x100;
+    #[cfg(not(any(
+        target_os = "macos",
+        target_os = "linux",
+        target_os = "android",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )))]
+    return Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "no-follow file opening is unsupported on this platform",
+    ));
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "linux",
+        target_os = "android",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(NO_FOLLOW)
+        .open(path)
+}
+
+/// Opens a file on a platform without Unix no-follow flags.
+#[cfg(not(unix))]
+fn open_no_follow(path: &std::path::Path) -> Result<std::fs::File, std::io::Error> {
+    std::fs::OpenOptions::new().read(true).open(path)
 }
 
 impl Stream for FileStream {
@@ -123,5 +207,30 @@ impl Stream for PermittedStream {
     /// Reads the next piece of the file.
     fn poll_next(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         Pin::new(&mut self.get_mut().inner).poll_next(context)
+    }
+}
+
+#[cfg(test)]
+mod secure_open_tests {
+    use super::open_verified_after_check;
+
+    /// A symlink swapped in after metadata inspection is refused.
+    #[cfg(unix)]
+    #[test]
+    fn refuses_a_symlink_swapped_between_check_and_open() {
+        use std::os::unix::fs::symlink;
+        let root = tempfile::tempdir().expect("temporary root");
+        let outside = tempfile::tempdir().expect("temporary outside root");
+        let victim = root.path().join("film.mkv");
+        let secret = outside.path().join("secret.mkv");
+        std::fs::write(&victim, b"inside").expect("write in-root file");
+        std::fs::write(&secret, b"secret").expect("write outside file");
+
+        let result = open_verified_after_check(&victim, || {
+            std::fs::remove_file(&victim).expect("remove checked file");
+            symlink(&secret, &victim).expect("swap in symlink");
+        });
+
+        assert!(result.is_err(), "the outside target must not be opened");
     }
 }

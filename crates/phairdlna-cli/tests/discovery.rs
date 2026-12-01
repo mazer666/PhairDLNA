@@ -43,7 +43,7 @@ fn a_search_is_answered() {
     let mut searcher = plain_socket();
     let search = format!(
         "M-SEARCH * HTTP/1.1\r\nHOST: {GROUP}:{port}\r\nMAN: \"ssdp:discover\"\r\n\
-         MX: 1\r\nST: ssdp:all\r\n\r\n"
+         MX: 30\r\nST: ssdp:all\r\n\r\n"
     );
     searcher
         .send_to(search.as_bytes(), SocketAddr::new(GROUP.into(), port))

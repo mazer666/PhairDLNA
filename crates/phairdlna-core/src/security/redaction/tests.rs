@@ -52,7 +52,7 @@ fn a_public_value_is_left_alone() {
 
     assert_eq!(redactor.value("8200"), "8200");
     assert_eq!(redactor.value("info"), "info");
-    assert_eq!(redactor.value("film.mkv"), "film.mkv");
+    assert_eq!(redactor.value("film.mkv"), "<path:1>");
 }
 
 /// A path inside a field is redacted.
@@ -114,4 +114,16 @@ fn a_url_is_left_alone() {
         redactor.value("http://192.168.1.20:8200/description.xml"),
         "http://192.168.1.20:8200/description.xml"
     );
+}
+
+/// Paths inside scanner prose and bare media filenames are redacted in place.
+#[test]
+fn paths_inside_sentences_and_bare_filenames_are_redacted() {
+    let redactor = Redactor::new();
+    let warning =
+        redactor.value("the folder \"Films/Private\" cannot be read; film.mkv was skipped");
+    assert!(warning.starts_with("the folder \"<path:"), "{warning}");
+    assert!(!warning.contains("Films/Private"), "{warning}");
+    assert!(!warning.contains("film.mkv"), "{warning}");
+    assert!(warning.contains("cannot be read"), "{warning}");
 }

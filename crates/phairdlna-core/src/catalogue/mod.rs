@@ -256,13 +256,53 @@ pub trait ContentSource {
     /// The catalogue owns the search (F-09); until it exists, the search runs
     /// over the children the container returned.
     fn search(&self, container_id: &str, property: &str, text: &str) -> Vec<ContentItem> {
-        match self.container(container_id) {
-            Some(container) => container
-                .children
-                .into_iter()
-                .filter(|item| item.matches(property, text))
-                .collect(),
-            None => Vec::new(),
+        // The traversal is iterative and bounded so a malformed catalogue or
+        // very large library cannot turn one unauthenticated search into an
+        // unbounded allocation (`SEC-060`).
+        const MAX_VISITED_CONTAINERS: usize = 10_000;
+        const MAX_SEARCH_MATCHES: usize = 10_000;
+        const MAX_PENDING_CONTAINERS: usize = 10_000;
+        let mut pending = vec![container_id.to_owned()];
+        let mut visited = std::collections::HashSet::new();
+        let mut matches = Vec::new();
+        while let Some(id) = pending.pop() {
+            if matches.len() >= MAX_SEARCH_MATCHES {
+                return matches;
+            }
+            if visited.len() >= MAX_VISITED_CONTAINERS || !visited.insert(id.clone()) {
+                continue;
+            }
+            let Some(container) = self.container(&id) else {
+                continue;
+            };
+            for child in container.children {
+                collect_search_match(
+                    child,
+                    property,
+                    text,
+                    &mut pending,
+                    &mut matches,
+                    MAX_PENDING_CONTAINERS,
+                );
+            }
         }
+        matches
+    }
+}
+
+/// Adds a child's container ID to the traversal and retains matching children.
+fn collect_search_match(
+    child: ContentItem,
+    property: &str,
+    text: &str,
+    pending: &mut Vec<String>,
+    matches: &mut Vec<ContentItem>,
+    pending_limit: usize,
+) {
+    if child.is_container() && pending.len() < pending_limit {
+        pending.push(child.id.clone());
+    }
+    if child.matches(property, text) {
+        matches.push(child);
     }
 }

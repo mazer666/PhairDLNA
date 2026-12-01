@@ -122,7 +122,8 @@ impl Builder<'_> {
         symlink_policy: SymlinkPolicy,
         roots: &[MediaRoot],
     ) -> ContentItem {
-        let root_key = index.to_string();
+        // The configured name is stable when users reorder or add other roots.
+        let root_key = root.name.clone();
         let policy = root.symlink_policy.unwrap_or(symlink_policy);
         let excludes = excluded_roots(roots, index);
         let (volume, path, outcome) =

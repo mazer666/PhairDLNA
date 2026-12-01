@@ -153,6 +153,13 @@ impl Strings {
         format::fill_placeholders(self.text(key), arguments)
     }
 
+    /// Formats a count with language-specific singular or plural wording.
+    pub fn plural_text(&self, singular_key: &str, plural_key: &str, count: u64) -> String {
+        let key = if count == 1 { singular_key } else { plural_key };
+        let count = count.to_string();
+        self.format(key, &[("count", &count), ("streams", &count)])
+    }
+
     /// The keys of the language, in alphabetical order.
     pub fn keys(&self) -> Vec<&str> {
         self.texts.keys().map(String::as_str).collect()

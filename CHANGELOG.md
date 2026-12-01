@@ -5,7 +5,38 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0-alpha.62] - 2026-12-01
+
+Owner-directed alpha publication delivering a complete macOS UX/UI overhaul (DEC-087)
+and resolving core DLNA/UPnP protocol, security, and quality-gate audit issues.
+
+### Changed & Improved
+
+- **macOS 3-Zone Dashboard & Preferences Overhaul (DEC-087):**
+  - Replaced the cluttered main-window layout with a clean 3-zone Dashboard (Hero Status Card
+    with direct Settings button, Shared Media Folders card, and balanced Network & Activity
+    cards) using `NSLineBreakMode::ByWordWrapping` throughout.
+  - Eliminated nested scrolling in the Preferences window, added styled `NSBox` section cards
+    with 2-column macOS form alignment, exposed `[transcode]` audio compatibility settings, and
+    added a change-summary confirmation dialog before saving expert settings (#25).
+  - Enabled adding and removing media folders while the server is running (#22), fixed
+    selected-folder removal (#13), preserved true server lifecycle/error states (#23), removed
+    blocking 1s main-thread port probes (#24), and added localized pluralization across all 5
+    locales (#50).
+  - Added `PhairDLNA.entitlements` and `PrivacyInfo.xcprivacy` to the macOS bundle (#39).
+- **DLNA/UPnP Protocol & Media Improvements:**
+  - Fixed `If-Range` evaluation with `ETag` and `Last-Modified` (#14), clamped `M-SEARCH`
+    `MX > 5` to `5` (#20), unified `res@protocolInfo` and `contentFeatures.dlna.org` (#28),
+    expanded the served-MIME registry (#34), and returned HTTP 500 for SOAP faults (#35).
+  - Added MKV/WebM/MOV/AVI/MPEG-TS duration & bitrate probing (#15), stable name-based
+    object identifiers with schema v2 index migration (#21), `BrowseMetadata` / `RequestedCount=0`
+    / recursive `Search` (#33), and `sec:CaptionInfoEx`, `dc:date`, `presentationURL`, and
+    120×120 PNG `iconList` (#51).
+- **Security, CLI & Release Hygiene:**
+  - Hardened symlink containment against TOCTOU (#48), redacted relative paths in admin
+    diagnostics (#36), added whole-request read deadlines and SSDP per-source rate limiting
+    (#47), protected external transcoding concurrency (#26), fixed CLI `--help`/`--version`
+    (#49), restored all local quality gates (#12), and hardened release packaging (#29, #30).
 
 ### Documentation
 
@@ -13,19 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cda509d` produced 43 findings across functionality, usability, visual design,
   security, continuous integration, release hygiene and documentation. The report is
   `docs/05-quality/reviews/AUDIT-2026-11-30.md`; every finding is filed as a GitHub issue
-  with the `audit` label. **No source code was changed by the audit.**
-- The documentation was reconciled with the repository: the requirement count in
-  `docs/README.md`, the gate and test-target counts in `docs/05-quality/QUALITY-GATES.md`,
-  the conformance coverage in `docs/05-quality/INTEROPERABILITY-MATRIX.md`, the XSD and
-  corpus claims in `docs/05-quality/TEST-STRATEGY.md`, the gate tables in
-  `docs/06-development/BUILD-AND-TEST.md`, the duplicated planned paths in
-  `WHERE_TO_CHANGE.md`, the feature-specification links in
-  `docs/01-product/FEATURE-CATALOG.md`, the CI run history in
-  `docs/07-project/CI-POLICY.md` and the outstanding `unsafe` exemption in
-  `docs/00-governance/EXCEPTIONS.md`.
-- The status report and the release blockers now record the **measured** gate state of the
-  current HEAD: the lint, complexity and test gates fail at `cda509d`, and no continuous
-  integration run has happened since 2026-11-15.
+  with the `audit` label.
 
 ## [0.1.0-alpha.61] - 2026-11-30
 

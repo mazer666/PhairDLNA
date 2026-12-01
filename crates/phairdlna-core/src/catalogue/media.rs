@@ -21,11 +21,19 @@ pub fn mime_of_extension(extension: &str) -> Option<&'static str> {
     match extension.to_ascii_lowercase().as_str() {
         "mp4" | "m4v" => Some("video/mp4"),
         "mkv" | "mk3d" => Some("video/x-matroska"),
-        "webm" => Some("video/x-matroska"),
+        "webm" => Some("video/webm"),
         "mpeg" | "mpg" | "m2v" | "ts" => Some("video/mpeg"),
+        "mov" | "qt" => Some("video/quicktime"),
+        "avi" => Some("video/x-msvideo"),
+        "wmv" => Some("video/x-ms-wmv"),
         "mp3" => Some("audio/mpeg"),
         "m4a" | "m4b" => Some("audio/mp4"),
+        "flac" => Some("audio/flac"),
+        "ogg" | "oga" | "ogv" => Some("audio/ogg"),
         "jpg" | "jpeg" => Some("image/jpeg"),
+        "png" => Some("image/png"),
+        "gif" => Some("image/gif"),
+        "webp" => Some("image/webp"),
         "m3u" | "m3u8" => Some("audio/x-mpegurl"),
         "pls" => Some("audio/x-scpls"),
         _ => None,
@@ -74,6 +82,32 @@ mod tests {
         assert_eq!(mime_of_extension("mkv"), Some("video/x-matroska"));
         assert_eq!(mime_of_extension("MP3"), Some("audio/mpeg"));
         assert_eq!(mime_of_extension("jpg"), Some("image/jpeg"));
+        assert_eq!(mime_of_extension("webm"), Some("video/webm"));
+    }
+
+    /// Every extension maps into the served registry, including playlists.
+    #[test]
+    fn every_extension_is_registered_and_every_registered_type_has_an_extension() {
+        let extensions = [
+            "mp4", "m4v", "mkv", "mk3d", "webm", "mpeg", "mpg", "m2v", "ts", "mov", "qt", "avi",
+            "wmv", "mp3", "m4a", "m4b", "flac", "ogg", "oga", "ogv", "jpg", "jpeg", "png", "gif",
+            "webp", "m3u", "m3u8", "pls",
+        ];
+        for extension in extensions {
+            let mime = mime_of_extension(extension).expect("listed extension has a type");
+            assert!(
+                crate::catalogue::mime::is_served(mime),
+                "{extension}: {mime}"
+            );
+        }
+        for mime in crate::catalogue::mime::SUPPORTED_MIME_TYPES {
+            assert!(
+                extensions
+                    .iter()
+                    .any(|extension| mime_of_extension(extension) == Some(mime)),
+                "{mime}"
+            );
+        }
     }
 
     /// An extension nobody knows gives no answer.

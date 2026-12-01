@@ -7,6 +7,9 @@ use std::path::PathBuf;
 
 use phairdlna_cli::service::ServiceCommand;
 use phairdlna_cli::Command;
+#[path = "main_parse/option_error.rs"]
+mod option_error;
+use option_error::unknown_option;
 
 /// The options that the parser understands.
 #[derive(Debug, Default)]
@@ -77,7 +80,7 @@ pub fn parse(arguments: &[String]) -> Result<Command, String> {
                 options.apply = true;
                 index += 1;
             }
-            "-h" | "--help" => return Err("help requested".to_owned()),
+            other if other.starts_with('-') => return Err(unknown_option(other)),
             other => {
                 rest.push(other);
                 index += 1;

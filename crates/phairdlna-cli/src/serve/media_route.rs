@@ -15,7 +15,7 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap as AxumHeaders, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use phairdlna_core::catalogue::ContentSource;
-use phairdlna_core::http::headers::{GET_CONTENT_FEATURES, IF_RANGE, RANGE, TRANSFER_MODE};
+use phairdlna_core::http::headers::{ETAG, GET_CONTENT_FEATURES, IF_RANGE, RANGE, TRANSFER_MODE};
 use phairdlna_core::http::request::{MediaRequest, Method as CoreMethod};
 use phairdlna_core::http::response::Body as CoreBody;
 use tokio::sync::OwnedSemaphorePermit;
@@ -73,9 +73,11 @@ pub(super) async fn media(
         &id,
         is_head,
         wants_remux,
-        permit,
-        transfer,
-        token,
+        ResponseResources {
+            permit,
+            transfer,
+            token,
+        },
     )
     .await;
     // The time the server needed to prepare the answer is a hint about the
@@ -116,7 +118,7 @@ fn media_request(id: &str, method: &Method, headers: &AxumHeaders) -> MediaReque
         _ => CoreMethod::Get,
     };
     let mut request = MediaRequest::new(core_method, format!("/media/{id}"), Default::default());
-    for name in [RANGE, IF_RANGE, TRANSFER_MODE, GET_CONTENT_FEATURES] {
+    for name in [RANGE, IF_RANGE, ETAG, TRANSFER_MODE, GET_CONTENT_FEATURES] {
         if let Some(value) = headers.get(name).and_then(|value| value.to_str().ok()) {
             request.headers.set(name, value);
         }
@@ -124,20 +126,60 @@ fn media_request(id: &str, method: &Method, headers: &AxumHeaders) -> MediaReque
     request
 }
 
-/// Turns the answer of the delivery layer into an HTTP answer.
-///
-/// The file is resolved once, for every method: a file that left the root is
-/// refused the same way for a `GET` and for a `HEAD` (`INT-098`).
+/// Resources that belong to one media response.
+struct ResponseResources {
+    permit: Option<OwnedSemaphorePermit>,
+    transfer: TransferHandle,
+    token: StreamToken,
+}
+
+/// Inputs used to decide whether a response can be remuxed.
+struct RemuxRequest<'a> {
+    answer: &'a phairdlna_core::http::response::MediaResponse,
+    context: &'a ServerContext,
+    id: &'a str,
+    path: Option<&'a std::path::Path>,
+    is_head: bool,
+    hinted: bool,
+    response: Response,
+}
+
+/// Turns the core's delivery decision into an HTTP answer.
 async fn media_answer(
     answer: &phairdlna_core::http::response::MediaResponse,
     context: &ServerContext,
     id: &str,
     is_head: bool,
     wants_remux: bool,
-    mut permit: Option<OwnedSemaphorePermit>,
-    transfer: TransferHandle,
-    token: StreamToken,
+    resources: ResponseResources,
 ) -> Response {
+    let response = response_headers(answer);
+    let path = context.media.path_of(id);
+    let mut resources = Some(resources);
+    if let Some(response) = remux_response(
+        RemuxRequest {
+            answer,
+            context,
+            id,
+            path: path.as_deref(),
+            is_head,
+            hinted: wants_remux,
+            response,
+        },
+        &mut resources,
+    )
+    .await
+    {
+        return response;
+    }
+    match resources {
+        Some(resources) => media_body(answer, context, id, is_head, path, resources).await,
+        None => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+    }
+}
+
+/// Builds the status and headers of a media answer.
+fn response_headers(answer: &phairdlna_core::http::response::MediaResponse) -> Response {
     let mut response = Response::new(Body::empty());
     *response.status_mut() =
         StatusCode::from_u16(answer.status.code()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
@@ -149,76 +191,150 @@ async fn media_answer(
             response.headers_mut().insert(name, value);
         }
     }
-    let path = context.media.path_of(id);
-    if wants_remux && !is_head && context.transcode.enabled {
-        if matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. }) {
-            if let (Some(path), Some(permit)) = (path.as_ref(), permit.take()) {
-                match super::media_remux::response(
-                    response,
-                    path,
-                    &context.transcode,
-                    transfer,
-                    permit,
-                    token,
-                )
-                .await
-                {
-                    Ok(response) => return response,
-                    Err(error) => {
-                        context
-                            .logger
-                            .warn("audio remux could not start", &[("reason", &error)]);
-                        return StatusCode::SERVICE_UNAVAILABLE.into_response();
-                    }
-                }
-            }
+    response
+}
+
+/// Tries the explicitly requested audio remux path.
+async fn remux_response(
+    request: RemuxRequest<'_>,
+    resources: &mut Option<ResponseResources>,
+) -> Option<Response> {
+    let RemuxRequest {
+        answer,
+        context,
+        id,
+        path,
+        is_head,
+        hinted,
+        response,
+    } = request;
+    if matches!(&answer.body, CoreBody::Slice { .. }) && hinted {
+        return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
+    }
+    let remuxable = context
+        .library
+        .with_catalogue(|catalogue| catalogue.item_of(id))
+        .is_some_and(remuxable_item);
+    let selected = hinted
+        && !is_head
+        && remuxable
+        && context.transcode.enabled
+        && matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. });
+    if !selected {
+        return None;
+    }
+    if !resources
+        .as_ref()
+        .is_some_and(|value| value.permit.is_some())
+    {
+        return None;
+    }
+    let path = path?;
+    let resources = resources.take()?;
+    let permit = resources.permit?;
+    match super::media_remux::response(
+        response,
+        path,
+        &context.transcode,
+        resources.transfer,
+        permit,
+        resources.token,
+    )
+    .await
+    {
+        Ok(response) => Some(response),
+        Err(error) => {
+            context
+                .logger
+                .warn("audio remux could not start", &[("reason", &error)]);
+            Some(StatusCode::SERVICE_UNAVAILABLE.into_response())
         }
     }
-    response = match answer.body {
+}
+
+/// Remux is restricted to video files the server knows are Matroska.
+fn remuxable_item(item: phairdlna_core::catalogue::ContentItem) -> bool {
+    matches!(
+        item.kind,
+        phairdlna_core::catalogue::MediaKind::Movie
+            | phairdlna_core::catalogue::MediaKind::VideoBroadcast
+    ) && item.metadata.mime_type.as_deref() == Some("video/x-matroska")
+}
+
+/// Builds a response body from the core's delivery decision.
+async fn media_body(
+    answer: &phairdlna_core::http::response::MediaResponse,
+    context: &ServerContext,
+    id: &str,
+    is_head: bool,
+    path: Option<std::path::PathBuf>,
+    resources: ResponseResources,
+) -> Response {
+    match answer.body {
         CoreBody::Whole => {
-            super::media_file::with_file(
-                response,
-                Delivery {
-                    path,
-                    offset: 0,
-                    length: answer.content_length,
-                    id: id.to_owned(),
-                    permit,
-                    transfer,
-                    token: Some(token),
-                },
+            file_body(
+                answer,
                 context,
+                id,
+                path,
+                0,
+                answer.content_length,
+                resources,
             )
             .await
         }
         CoreBody::Slice { offset, length } => {
-            super::media_file::with_file(
-                response,
-                Delivery {
-                    path,
-                    offset,
-                    length,
-                    id: id.to_owned(),
-                    permit,
-                    transfer,
-                    token: Some(token),
-                },
-                context,
-            )
-            .await
+            file_body(answer, context, id, path, offset, length, resources).await
         }
         CoreBody::Text(text) => {
+            let mut response = response_headers(answer);
             if !is_head {
                 *response.body_mut() = Body::from(text);
             }
             response
         }
         CoreBody::None => match path {
-            // The answer is a `HEAD`: the file is inside a root, and the
-            // length of the answer is the one of the catalogue.
-            Some(_) => response,
-            None => super::media_file::refused(response, context, id),
+            Some(_) => response_headers(answer),
+            None => super::media_file::refused(response_headers(answer), context, id),
         },
-    };
-    response
+    }
+}
+
+/// Streams a whole file or a byte range.
+async fn file_body(
+    answer: &phairdlna_core::http::response::MediaResponse,
+    context: &ServerContext,
+    id: &str,
+    path: Option<std::path::PathBuf>,
+    offset: u64,
+    length: u64,
+    resources: ResponseResources,
+) -> Response {
+    super::media_file::with_file(
+        response_headers(answer),
+        Delivery {
+            path,
+            offset,
+            length,
+            id: id.to_owned(),
+            permit: resources.permit,
+            transfer: resources.transfer,
+            token: Some(resources.token),
+        },
+        context,
+    )
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::remuxable_item;
+    use phairdlna_core::catalogue::{ContentItem, MediaKind};
+
+    #[test]
+    fn a_playlist_cannot_trigger_remux() {
+        let mut playlist = ContentItem::new("list", "1", "List", MediaKind::Playlist);
+        playlist.metadata.mime_type = Some("video/x-matroska".to_owned());
+        assert!(!remuxable_item(playlist));
+    }
 }

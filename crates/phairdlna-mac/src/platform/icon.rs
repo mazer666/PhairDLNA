@@ -25,10 +25,13 @@ use crate::model::ServerState;
 /// rest of the system.
 fn symbol_of(state: &ServerState) -> &'static str {
     match state {
-        ServerState::Checking => "hourglass",
+        ServerState::Checking | ServerState::Starting => "hourglass",
         ServerState::Running => "antenna.radiowaves.left.and.right",
         ServerState::Scanning => "arrow.triangle.2.circlepath",
-        ServerState::Stopped => "antenna.radiowaves.left.and.right.slash",
+        ServerState::Degraded => "exclamationmark.triangle",
+        ServerState::Stopped | ServerState::Unavailable => {
+            "antenna.radiowaves.left.and.right.slash"
+        }
         ServerState::Refused => "exclamationmark.triangle",
     }
 }

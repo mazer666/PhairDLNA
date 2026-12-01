@@ -21,6 +21,8 @@ fn audio_remux_arguments_keep_each_value_as_an_argv_entry() {
     assert_eq!(
         build_audio_remux_args(Path::new("/media/a b.mkv"), None, "ac3"),
         vec![
+            "-protocol_whitelist",
+            "file",
             "-i",
             "/media/a b.mkv",
             "-c:v",
@@ -33,8 +35,8 @@ fn audio_remux_arguments_keep_each_value_as_an_argv_entry() {
         ]
     );
     assert_eq!(
-        build_audio_remux_args(Path::new("movie.mkv"), Some(12.5), "aac")[..2],
-        ["-ss", "12.5"]
+        build_audio_remux_args(Path::new("movie.mkv"), Some(12.5), "aac")[..4],
+        ["-protocol_whitelist", "file", "-ss", "12.5"]
     );
 }
 

@@ -15,7 +15,7 @@ use crate::didl::class_of;
 use crate::upnp::browse::{BrowseArguments, SortCriteria};
 
 /// The largest number of items one answer carries (`SEC-061`).
-pub const PAGE_LIMIT: usize = 500;
+pub const PAGE_LIMIT: usize = 10_000;
 
 /// The children the client asked for: the page after the offset and the limit.
 ///

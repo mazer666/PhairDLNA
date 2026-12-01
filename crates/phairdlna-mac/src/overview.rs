@@ -28,17 +28,17 @@ pub struct ServerToggle {
 /// is disabled until the application knows the state.
 pub fn server_toggle(state: ServerState) -> ServerToggle {
     match state {
-        ServerState::Running | ServerState::Scanning => ServerToggle {
+        ServerState::Running | ServerState::Scanning | ServerState::Degraded => ServerToggle {
             action: MenuAction::StopServer,
             title_key: "menu.action.stop_server",
             enabled: true,
         },
-        ServerState::Stopped | ServerState::Refused => ServerToggle {
+        ServerState::Stopped | ServerState::Refused | ServerState::Unavailable => ServerToggle {
             action: MenuAction::StartServer,
             title_key: "menu.action.start_server",
             enabled: true,
         },
-        ServerState::Checking => ServerToggle {
+        ServerState::Checking | ServerState::Starting => ServerToggle {
             action: MenuAction::StartServer,
             title_key: "menu.action.start_server",
             enabled: false,
@@ -75,9 +75,12 @@ pub fn overview_content(strings: &Strings, snapshot: &ServerSnapshot) -> Overvie
 fn state_text(strings: &Strings, state: ServerState) -> String {
     let key = match state {
         ServerState::Checking => "overview.state.checking",
+        ServerState::Starting => "overview.state.starting",
         ServerState::Running => "overview.state.running",
         ServerState::Scanning => "overview.state.scanning",
+        ServerState::Degraded => "overview.state.degraded",
         ServerState::Stopped => "overview.state.stopped",
+        ServerState::Unavailable => "overview.state.unavailable",
         ServerState::Refused => "overview.state.refused",
     };
     strings.text(key).to_owned()
@@ -85,22 +88,32 @@ fn state_text(strings: &Strings, state: ServerState) -> String {
 
 fn library_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
     match snapshot.state {
-        ServerState::Checking => strings.text("overview.library_checking").to_owned(),
-        ServerState::Running | ServerState::Scanning => {
-            let count = snapshot.catalogue_objects.to_string();
-            strings.format("overview.library_count", &[("count", &count)])
+        ServerState::Checking | ServerState::Starting => {
+            strings.text("overview.library_checking").to_owned()
         }
-        ServerState::Stopped | ServerState::Refused => {
+        ServerState::Running | ServerState::Scanning | ServerState::Degraded => strings
+            .plural_text(
+                "overview.library_count.one",
+                "overview.library_count.other",
+                snapshot.catalogue_objects,
+            ),
+        ServerState::Stopped | ServerState::Refused | ServerState::Unavailable => {
             strings.text("overview.library_unavailable").to_owned()
         }
     }
 }
 
 fn folder_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
-    if snapshot.state == ServerState::Checking {
+    if matches!(
+        snapshot.state,
+        ServerState::Checking | ServerState::Starting
+    ) {
         return strings.text("overview.folders_checking").to_owned();
     }
-    if matches!(snapshot.state, ServerState::Stopped | ServerState::Refused) {
+    if matches!(
+        snapshot.state,
+        ServerState::Stopped | ServerState::Refused | ServerState::Unavailable
+    ) {
         return strings.text("overview.folders_unavailable").to_owned();
     }
     if snapshot.roots.is_empty() {
@@ -124,7 +137,10 @@ fn folder_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
 }
 
 fn connection_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
-    if snapshot.state == ServerState::Checking {
+    if matches!(
+        snapshot.state,
+        ServerState::Checking | ServerState::Starting
+    ) {
         return strings.text("overview.connection_checking").to_owned();
     }
     let name = snapshot.device_name.trim();
@@ -183,7 +199,10 @@ fn activity_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
     if snapshot.state == ServerState::Checking {
         return strings.text("overview.activity_checking").to_owned();
     }
-    if matches!(snapshot.state, ServerState::Stopped | ServerState::Refused) {
+    if matches!(
+        snapshot.state,
+        ServerState::Stopped | ServerState::Refused | ServerState::Unavailable
+    ) {
         return strings.text("overview.activity_unavailable").to_owned();
     }
     let mut lines = Vec::new();
@@ -210,9 +229,12 @@ fn activity_text(strings: &Strings, snapshot: &ServerSnapshot) -> String {
         let remaining = (snapshot.transfers.len() - displayed_transfers).to_string();
         lines.push(strings.format("overview.activity_more", &[("count", &remaining)]));
     }
-    if lines.is_empty() && snapshot.active_streams > 0 {
-        let count = snapshot.active_streams.to_string();
-        lines.push(strings.format("overview.activity_stream_count", &[("count", &count)]));
+    if snapshot.active_streams > 0 {
+        lines.push(strings.plural_text(
+            "overview.activity_stream_count.one",
+            "overview.activity_stream_count.other",
+            snapshot.active_streams,
+        ));
     }
     if lines.is_empty() {
         lines.push(strings.text("overview.activity_empty").to_owned());

@@ -70,6 +70,8 @@ pub struct MediaObject {
     pub content_features: String,
     /// The validator of the object, used by `If-Range` (INT-093).
     pub validator: Option<String>,
+    /// The modification time in HTTP-date form, when known.
+    pub last_modified: Option<String>,
 }
 
 impl MediaObject {
@@ -87,6 +89,7 @@ impl MediaObject {
             kind,
             content_features: String::new(),
             validator: None,
+            last_modified: None,
         }
     }
 

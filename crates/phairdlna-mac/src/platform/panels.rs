@@ -92,3 +92,20 @@ pub fn ask_confirmation(
     // NSAlertFirstButtonReturn in AppKit is 1000
     alert.runModal() == 1000
 }
+
+/// Confirms a configuration write, with the first Cancel button as the default.
+pub fn confirm_expert_save(
+    mtm: MainThreadMarker,
+    title: &str,
+    message: &str,
+    cancel_label: &str,
+    save_label: &str,
+) -> bool {
+    let alert = NSAlert::new(mtm);
+    alert.setMessageText(&NSString::from_str(title));
+    alert.setInformativeText(&NSString::from_str(message));
+    alert.setAlertStyle(NSAlertStyle::Warning);
+    alert.addButtonWithTitle(&NSString::from_str(cancel_label));
+    alert.addButtonWithTitle(&NSString::from_str(save_label));
+    alert.runModal() != NSModalResponseOK
+}

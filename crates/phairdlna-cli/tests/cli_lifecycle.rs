@@ -83,3 +83,49 @@ fn ops_010_multi_instance_service_identity() {
     assert!(id_path1.exists());
     assert!(id_path2.exists());
 }
+
+/// OPS-014: global help and version flags are successful output operations.
+#[test]
+fn help_and_version_flags_exit_successfully() {
+    let binary = env!("CARGO_BIN_EXE_phairdlna-cli");
+    let help = std::process::Command::new(binary)
+        .arg("--help")
+        .output()
+        .expect("run help");
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("Usage: phairdlna-cli"));
+    assert!(help.stderr.is_empty());
+
+    for (command, usage) in [
+        ("service", "Usage: phairdlna-cli service"),
+        ("config", "Usage: phairdlna-cli config"),
+    ] {
+        let output = std::process::Command::new(binary)
+            .args([command, "--help"])
+            .output()
+            .expect("run subcommand help");
+        assert!(output.status.success());
+        assert!(String::from_utf8_lossy(&output.stdout).contains(usage));
+    }
+
+    let version = std::process::Command::new(binary)
+        .arg("--version")
+        .output()
+        .expect("run version");
+    assert!(version.status.success());
+    assert!(String::from_utf8_lossy(&version.stdout).contains("PhairDLNA"));
+}
+
+/// A misspelled option is distinguished from a command and suggests its spelling.
+#[test]
+fn unknown_options_are_named_and_suggested() {
+    let binary = env!("CARGO_BIN_EXE_phairdlna-cli");
+    let result = std::process::Command::new(binary)
+        .arg("--jsn")
+        .output()
+        .expect("run invalid option");
+    assert_eq!(result.status.code(), Some(64));
+    let error = String::from_utf8_lossy(&result.stderr);
+    assert!(error.contains("unknown option"), "{error}");
+    assert!(error.contains("--json"), "{error}");
+}

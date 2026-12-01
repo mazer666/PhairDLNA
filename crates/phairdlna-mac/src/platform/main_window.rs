@@ -43,7 +43,7 @@ impl MainWindow {
         let scroll = NSScrollView::new(mtm);
         scroll.setFrame(NSRect::new(
             NSPoint::new(0.0, 0.0),
-            NSSize::new(920.0, 660.0),
+            NSSize::new(840.0, 620.0),
         ));
         scroll.setAutoresizingMask(
             NSAutoresizingMaskOptions::ViewWidthSizable
@@ -55,14 +55,14 @@ impl MainWindow {
         let controller = NSViewController::new(mtm);
         controller.setView(&scroll);
         let window = NSWindow::windowWithContentViewController(&controller);
-        window.setContentSize(NSSize::new(920.0, 660.0));
+        window.setContentSize(NSSize::new(840.0, 620.0));
         window.setStyleMask(
             NSWindowStyleMask::Titled
                 | NSWindowStyleMask::Closable
                 | NSWindowStyleMask::Miniaturizable
                 | NSWindowStyleMask::Resizable,
         );
-        window.setContentMinSize(NSSize::new(620.0, 420.0));
+        window.setContentMinSize(NSSize::new(680.0, 520.0));
         window.setTitle(&NSString::from_str(strings.text("overview.title")));
         window.center();
         target.attach_window_delegate(&window);
@@ -86,9 +86,9 @@ impl MainWindow {
         settings: &ServerSettings,
     ) {
         let content = crate::overview::overview_content(strings, snapshot);
-        self.views
-            .status
-            .setStringValue(&NSString::from_str(&content.state));
+        self.views.status.setStringValue(&NSString::from_str(
+            &strings.format("overview.status_badge", &[("state", &content.state)]),
+        ));
         self.update_status_color(snapshot.state);
         self.views
             .library
@@ -126,34 +126,21 @@ impl MainWindow {
         self.views.reflow();
     }
 
-    /// The values the user typed into the server settings fields.
-    pub fn input_values(&self) -> (String, String) {
-        self.views.controls.values()
-    }
-
-    /// Toggles the editable server settings and immediately reflows the overview.
-    pub fn toggle_server_settings(&self, strings: &Strings) {
-        self.views.toggle_server_settings(strings);
-    }
-
     /// The path of the shared folder the user chose in the list.
     pub fn selected_root(&self) -> Option<String> {
         self.views.controls.selected_root()
     }
 
-    /// Updates the settings fields with the stored values.
-    pub fn set_settings(&self, strings: &Strings, settings: &ServerSettings) {
-        self.views.controls.set_values(settings);
-        self.views.controls.set_roots(strings, &settings.roots);
-    }
-
     fn update_status_color(&self, state: ServerState) {
         let color = match state {
-            ServerState::Checking | ServerState::Stopped => {
-                objc2_app_kit::NSColor::secondaryLabelColor()
-            }
+            ServerState::Checking
+            | ServerState::Starting
+            | ServerState::Stopped
+            | ServerState::Unavailable => objc2_app_kit::NSColor::secondaryLabelColor(),
             ServerState::Running => objc2_app_kit::NSColor::systemGreenColor(),
-            ServerState::Scanning => objc2_app_kit::NSColor::systemOrangeColor(),
+            ServerState::Scanning | ServerState::Degraded => {
+                objc2_app_kit::NSColor::systemOrangeColor()
+            }
             ServerState::Refused => objc2_app_kit::NSColor::systemRedColor(),
         };
         self.views.status.setTextColor(Some(&color));

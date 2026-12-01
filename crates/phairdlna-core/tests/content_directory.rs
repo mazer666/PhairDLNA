@@ -9,6 +9,7 @@
 
 mod support;
 
+use phairdlna_core::catalogue::{ContentContainer, ContentItem, ContentSource, MediaKind};
 use phairdlna_core::upnp::{Dispatcher, ServiceSpec};
 use support::catalogue::{
     ChangingCatalogue, EmptyUncountableCatalogue, MediaCatalogue, TestCatalogue,
@@ -24,6 +25,37 @@ fn dispatcher() -> Dispatcher<'static> {
 /// The dispatcher of the catalogue whose files carry metadata.
 fn media_dispatcher() -> Dispatcher<'static> {
     Dispatcher::new(&MediaCatalogue, BASE_URL)
+}
+
+struct LargeCatalogue;
+
+impl ContentSource for LargeCatalogue {
+    fn system_update_id(&self) -> u32 {
+        1
+    }
+    fn container(&self, id: &str) -> Option<ContentContainer> {
+        (id == "1").then(|| {
+            let children: Vec<_> = (0..501)
+                .map(|index| {
+                    ContentItem::new(
+                        index.to_string(),
+                        "1",
+                        format!("item {index}"),
+                        MediaKind::Movie,
+                    )
+                })
+                .collect();
+            ContentContainer {
+                id: "1".to_owned(),
+                parent_id: "0".to_owned(),
+                title: "large".to_owned(),
+                kind: MediaKind::Folder,
+                update_id: 1,
+                total: Some(501),
+                children,
+            }
+        })
+    }
 }
 
 /// The answer of a request against the test catalogue.
@@ -63,6 +95,36 @@ fn a_metadata_browse_describes_the_container() {
     let result = element_text_unescaped(&body, "Result").expect("the result is present");
     assert!(result.contains("<container id=\"1\" parentID=\"0\""));
     assert!(result.contains("<dc:title>Content Directory</dc:title>"));
+}
+
+/// The standalone BrowseMetadata action returns exactly one container.
+#[test]
+fn browse_metadata_action_returns_one_item() {
+    let body = Dispatcher::new(&TestCatalogue, BASE_URL)
+        .dispatch(
+            &envelope(
+                support::CONTENT_DIRECTORY,
+                "BrowseMetadata",
+                &[("ObjectID", "1"), ("Filter", "*")],
+            ),
+            None,
+        )
+        .body;
+    assert_eq!(element_text(&body, "NumberReturned").as_deref(), Some("1"));
+    assert_eq!(element_text(&body, "TotalMatches").as_deref(), Some("1"));
+    assert!(body.contains("BrowseMetadataResponse"));
+}
+
+#[test]
+fn requested_count_zero_returns_all_children_over_five_hundred() {
+    let body = Dispatcher::new(&LargeCatalogue, BASE_URL)
+        .dispatch(&browse_request("1", "BrowseDirectChildren", 0, 0), None)
+        .body;
+    assert_eq!(
+        element_text(&body, "NumberReturned").as_deref(),
+        Some("501")
+    );
+    assert_eq!(element_text(&body, "TotalMatches").as_deref(), Some("501"));
 }
 
 /// A browse with an offset returns the rest of the children.

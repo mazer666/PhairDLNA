@@ -9,9 +9,78 @@
 
 mod support;
 
+use phairdlna_core::catalogue::{ContentContainer, ContentItem, ContentSource, MediaKind};
 use phairdlna_core::upnp::{Dispatcher, SEARCHABLE_PROPERTIES, SORTABLE_PROPERTIES};
 use support::catalogue::{MediaCatalogue, TestCatalogue, BASE_URL};
 use support::{element_text, element_text_unescaped, envelope, CONTENT_DIRECTORY};
+
+struct NestedCatalogue;
+
+impl ContentSource for NestedCatalogue {
+    fn system_update_id(&self) -> u32 {
+        1
+    }
+
+    fn container(&self, id: &str) -> Option<ContentContainer> {
+        let (title, parent, children) = match id {
+            "1" => (
+                "root",
+                "0",
+                vec![ContentItem::folder("2", "1", "level one", 1)],
+            ),
+            "2" => (
+                "level one",
+                "1",
+                vec![ContentItem::folder("3", "2", "level two", 1)],
+            ),
+            "3" => (
+                "level two",
+                "2",
+                vec![ContentItem::new("4", "3", "Deep Match", MediaKind::Movie)],
+            ),
+            _ => return None,
+        };
+        Some(ContentContainer {
+            id: id.to_owned(),
+            parent_id: parent.to_owned(),
+            title: title.to_owned(),
+            kind: MediaKind::Folder,
+            update_id: 1,
+            total: Some(children.len() as u32),
+            children,
+        })
+    }
+}
+
+#[test]
+fn search_finds_a_match_two_levels_below_with_pagination() {
+    let response = Dispatcher::new(&NestedCatalogue, BASE_URL).dispatch(
+        &envelope(
+            CONTENT_DIRECTORY,
+            "Search",
+            &[
+                ("ContainerID", "1"),
+                ("SearchCriteria", "dc:title contains \"Deep\""),
+                ("Filter", "*"),
+                ("StartingIndex", "0"),
+                ("RequestedCount", "1"),
+                ("SortCriteria", ""),
+            ],
+        ),
+        None,
+    );
+    assert_eq!(
+        element_text(&response.body, "NumberReturned").as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        element_text(&response.body, "TotalMatches").as_deref(),
+        Some("1")
+    );
+    assert!(element_text_unescaped(&response.body, "Result")
+        .unwrap_or_default()
+        .contains("Deep Match"));
+}
 
 /// The answer of a request against the test catalogue.
 fn answer(request: &str) -> String {

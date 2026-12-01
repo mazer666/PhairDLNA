@@ -72,7 +72,7 @@ impl Desktop {
                 self.app.strings(),
                 self.app.snapshot(),
                 self.app.notice(),
-                self.app.can_add_media_roots(),
+                true,
                 &settings,
             );
             window.show(self.marker);
@@ -84,7 +84,7 @@ impl Desktop {
             self.app.snapshot(),
             self.item.menu_target(),
             self.app.notice(),
-            self.app.can_add_media_roots(),
+            true,
             &settings,
         );
         window.show(self.marker);
@@ -100,9 +100,13 @@ impl Desktop {
         }
         match self.app.add_media_roots(&picked) {
             Ok(count) if count > 0 => {
-                self.app
-                    .set_notice(self.app.localized_text("notice.folders_updated"));
-                self.worker.ask(crate::worker::Command::Rescan);
+                if self.app.snapshot().state == crate::model::ServerState::Stopped {
+                    self.app
+                        .set_notice(self.app.localized_text("notice.folders_updated"));
+                } else {
+                    self.app
+                        .set_notice(self.app.localized_text("notice.folders_restart_required"));
+                }
                 self.write();
             }
             Ok(_) => {}
@@ -198,9 +202,13 @@ impl Desktop {
 
         match self.app.remove_media_root(path) {
             Ok(true) => {
-                let notice = self.app.localized_text("notice.folders_updated");
+                let key = if self.app.snapshot().state == crate::model::ServerState::Stopped {
+                    "notice.folders_updated"
+                } else {
+                    "notice.folders_restart_required"
+                };
+                let notice = self.app.localized_text(key);
                 self.app.set_notice(notice);
-                self.worker.ask(crate::worker::Command::Rescan);
             }
             Ok(false) => {}
             Err(e) => {

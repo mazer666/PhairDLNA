@@ -33,6 +33,16 @@ async fn the_diagnostics_hide_the_paths() {
         answer.body
     );
     assert!(answer.body.contains("<path:1>"), "{}", answer.body);
+    assert!(
+        !answer.body.contains("Films/Private"),
+        "scanner path leaked: {}",
+        answer.body
+    );
+    assert!(
+        answer.body.contains("cannot be read"),
+        "warning kind was lost: {}",
+        answer.body
+    );
 }
 
 /// The positive case: the token file is readable by its owner alone.

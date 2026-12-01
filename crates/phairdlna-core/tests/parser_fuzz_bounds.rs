@@ -11,6 +11,7 @@ use phairdlna_core::ssdp::replay_datagram;
 use phairdlna_core::ssdp::{DeviceIdentity, ServerIdentity};
 use phairdlna_core::upnp::{Dispatcher, PAGE_LIMIT};
 use std::path::PathBuf;
+use std::time::Duration;
 use support::catalogue::TestCatalogue;
 
 fn test_device() -> DeviceIdentity {
@@ -109,4 +110,42 @@ fn browse_extreme_counts_bounded_to_page_limit() {
             "returned count {returned} exceeds limit {PAGE_LIMIT}"
         );
     }
+}
+
+#[test]
+fn video_container_parsers_reject_truncated_and_hostile_headers() {
+    let root = std::env::temp_dir().join(format!("phairdlna-probe-{}", std::process::id()));
+    std::fs::create_dir_all(&root).expect("temporary probe directory is created");
+    for extension in ["mkv", "webm", "avi", "ts", "mov"] {
+        for length in 0..=512usize {
+            let path = root.join(format!("truncated.{extension}"));
+            let mut input = vec![0xFF; length];
+            if length >= 4 {
+                input[..4].copy_from_slice(match extension {
+                    "avi" => b"RIFF",
+                    "ts" => b"\x47\0\0\0",
+                    _ => b"\x1A\x45\xDF\xA3",
+                });
+            }
+            std::fs::write(&path, input).expect("bounded test file is written");
+            let result =
+                phairdlna_core::media::probe_file_with_timeout(&path, Duration::from_secs(5));
+            assert!(result.is_none(), "truncated {extension} header is rejected");
+        }
+    }
+    std::fs::remove_dir_all(root).expect("temporary probe directory is removed");
+}
+
+#[test]
+fn matroska_segment_info_yields_duration_and_derived_bitrate() {
+    let path = std::env::temp_dir().join(format!("phairdlna-duration-{}.mkv", std::process::id()));
+    let mut bytes = vec![0x18, 0x53, 0x80, 0x67, 0x97, 0x15, 0x49, 0xA9, 0x66, 0x92];
+    bytes.extend([0x2A, 0xD7, 0xB1, 0x83, 0x0F, 0x42, 0x40]);
+    bytes.extend([0x44, 0x89, 0x88]);
+    bytes.extend(3_000.0f64.to_be_bytes());
+    std::fs::write(&path, &bytes).expect("minimal Matroska header is written");
+    let metadata = phairdlna_core::media::probe_file(&path).expect("Segment Info is probed");
+    assert_eq!(metadata.duration, Some(Duration::from_secs(3)));
+    assert_eq!(metadata.bitrate, Some(bytes.len() as u32 / 3));
+    std::fs::remove_file(path).expect("temporary Matroska file is removed");
 }

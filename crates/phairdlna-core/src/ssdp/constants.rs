@@ -29,7 +29,7 @@ pub const ADVERTISEMENT_INTERVAL_SECONDS: u32 = CACHE_CONTROL_MAX_AGE / 4;
 /// The time-to-live of an advertisement.
 ///
 /// Two hops is enough for a home network and keeps the datagram off the internet.
-pub const MULTICAST_TTL: u8 = 2;
+pub const MULTICAST_TTL: u8 = 1;
 
 /// The largest `MX` the server honours, in seconds.
 pub const MAX_MX_SECONDS: u32 = 5;

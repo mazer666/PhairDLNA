@@ -19,6 +19,7 @@ pub const RATE_LIMIT_MAX_REQUESTS: usize = 30;
 
 /// The window duration for rate limiting in seconds (`INT-011`).
 pub const RATE_LIMIT_WINDOW_SECS: u64 = 5;
+const MAX_TRACKED_SOURCES: usize = 1_024;
 
 /// Rate limiter for discovery requests per source IP (`INT-011`).
 #[derive(Debug, Default)]
@@ -37,8 +38,22 @@ impl DiscoveryRateLimiter {
     /// Checks if a request from the given source IP is permitted.
     pub fn check_and_record(&mut self, source_ip: IpAddr, now: Instant) -> bool {
         let window = std::time::Duration::from_secs(RATE_LIMIT_WINDOW_SECS);
+        self.history.retain(|_, timestamps| {
+            timestamps.retain(|timestamp| now.duration_since(*timestamp) <= window);
+            !timestamps.is_empty()
+        });
+        if !self.history.contains_key(&source_ip) && self.history.len() >= MAX_TRACKED_SOURCES {
+            if let Some(oldest) = self
+                .history
+                .iter()
+                .filter_map(|(ip, timestamps)| timestamps.last().map(|time| (*time, *ip)))
+                .min_by_key(|(time, _)| *time)
+                .map(|(_, ip)| ip)
+            {
+                self.history.remove(&oldest);
+            }
+        }
         let timestamps = self.history.entry(source_ip).or_default();
-        timestamps.retain(|&t| now.duration_since(t) <= window);
 
         if timestamps.len() >= RATE_LIMIT_MAX_REQUESTS {
             return false;

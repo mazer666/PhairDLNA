@@ -31,6 +31,9 @@ pub const CONTENT_RANGE: &str = "Content-Range";
 /// The header that carries the validator of the representation.
 pub const ETAG: &str = "ETag";
 
+/// The header that carries the representation modification time.
+pub const LAST_MODIFIED: &str = "Last-Modified";
+
 /// The header that carries the connection handling.
 pub const CONNECTION: &str = "Connection";
 

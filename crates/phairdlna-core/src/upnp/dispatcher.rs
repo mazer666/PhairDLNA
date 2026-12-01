@@ -17,7 +17,8 @@ use crate::upnp::connection_manager::{
     get_protocol_info, prepare_for_connection,
 };
 use crate::upnp::content_directory::{
-    browse, get_search_capabilities, get_sort_capabilities, get_system_update_id, search,
+    browse, browse_metadata, get_search_capabilities, get_sort_capabilities, get_system_update_id,
+    search,
 };
 use crate::upnp::error::UpnpError;
 use crate::upnp::services::{CONNECTION_MANAGER, CONTENT_DIRECTORY};
@@ -103,6 +104,7 @@ impl<'a> Dispatcher<'a> {
             "GetSortCapabilities" => Ok(get_sort_capabilities()),
             "GetSystemUpdateID" => Ok(get_system_update_id(self.content)),
             "Browse" => browse(request, self.content, self.base_url, &self.policy),
+            "BrowseMetadata" => browse_metadata(request, self.content, self.base_url, &self.policy),
             "Search" => search(request, self.content, self.base_url, &self.policy),
             _ => Err(UpnpError::UnknownAction {
                 action: request.action.clone(),

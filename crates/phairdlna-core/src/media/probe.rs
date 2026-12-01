@@ -13,6 +13,9 @@ use std::time::Duration;
 
 use super::mp4::atom::read_atom;
 
+#[path = "probe/containers.rs"]
+mod containers;
+
 /// Metadata discovered by probing a media file.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ProbedMetadata {
@@ -43,7 +46,10 @@ pub fn probe_file_with_timeout(path: &Path, timeout: Duration) -> Option<ProbedM
     }
     let extension = path.extension()?.to_str()?.to_ascii_lowercase();
     match extension.as_str() {
-        "mp4" | "m4v" | "m4a" | "m4b" => probe_mp4(&mut file),
+        "mp4" | "m4v" | "m4a" | "m4b" | "mov" => probe_mp4(&mut file),
+        "mkv" | "mk3d" | "webm" => containers::probe_ebml(&mut file),
+        "avi" => containers::probe_avi(&mut file),
+        "ts" | "m2ts" => containers::probe_transport_stream(&mut file),
         "mp3" => probe_mp3(&mut file),
         "jpg" | "jpeg" => probe_jpeg(&mut file),
         "png" => probe_png(&mut file),

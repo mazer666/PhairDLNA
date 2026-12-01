@@ -75,7 +75,8 @@ pub fn build_audio_remux_args(
     start_seconds: Option<f64>,
     audio_codec: &str,
 ) -> Vec<String> {
-    let mut args = Vec::with_capacity(12);
+    let mut args = Vec::with_capacity(14);
+    args.extend(["-protocol_whitelist".to_owned(), "file".to_owned()]);
     if let Some(seconds) = start_seconds.filter(|seconds| seconds.is_finite() && *seconds >= 0.0) {
         args.extend(["-ss".to_owned(), seconds.to_string()]);
     }

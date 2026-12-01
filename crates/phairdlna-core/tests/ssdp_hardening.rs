@@ -49,18 +49,16 @@ fn a_datagram_that_is_not_a_search_is_ignored() {
     }
 }
 
-/// SEC-TH-01 — a search with an `MX` outside the range is ignored.
-///
-/// The `MX` says how long the client waits; a client that waits for hours
-/// ties up a slot of the server for hours. The range is 1…5 seconds, so `0`
-/// and `6` are outside it and are ignored.
+/// SEC-TH-01 — a search with `MX == 0` is ignored, while `MX > 5` is clamped to `5`.
 #[test]
 fn a_search_with_an_mx_outside_the_range_is_ignored() {
-    for mx in [0, 6, 100_000] {
-        assert!(
-            parse_search(&search("ssdp:all", mx)).is_err(),
-            "an MX of {mx} must be ignored"
-        );
+    assert!(
+        parse_search(&search("ssdp:all", 0)).is_err(),
+        "an MX of 0 must be ignored"
+    );
+    for mx in [6, 100_000] {
+        let parsed = parse_search(&search("ssdp:all", mx)).expect("MX > 5 is clamped to 5");
+        assert_eq!(parsed.mx, 5, "an MX of {mx} must be clamped to 5");
     }
 }
 

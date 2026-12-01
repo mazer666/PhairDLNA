@@ -19,12 +19,13 @@
 //!   never in front of it.
 
 use std::net::{Ipv4Addr, SocketAddr};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use phairdlna_core::ssdp::{
     advertised_targets, build_advertisement, build_response, location_url, matching_targets,
-    parse_search, reply_delay_millis, DeviceIdentity, ServerIdentity, Target,
+    parse_search, reply_delay_millis, DeviceIdentity, DiscoveryRateLimiter, ServerIdentity, Target,
     ADVERTISEMENT_INTERVAL_SECONDS, MULTICAST_GROUP, MULTICAST_TTL,
 };
 use tokio::net::UdpSocket;
@@ -46,6 +47,8 @@ pub struct SsdpSocket {
     advertise_port: u16,
     /// The number of answers that may wait at the same time.
     answers: Arc<tokio::sync::Semaphore>,
+    rate_limiter: Arc<Mutex<DiscoveryRateLimiter>>,
+    rate_limited: Arc<AtomicU64>,
     identity: DeviceIdentity,
     targets: Vec<Target>,
     server: ServerIdentity,
@@ -83,6 +86,8 @@ impl SsdpSocket {
             socket: Arc::new(socket),
             advertise_port,
             answers: Arc::new(tokio::sync::Semaphore::new(MAX_WAITING_ANSWERS)),
+            rate_limiter: Arc::new(Mutex::new(DiscoveryRateLimiter::new())),
+            rate_limited: Arc::new(AtomicU64::new(0)),
             identity: identity.clone(),
             targets: advertised_targets(identity),
             server,
@@ -94,6 +99,11 @@ impl SsdpSocket {
     /// The targets the server advertises.
     pub fn targets(&self) -> &[Target] {
         &self.targets
+    }
+
+    /// The number of SSDP searches dropped by the per-source rate limit.
+    pub fn rate_limited_searches(&self) -> u64 {
+        self.rate_limited.load(Ordering::Relaxed)
     }
 
     /// Sends the advertisements that say the server is here.
@@ -190,6 +200,23 @@ impl SsdpSocket {
     /// (`PROJECT-STANDARDS.md` §2.4). A search that arrives when the bound is
     /// reached is dropped.
     fn answer_in_background(&self, datagram: &[u8], from: SocketAddr) {
+        let text = String::from_utf8_lossy(datagram).into_owned();
+        let Ok(search) = parse_search(&text) else {
+            return;
+        };
+        let permitted = self
+            .rate_limiter
+            .lock()
+            .map(|mut limiter| limiter.check_and_record(from.ip(), std::time::Instant::now()))
+            .unwrap_or(false);
+        if !permitted {
+            self.rate_limited.fetch_add(1, Ordering::Relaxed);
+            self.logger.warn(
+                "an SSDP search was rate limited",
+                &[("source", &from.ip().to_string())],
+            );
+            return;
+        }
         let Ok(permit) = Arc::clone(&self.answers).try_acquire_owned() else {
             self.logger.warn(
                 "a search was dropped: too many answers are waiting",
@@ -197,7 +224,6 @@ impl SsdpSocket {
             );
             return;
         };
-        let text = String::from_utf8_lossy(datagram).into_owned();
         let identity = self.identity.clone();
         let server = self.server.clone();
         let location = self.location.clone();
@@ -205,9 +231,6 @@ impl SsdpSocket {
         let socket = Arc::clone(&self.socket);
         tokio::spawn(async move {
             let _permit = permit;
-            let Ok(search) = parse_search(&text) else {
-                return;
-            };
             let matching = matching_targets(&identity, &search.search_target);
             if matching.is_empty() {
                 return;

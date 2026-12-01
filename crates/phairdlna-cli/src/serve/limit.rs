@@ -10,12 +10,14 @@
 //!       the read deadline passes; a connection beyond the bound is closed at
 //!       once, and the open ones go on.
 
+use std::collections::HashMap;
 use std::future::Future;
 use std::io;
 use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::task::{Context, Poll};
 use std::time::Duration;
 
@@ -27,6 +29,7 @@ use tokio::time::{Instant, Sleep};
 ///
 /// The pause keeps a socket that is broken from spinning the daemon.
 const ACCEPT_PAUSE: Duration = Duration::from_millis(50);
+const MAX_CONNECTIONS_PER_SOURCE: usize = 4;
 
 /// The number of connections that may be open at the same time.
 ///
@@ -90,6 +93,7 @@ pub struct CappedListener {
     listener: TcpListener,
     /// The number of connections that may be open.
     budget: ConnectionBudget,
+    source_counts: Arc<Mutex<HashMap<std::net::IpAddr, usize>>>,
     /// How long a connection may stay idle.
     read_timeout: Duration,
     /// How long the server may take to write an answer.
@@ -107,6 +111,7 @@ impl CappedListener {
         Self {
             listener,
             budget: ConnectionBudget::new(limit.max(1)),
+            source_counts: Arc::new(Mutex::new(HashMap::new())),
             read_timeout,
             write_timeout,
         }
@@ -141,11 +146,19 @@ impl axum::serve::Listener for CappedListener {
             if !self.budget.admits() {
                 continue;
             }
+            let source = address.ip();
+            if !admit_source(&self.source_counts, source) {
+                self.budget.release();
+                continue;
+            }
             let connection = DeadlineIo::new(
                 stream,
                 self.read_timeout,
                 self.write_timeout,
+                Duration::from_secs(30),
                 self.budget.clone(),
+                source,
+                Arc::clone(&self.source_counts),
             );
             return (connection, address);
         }
@@ -184,6 +197,8 @@ pub struct DeadlineIo {
     stream: TcpStream,
     /// When the next read must have happened.
     read_deadline: Pin<Box<Sleep>>,
+    /// Absolute deadline from accept; unlike the silence deadline it never resets.
+    request_deadline: Pin<Box<Sleep>>,
     /// When the next write must have happened.
     write_deadline: Pin<Box<Sleep>>,
     /// How long a connection may stay idle.
@@ -192,6 +207,8 @@ pub struct DeadlineIo {
     write_timeout: Duration,
     /// The place of this connection in the budget.
     budget: ConnectionBudget,
+    source: std::net::IpAddr,
+    source_counts: Arc<Mutex<HashMap<std::net::IpAddr, usize>>>,
 }
 
 impl DeadlineIo {
@@ -200,15 +217,21 @@ impl DeadlineIo {
         stream: TcpStream,
         read_timeout: Duration,
         write_timeout: Duration,
+        request_timeout: Duration,
         budget: ConnectionBudget,
+        source: std::net::IpAddr,
+        source_counts: Arc<Mutex<HashMap<std::net::IpAddr, usize>>>,
     ) -> Self {
         Self {
             stream,
             read_deadline: Box::pin(tokio::time::sleep(read_timeout)),
+            request_deadline: Box::pin(tokio::time::sleep(request_timeout)),
             write_deadline: Box::pin(tokio::time::sleep(write_timeout)),
             read_timeout,
             write_timeout,
             budget,
+            source,
+            source_counts,
         }
     }
 }
@@ -217,6 +240,7 @@ impl Drop for DeadlineIo {
     /// Gives the place of the connection back.
     fn drop(&mut self) {
         self.budget.release();
+        release_source(&self.source_counts, self.source);
     }
 }
 
@@ -228,6 +252,9 @@ impl AsyncRead for DeadlineIo {
         buffer: &mut ReadBuf<'_>,
     ) -> Poll<io::Result<()>> {
         let this = self.get_mut();
+        if request_deadline_expired(&mut this.request_deadline, context) {
+            return Poll::Ready(Err(timed_out("the whole request timed out")));
+        }
         let stream = Pin::new(&mut this.stream);
         match stream.poll_read(context, buffer) {
             Poll::Ready(result) => {
@@ -240,6 +267,36 @@ impl AsyncRead for DeadlineIo {
                 Poll::Ready(_) => Poll::Ready(Err(timed_out("the connection timed out"))),
                 Poll::Pending => Poll::Pending,
             },
+        }
+    }
+}
+
+/// Whether the absolute request timer has elapsed.
+fn request_deadline_expired(deadline: &mut Pin<Box<Sleep>>, context: &mut Context<'_>) -> bool {
+    deadline.as_mut().poll(context).is_ready()
+}
+
+/// Admits a source while it remains under its connection cap.
+fn admit_source(
+    counts: &Arc<Mutex<HashMap<std::net::IpAddr, usize>>>,
+    source: std::net::IpAddr,
+) -> bool {
+    let mut counts = counts.lock().unwrap_or_else(|error| error.into_inner());
+    let count = counts.entry(source).or_default();
+    if *count >= MAX_CONNECTIONS_PER_SOURCE {
+        return false;
+    }
+    *count += 1;
+    true
+}
+
+/// Releases one source's connection slot and forgets an idle source.
+fn release_source(counts: &Arc<Mutex<HashMap<std::net::IpAddr, usize>>>, source: std::net::IpAddr) {
+    let mut counts = counts.lock().unwrap_or_else(|error| error.into_inner());
+    if let Some(count) = counts.get_mut(&source) {
+        *count = count.saturating_sub(1);
+        if *count == 0 {
+            counts.remove(&source);
         }
     }
 }

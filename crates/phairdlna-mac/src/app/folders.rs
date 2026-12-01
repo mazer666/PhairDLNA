@@ -17,18 +17,14 @@ impl App {
         &self.config_path
     }
 
-    /// Whether app-driven folder changes can be saved.
+    /// Folder management is available regardless of server lifecycle state.
     pub fn can_add_media_roots(&self) -> bool {
-        Config::load(&self.config_path)
-            .is_ok_and(|config| self.verify_server_stopped(&config).is_ok())
+        true
     }
 
     /// Adds new media roots and saves the updated configuration.
     pub fn add_media_roots(&mut self, paths: &[PathBuf]) -> Result<usize, String> {
         let mut config = Config::load(&self.config_path).map_err(|e| e.to_string())?;
-        let _server_port = self
-            .reserve_server_port(&config)
-            .map_err(|error| self.strings.text(error.notice_key()).to_owned())?;
         let mut added = 0;
         for path in paths {
             let path_str = path.to_string_lossy().to_string();
@@ -51,6 +47,7 @@ impl App {
             }
         }
         if added > 0 {
+            validate(&config).map_err(|error| error.to_string())?;
             config.save(&self.config_path).map_err(|e| e.to_string())?;
         }
         Ok(added)
@@ -75,7 +72,6 @@ impl App {
     /// not be rewritten because of a stale choice.
     pub fn remove_media_root(&mut self, path: &str) -> Result<bool, SettingsError> {
         let mut config = Config::load(&self.config_path).map_err(|_| SettingsError::Unreadable)?;
-        let _server_port = self.reserve_server_port(&config)?;
         let before = config.library.roots.len();
         config.library.roots.retain(|root| root.path != path);
         if config.library.roots.len() == before {

@@ -30,11 +30,7 @@ fn app(config_path: &Path, preferences_path: &Path) -> App {
 }
 
 fn valid_config() -> Config {
-    let mut config = Config::default();
-    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
-        .expect("reserve an available test port");
-    config.server.http_port = listener.local_addr().expect("read reserved port").port();
-    config
+    Config::default()
 }
 
 fn add_folders_enabled(app: &App) -> bool {
@@ -56,33 +52,54 @@ fn paths(folder: &Path) -> (PathBuf, PathBuf) {
 }
 
 #[test]
-fn folder_changes_are_unavailable_without_valid_configuration() {
+fn folder_changes_remain_available_without_valid_configuration_and_report_write_failure() {
     let folder = tempfile::tempdir().expect("a temporary folder");
     let (config, preferences) = paths(folder.path());
     let mut app = app(&config, &preferences);
 
-    assert!(!app.can_add_media_roots());
+    assert!(app.can_add_media_roots());
     assert_eq!(
         app.perform(MenuAction::AddMediaFolders),
-        ActionOutcome::Nothing
-    );
-    assert_eq!(
-        app.notice(),
-        Some("You can't add folders in the app yet. Ask whoever set up PhairDLNA for help.")
+        ActionOutcome::Request(DesktopRequest::PickMediaFolders)
     );
 }
 
 #[test]
-fn folder_changes_are_unavailable_with_malformed_configuration() {
+fn folder_changes_are_available_while_server_is_running() {
+    let folder = tempfile::tempdir().expect("a temporary folder");
+    let (config, preferences) = paths(folder.path());
+    valid_config()
+        .save(&config)
+        .expect("save valid configuration");
+    let mut app = app(&config, &preferences);
+    app.take_state(phairdlna_mac::model::ServerSnapshot {
+        state: phairdlna_mac::model::ServerState::Running,
+        ..Default::default()
+    });
+    let directory = folder.path().join("Music");
+    std::fs::create_dir(&directory).expect("create media folder");
+    assert_eq!(
+        app.add_media_roots(std::slice::from_ref(&directory))
+            .expect("save while running"),
+        1
+    );
+    assert_eq!(
+        Config::load(&config).expect("reload").library.roots.len(),
+        1
+    );
+}
+
+#[test]
+fn folder_picker_remains_available_with_malformed_configuration() {
     let folder = tempfile::tempdir().expect("a temporary folder");
     let (config, preferences) = paths(folder.path());
     std::fs::write(&config, "not valid TOML = [").expect("write malformed configuration");
     let mut app = app(&config, &preferences);
 
-    assert!(!app.can_add_media_roots());
+    assert!(app.can_add_media_roots());
     assert_eq!(
         app.perform(MenuAction::AddMediaFolders),
-        ActionOutcome::Nothing
+        ActionOutcome::Request(DesktopRequest::PickMediaFolders)
     );
 }
 

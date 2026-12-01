@@ -19,13 +19,24 @@ use super::subtitle::SubtitleFormat;
 pub const HTTP_GET: &str = "http-get";
 
 /// The MIME types the server can deliver.
-pub const SUPPORTED_MIME_TYPES: [&str; 6] = [
+pub const SUPPORTED_MIME_TYPES: [&str; 17] = [
     "video/mp4",
     "video/x-matroska",
     "video/mpeg",
     "audio/mpeg",
     "audio/mp4",
     "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "audio/flac",
+    "audio/ogg",
+    "video/quicktime",
+    "video/webm",
+    "video/x-msvideo",
+    "video/x-ms-wmv",
+    "audio/x-mpegurl",
+    "audio/x-scpls",
 ];
 
 /// Whether the server can deliver the given format.
@@ -72,7 +83,7 @@ mod tests {
     /// A format the server does not know is refused.
     #[test]
     fn an_unknown_format_is_not_served() {
-        assert!(!is_served("video/x-msvideo"));
+        assert!(!is_served("video/x-unregistered"));
         assert!(!is_served(""));
         assert!(!is_served("audio/mpeg; charset=utf-8"));
     }

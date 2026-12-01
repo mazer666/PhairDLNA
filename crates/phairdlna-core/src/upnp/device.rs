@@ -84,10 +84,25 @@ impl DeviceDescription {
         writer.close("specVersion");
         writer.open("device", &[]);
         self.write_identity(&mut writer);
+        self.write_icons(&mut writer);
         self.write_services(&mut writer);
+        writer.text("presentationURL", &self.base_url.url("/"));
         writer.close("device");
         writer.close("root");
         writer.finish()
+    }
+
+    /// Writes the one icon the daemon serves as a PNG.
+    fn write_icons(&self, writer: &mut XmlWriter) {
+        writer.open("iconList", &[]);
+        writer.open("icon", &[]);
+        writer.text("mimetype", "image/png");
+        writer.text("width", "120");
+        writer.text("height", "120");
+        writer.text("depth", "8");
+        writer.text("url", &self.base_url.url("/icon-120.png"));
+        writer.close("icon");
+        writer.close("iconList");
     }
 
     /// Writes the identity elements of the device.

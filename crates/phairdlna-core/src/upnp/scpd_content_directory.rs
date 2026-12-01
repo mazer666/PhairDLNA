@@ -15,7 +15,7 @@
 use super::scpd::{ActionSpec, ArgumentSpec, Direction, StateVariableSpec};
 
 /// The actions of `ContentDirectory:1`.
-pub static ACTIONS: [ActionSpec; 5] = [
+pub static ACTIONS: [ActionSpec; 6] = [
     ActionSpec {
         name: "GetSearchCapabilities",
         optional: false,
@@ -42,6 +42,42 @@ pub static ACTIONS: [ActionSpec; 5] = [
             direction: Direction::Out,
             related_state_variable: "A_ARG_TYPE_Id",
         }],
+    },
+    ActionSpec {
+        name: "BrowseMetadata",
+        optional: false,
+        arguments: &[
+            ArgumentSpec {
+                name: "ObjectID",
+                direction: Direction::In,
+                related_state_variable: "A_ARG_TYPE_ObjectID",
+            },
+            ArgumentSpec {
+                name: "Filter",
+                direction: Direction::In,
+                related_state_variable: "A_ARG_TYPE_Filter",
+            },
+            ArgumentSpec {
+                name: "Result",
+                direction: Direction::Out,
+                related_state_variable: "A_ARG_TYPE_Result",
+            },
+            ArgumentSpec {
+                name: "NumberReturned",
+                direction: Direction::Out,
+                related_state_variable: "A_ARG_TYPE_NumberReturned",
+            },
+            ArgumentSpec {
+                name: "TotalMatches",
+                direction: Direction::Out,
+                related_state_variable: "A_ARG_TYPE_TotalMatches",
+            },
+            ArgumentSpec {
+                name: "UpdateID",
+                direction: Direction::Out,
+                related_state_variable: "A_ARG_TYPE_UpdateID",
+            },
+        ],
     },
     ActionSpec {
         name: "Browse",

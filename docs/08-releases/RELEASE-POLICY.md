@@ -34,8 +34,8 @@ the owner-published prerelease
 which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
 The old Git tag ref was removed on 2026-11-29. Before the alpha.60 publication,
 `v0.1.0-alpha.55` through `v0.1.0-alpha.59` were retained.
-`v0.1.0-alpha.56` through `v0.1.0-alpha.61` remain.
-The owner directed publication of `v0.1.0-alpha.61` on 2026-11-30, accepting the overhauled
+`v0.1.0-alpha.56` through `v0.1.0-alpha.62` remain.
+The owner directed publication of `v0.1.0-alpha.62` on 2026-11-30, accepting the overhauled
 expert settings layout with AppKit dropdowns and atomic configuration saves during active operation.
 a non-notarized macOS alpha despite the open evidence checklist. After credentials became
 available, the GitHub app assets were replaced with notarized builds. The open technical

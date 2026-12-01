@@ -24,7 +24,7 @@ const SUBTITLE: &[u8] = b"WEBVTT\n\n00:00.000 --> 00:02.000\nA line.\n";
 
 /// The address of the subtitle, as the document of the library names it.
 fn subtitle_uri(document: &str) -> String {
-    let marker = "http-get:*:text/vtt:*";
+    let marker = "http-get:*:text/vtt:";
     let start = document
         .find(marker)
         .expect("the document names the subtitle");
@@ -61,7 +61,7 @@ fn a_client_finds_the_subtitle_and_downloads_it() {
     assert_eq!(answer.status, 200);
     let document = answer.text();
     assert!(
-        document.contains("http-get:*:text/vtt:*"),
+        document.contains("http-get:*:text/vtt:"),
         "the document names the subtitle: {document}"
     );
 

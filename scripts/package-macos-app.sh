@@ -18,11 +18,11 @@ echo "=== Packaging macOS Bundle for PhairDLNA ==="
 
 # Build aarch64 binary
 echo "Building aarch64-apple-darwin..."
-PATH="${HOME}/.cargo/bin:${PATH}" cargo build --release --target aarch64-apple-darwin --bin phairdlna-mac
+PATH="${HOME}/.cargo/bin:${PATH}" cargo build --locked --release --target aarch64-apple-darwin --bin phairdlna-mac
 
 if [[ "${BUILD_UNIVERSAL}" == "1" ]]; then
     echo "Building x86_64-apple-darwin for universal binary (PLT-014)..."
-    PATH="${HOME}/.cargo/bin:${PATH}" cargo build --release --target x86_64-apple-darwin --bin phairdlna-mac
+    PATH="${HOME}/.cargo/bin:${PATH}" cargo build --locked --release --target x86_64-apple-darwin --bin phairdlna-mac
 fi
 
 # Prepare .app directory structure
@@ -41,6 +41,9 @@ chmod +x "${MACOS}/phairdlna-mac"
 
 # Copy bundle resources
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/Info.plist" "${CONTENTS}/Info.plist"
+if [[ -f "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" ]]; then
+    cp "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" "${CONTENTS}/PrivacyInfo.xcprivacy"
+fi
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/AppIcon-v2.icns" "${RESOURCES}/AppIcon-v2.icns"
 mkdir -p "${RESOURCES}/en.lproj" "${RESOURCES}/en-GB.lproj" "${RESOURCES}/de.lproj" "${RESOURCES}/fr.lproj" "${RESOURCES}/es.lproj"
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/en-US.strings" "${RESOURCES}/en.lproj/Localizable.strings"
@@ -73,11 +76,16 @@ if [[ -z "${SIGN_IDENTITY:-}" ]]; then
     fi
 fi
 
+ENTITLEMENTS_FLAG=()
+if [[ -f "${REPO_DIR}/crates/phairdlna-mac/resources/PhairDLNA.entitlements" ]]; then
+    ENTITLEMENTS_FLAG=(--entitlements "${REPO_DIR}/crates/phairdlna-mac/resources/PhairDLNA.entitlements")
+fi
+
 if [[ "${SIGN_IDENTITY}" == "-" ]]; then
-    codesign --force --deep --sign - "${APP_PATH}"
+    codesign --force --deep "${ENTITLEMENTS_FLAG[@]}" --sign - "${APP_PATH}"
 else
     # Hardened runtime is recommended / required for notarization and modern macOS
-    codesign --force --deep --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}"
+    codesign --force --deep "${ENTITLEMENTS_FLAG[@]}" --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}"
 fi
 codesign --verify --deep --strict --verbose=2 "${APP_PATH}"
 

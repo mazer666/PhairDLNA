@@ -21,8 +21,8 @@
 //! - The **volume identity** keeps two volumes apart. The portable adapter
 //!   reports the constant `local` (see `platform::local`), so the identifier of
 //!   a file does not change when the volume is remounted.
-//! - The **root key** keeps two roots apart. It is the position of the root in
-//!   the configuration, and it is what makes the identifier of a file in the
+//! - The **root key** keeps two roots apart. It is the configured root name,
+//!   and it is what makes the identifier of a file in the
 //!   first root differ from the identifier of the same relative path in the
 //!   second root.
 //! - The **relative identity** is the path below the root, normalised and
@@ -43,8 +43,8 @@ const SEPARATOR: u8 = 0x00;
 
 /// Computes the identifier of an object.
 ///
-/// The `root_key` distinguishes the roots of the configuration from one another;
-/// it is the position of the root in the configuration, as text.
+/// The `root_key` distinguishes roots and should be a stable configured identity,
+/// such as the root name, never its position in the configuration.
 pub fn object_id(volume: &VolumeId, root_key: &str, identity: &str) -> String {
     let mut hasher = Hasher::new();
     hasher.update(volume.as_str().as_bytes());
@@ -99,6 +99,22 @@ mod tests {
         let first = object_id(&VolumeId::new("local"), "0", "King Kong.mkv");
         let second = object_id(&VolumeId::new("local"), "1", "King Kong.mkv");
         assert_ne!(first, second);
+    }
+
+    /// Stable root identities preserve IDs when another root is inserted first.
+    #[test]
+    fn inserting_another_root_does_not_change_existing_ids() {
+        let volume = VolumeId::new("local");
+        let before = [
+            object_id(&volume, "Music", "Album/Track.mp3"),
+            object_id(&volume, "Films", "Film.mkv"),
+        ];
+        let after = [
+            object_id(&volume, "Photos", "Holiday/photo.jpg"),
+            object_id(&volume, "Music", "Album/Track.mp3"),
+            object_id(&volume, "Films", "Film.mkv"),
+        ];
+        assert_eq!(before, [after[1].clone(), after[2].clone()]);
     }
 
     /// Two volumes keep the same relative path apart.

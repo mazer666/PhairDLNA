@@ -13,7 +13,7 @@ static NEXT_CONFIG: AtomicUsize = AtomicUsize::new(0);
 #[test]
 fn draft_exposes_all_documented_controls_and_edits_typed_values() {
     let mut draft = ExpertConfigDraft::new(Config::default());
-    assert_eq!(draft.fields().len(), 31);
+    assert_eq!(draft.fields().len(), 35);
     draft.set("server_discovery_enabled", "false").unwrap();
     draft.set("network_interfaces", "en0, en1").unwrap();
     draft.set("logging_level", "warn").unwrap();
@@ -25,6 +25,31 @@ fn draft_exposes_all_documented_controls_and_edits_typed_values() {
     assert_eq!(
         candidate.library.scan_schedule,
         phairdlna_core::config::ScanSchedule::Interval(900)
+    );
+}
+
+#[test]
+fn draft_reports_only_fields_changed_from_its_saved_baseline() {
+    let mut draft = ExpertConfigDraft::new(Config::default());
+    assert!(draft.changed_fields().is_empty());
+    draft.set("transcode_enabled", "true").unwrap();
+    draft.set("transcode_target_audio_codec", "aac").unwrap();
+    assert_eq!(
+        draft
+            .changed_fields()
+            .iter()
+            .map(|field| field.key)
+            .collect::<Vec<_>>(),
+        ["transcode_enabled", "transcode_target_audio_codec"]
+    );
+
+    let mut config = Config::default();
+    config.transcode.target_audio_codec = None;
+    let mut draft = ExpertConfigDraft::new(config);
+    draft.set("transcode_target_audio_codec", "ac3").unwrap();
+    assert_eq!(
+        draft.changed_fields()[0].key,
+        "transcode_target_audio_codec"
     );
 }
 
@@ -94,6 +119,20 @@ fn valid_candidate_is_saved_atomically_for_the_next_start() {
     let candidate = draft.validated_candidate().unwrap().clone();
     assert_eq!(app.save_expert_config(draft.original(), &candidate), Ok(()));
     assert_eq!(Config::load(&path).unwrap().server.ssdp_port, 1901);
+    let _ = std::fs::remove_dir_all(path.parent().unwrap());
+}
+
+#[cfg(unix)]
+#[test]
+fn unchanged_expert_save_keeps_the_existing_file_without_replacing_it() {
+    use std::os::unix::fs::MetadataExt;
+
+    let (mut app, path, baseline) = app_and_config();
+    let before = std::fs::metadata(&path).unwrap().ino();
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(app.save_expert_config(&baseline, &baseline), Ok(()));
+    assert_eq!(std::fs::metadata(&path).unwrap().ino(), before);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
 }
 

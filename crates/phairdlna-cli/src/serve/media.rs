@@ -67,7 +67,23 @@ impl MediaSource for MediaLibrary {
         let item = self
             .library
             .with_catalogue(|catalogue| catalogue.item_of(id))?;
-        Some(media_object(&item))
+        let mut object = media_object(&item);
+        let path = self
+            .library
+            .with_catalogue(|catalogue| catalogue.path_of(id).map(Path::to_path_buf))?;
+        let metadata = std::fs::metadata(path).ok()?;
+        let modified = metadata.modified().ok()?;
+        let since_epoch = modified.duration_since(std::time::UNIX_EPOCH).ok()?;
+        object.validator = Some(format!(
+            "\"{}-{}-{}\"",
+            metadata.len(),
+            since_epoch.as_secs(),
+            since_epoch.subsec_nanos()
+        ));
+        object.last_modified = Some(phairdlna_core::ssdp::format_http_date(
+            since_epoch.as_secs(),
+        ));
+        Some(object)
     }
 }
 
@@ -86,11 +102,10 @@ fn media_object(item: &ContentItem) -> MediaObject {
     // Files are served directly and the HTTP delivery path supports byte ranges,
     // so advertise only that verified DLNA capability (INT-079).
     if let Some(protocol_info) = ProtocolPolicy::dlna(true, DlnaFlags::BYTE_BASED_SEEK)
-        .protocol_info(&object.mime_type, None)
+        .protocol_info(&object.mime_type, item.metadata.dlna_profile.as_deref())
     {
         object.content_features = protocol_info.additional_info;
     }
-    object.validator = item.metadata.date.clone();
     object
 }
 
@@ -131,10 +146,11 @@ fn is_inside(candidate: &Path, root: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_inside, MediaLibrary};
+    use super::{is_inside, media_object, MediaLibrary};
     use crate::serve::library::Library;
-    use phairdlna_core::catalogue::ContentSource;
+    use phairdlna_core::catalogue::{ContentItem, ContentSource, MediaKind};
     use phairdlna_core::config::{MediaRoot, SymlinkPolicy};
+    use phairdlna_core::didl::{DlnaFlags, ProtocolPolicy};
     use phairdlna_core::http::source::MediaSource;
     use phairdlna_core::platform::LocalFileSystem;
     use std::path::PathBuf;
@@ -154,6 +170,25 @@ mod tests {
 
         assert_eq!(object.mime_type, "video/x-matroska");
         assert_eq!(object.length, 6);
+        assert!(object
+            .validator
+            .as_deref()
+            .is_some_and(|etag| etag.starts_with('"')));
+        assert!(object.last_modified.is_some());
+    }
+
+    /// The HTTP DLNA feature header uses the same policy field as DIDL.
+    #[test]
+    fn content_features_match_the_protocol_info_fourth_field() {
+        let mut item = ContentItem::new("a3f1", "1", "Song", MediaKind::MusicTrack);
+        item.metadata.mime_type = Some("audio/mpeg".to_owned());
+        item.metadata.dlna_profile = Some("MP3".to_owned());
+        let object = media_object(&item);
+        let protocol_info = ProtocolPolicy::dlna(true, DlnaFlags::BYTE_BASED_SEEK)
+            .protocol_info("audio/mpeg", Some("MP3"))
+            .expect("a valid protocolInfo entry");
+        assert_eq!(object.content_features, protocol_info.additional_info);
+        assert!(object.content_features.contains("DLNA.ORG_PN=MP3"));
     }
 
     /// A file outside the root is not opened.

@@ -82,6 +82,7 @@ pub fn router(context: Arc<ServerContext>) -> Router {
     let limits = context.guard.limits();
     Router::new()
         .route("/description.xml", get(description))
+        .route("/icon-120.png", get(device_icon))
         .route(content.definition().scpd_path, get(content_directory_scpd))
         .route(manager.definition().scpd_path, get(connection_manager_scpd))
         .route(
@@ -119,6 +120,18 @@ pub fn router(context: Arc<ServerContext>) -> Router {
 /// Answers the description of the device.
 async fn description(State(context): State<Arc<ServerContext>>) -> Response {
     xml_response(context.description.to_xml())
+}
+
+/// Answers the PNG icon advertised by the device description.
+async fn device_icon() -> Response {
+    let mut response = Response::new(Body::from(
+        include_bytes!("../../../phairdlna-core/src/upnp/icon-120.png").as_slice(),
+    ));
+    response.headers_mut().insert(
+        axum::http::header::CONTENT_TYPE,
+        HeaderValue::from_static("image/png"),
+    );
+    response
 }
 
 /// Answers the description of the ContentDirectory service.
@@ -169,7 +182,7 @@ async fn control_response(
             "a control request was sent to the wrong service",
             &[("service", service.definition().service_type)],
         );
-        return fault_response(StatusCode::BAD_REQUEST);
+        return fault_response();
     }
     // The work of the control plane runs in the control plane class of the
     // scheduler, so that the answer of a client comes before the work of the
@@ -177,6 +190,14 @@ async fn control_response(
     let user_agent = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|v| v.to_str().ok());
+    let profile_name = context
+        .profiles
+        .match_client(user_agent)
+        .map_or("plain", |profile| profile.id.as_str());
+    context.logger.info(
+        "protocol profile selected for control response",
+        &[("profile", profile_name)],
+    );
     let policy = context.profiles.protocol_policy_for(user_agent);
     let library = context.library.clone();
     let base_url = context.base_url.clone();
@@ -198,7 +219,7 @@ async fn control_response(
                 "a control request could not be answered",
                 &[("reason", &error.to_string())],
             );
-            return fault_response(StatusCode::SERVICE_UNAVAILABLE);
+            return fault_response();
         }
     };
     let status = StatusCode::from_u16(answer.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
@@ -241,10 +262,10 @@ async fn event_subscription() -> Response {
 }
 
 /// Builds an answer that carries a fault of the protocol.
-fn fault_response(status: StatusCode) -> Response {
+fn fault_response() -> Response {
     let body = phairdlna_core::upnp::fault_body(500);
     let mut response = Response::new(Body::from(body));
-    *response.status_mut() = status;
+    *response.status_mut() = StatusCode::INTERNAL_SERVER_ERROR;
     response.headers_mut().insert(
         axum::http::header::CONTENT_TYPE,
         HeaderValue::from_static(XML),
@@ -260,4 +281,36 @@ fn xml_response(document: String) -> Response {
         HeaderValue::from_static(XML),
     );
     response
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{device_icon, fault_response};
+    use axum::http::StatusCode;
+
+    #[tokio::test]
+    async fn soap_fault_status_matches_its_upnp_error_code() {
+        let response = fault_response();
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("the SOAP fault body is readable");
+        let body = String::from_utf8_lossy(&body);
+        assert!(body.contains("<errorCode>500</errorCode>"));
+    }
+
+    #[tokio::test]
+    async fn advertised_device_icon_is_a_120_pixel_png() {
+        let response = device_icon().await;
+        assert_eq!(
+            response.headers()[axum::http::header::CONTENT_TYPE],
+            "image/png"
+        );
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("embedded icon body is readable");
+        assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+        assert_eq!(u32::from_be_bytes(bytes[16..20].try_into().unwrap()), 120);
+        assert_eq!(u32::from_be_bytes(bytes[20..24].try_into().unwrap()), 120);
+    }
 }

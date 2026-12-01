@@ -198,7 +198,7 @@ impl ProfileStore {
     ///
     /// Applies active quirk adjustments if a trusted profile matches (INT-100, INT-102, F-07).
     pub fn protocol_policy_for(&self, user_agent: Option<&str>) -> ProtocolPolicy {
-        let mut policy = ProtocolPolicy::plain();
+        let mut policy = ProtocolPolicy::dlna(true, crate::didl::DlnaFlags::BYTE_BASED_SEEK);
         let Some(profile) = self.match_client(user_agent) else {
             return policy;
         };

@@ -14,7 +14,17 @@ use phairdlna_core::config::TranscodeSection;
 use super::resources::StreamToken;
 use super::transcode_stream;
 use super::transfers::TransferHandle;
-use tokio::sync::OwnedSemaphorePermit;
+use std::sync::{Arc, OnceLock};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+
+static TRANSCODE_SLOTS: OnceLock<Arc<Semaphore>> = OnceLock::new();
+
+/// Tries to reserve one of the two process slots dedicated to transcoding.
+pub(super) fn try_permit() -> Option<OwnedSemaphorePermit> {
+    Arc::clone(TRANSCODE_SLOTS.get_or_init(|| Arc::new(Semaphore::new(2))))
+        .try_acquire_owned()
+        .ok()
+}
 
 /// Replaces the direct body and retains all transfer guards until completion.
 pub(super) async fn response(
@@ -25,7 +35,9 @@ pub(super) async fn response(
     permit: OwnedSemaphorePermit,
     token: StreamToken,
 ) -> Result<Response, String> {
-    *response.body_mut() = transcode_stream::start(path, settings, transfer, permit, token).await?;
+    let process_permit = try_permit().ok_or_else(|| "transcoder limit reached".to_owned())?;
+    *response.body_mut() =
+        transcode_stream::start(path, settings, transfer, permit, process_permit, token).await?;
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(
         header::CONTENT_TYPE,
@@ -34,5 +46,8 @@ pub(super) async fn response(
     response.headers_mut().remove(header::CONTENT_LENGTH);
     response.headers_mut().remove(header::ACCEPT_RANGES);
     response.headers_mut().remove(header::CONTENT_RANGE);
+    response
+        .headers_mut()
+        .insert(header::CONNECTION, HeaderValue::from_static("close"));
     Ok(response)
 }

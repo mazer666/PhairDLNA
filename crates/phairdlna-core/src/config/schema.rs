@@ -53,6 +53,7 @@ pub fn registry() -> Vec<SettingDoc> {
     let mut entries = standard_settings();
     entries.extend(expert_server_settings());
     entries.extend(expert_storage_settings());
+    entries.extend(expert_transcode_settings());
     entries
 }
 
@@ -175,6 +176,12 @@ fn expert_storage_settings() -> Vec<SettingDoc> {
             tooltip: "Keep enabled so exported logs never leak private folder structures or IP addresses.".to_owned(),
             default_value: "true".to_owned(),
         },
+    ]
+}
+
+/// Advanced transcoding settings.
+fn expert_transcode_settings() -> Vec<SettingDoc> {
+    vec![
         SettingDoc {
             key: "transcode.enabled".to_owned(),
             label: "Optional Audio Transcoding".to_owned(),

@@ -88,11 +88,12 @@ fn the_usage_names_the_commands_of_the_service() {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let answer = run_in(directory.path(), &["--help"]);
 
+    assert_eq!(answer.code, 0, "{}", answer.stderr);
     for command in ["install", "uninstall", "status", "start", "stop"] {
         assert!(
-            answer.stderr.contains(&format!("service {command}")),
+            answer.stdout.contains(&format!("service {command}")),
             "the usage names the command: {}",
-            answer.stderr
+            answer.stdout
         );
     }
 }
@@ -104,7 +105,7 @@ fn the_service_command_without_a_subcommand_is_refused() {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let answer = run_in(directory.path(), &["service"]);
 
-    assert_eq!(answer.code, 2, "{}", answer.stderr);
+    assert_eq!(answer.code, 64, "{}", answer.stderr);
     assert!(
         answer.stderr.contains("service needs a subcommand"),
         "{}",
@@ -118,7 +119,7 @@ fn a_subcommand_that_does_not_exist_is_refused() {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let answer = run_in(directory.path(), &["service", "restart"]);
 
-    assert_eq!(answer.code, 2, "{}", answer.stderr);
+    assert_eq!(answer.code, 64, "{}", answer.stderr);
     assert!(
         answer.stderr.contains("unknown service command"),
         "{}",
@@ -134,7 +135,7 @@ fn the_options_of_the_service_are_refused_elsewhere() {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let answer = run_in(directory.path(), &["config", "path", "--force"]);
 
-    assert_eq!(answer.code, 2, "{}", answer.stderr);
+    assert_eq!(answer.code, 64, "{}", answer.stderr);
     assert!(
         answer
             .stderr

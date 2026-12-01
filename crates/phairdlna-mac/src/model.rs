@@ -12,6 +12,8 @@
 pub enum ServerState {
     /// The application has not received a status response yet.
     Checking,
+    /// The daemon is starting and has not opened all services yet.
+    Starting,
     /// Nothing listens on the port of the administration surface.
     #[default]
     Stopped,
@@ -19,8 +21,12 @@ pub enum ServerState {
     Running,
     /// The server answers and the application is waiting for a scan.
     Scanning,
+    /// The server answers with reduced network or listener capability.
+    Degraded,
     /// Something answers, but it refuses the requests of the application.
     Refused,
+    /// The administration surface cannot be reached; daemon state is unknown.
+    Unavailable,
 }
 
 /// How much the menu shows.

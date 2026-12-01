@@ -3,10 +3,11 @@
 # Adheres strictly to native unconfined Linux packaging requirements (no snaps/flatpaks).
 set -euo pipefail
 
-VERSION="${1:-v0.1.0-alpha.8}"
-VERSION_NUM="${VERSION#v}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_DIR}"
+CARGO_VERSION="$(sed -nE 's/^version = "([^"]+)"/\1/p' Cargo.toml | head -n 1)"
+VERSION="${1:-v${CARGO_VERSION}}"
+VERSION_NUM="${VERSION#v}"
 
 OUTPUT_DIR="${REPO_DIR}/target/release-assets"
 mkdir -p "${OUTPUT_DIR}"
@@ -81,15 +82,23 @@ WantedBy=multi-user.target
 EOF
 
 # 4. Binary & Documentation
-if [[ -f "${REPO_DIR}/target/release/phairdlna-cli" ]]; then
-    cp "${REPO_DIR}/target/release/phairdlna-cli" "${STAGE_DIR}/usr/bin/phairdlna"
-elif [[ -f "${REPO_DIR}/target/x86_64-apple-darwin/release/phairdlna-cli" ]]; then
-    cp "${REPO_DIR}/target/x86_64-apple-darwin/release/phairdlna-cli" "${STAGE_DIR}/usr/bin/phairdlna"
+LINUX_BIN=""
+if [[ -f "${REPO_DIR}/target/x86_64-unknown-linux-gnu/release/phairdlna-cli" ]]; then
+    LINUX_BIN="${REPO_DIR}/target/x86_64-unknown-linux-gnu/release/phairdlna-cli"
+elif [[ "$(uname -s)" == "Linux" && -f "${REPO_DIR}/target/release/phairdlna-cli" ]]; then
+    LINUX_BIN="${REPO_DIR}/target/release/phairdlna-cli"
+elif [[ "$(uname -s)" == "Linux" ]]; then
+    PATH="${HOME}/.cargo/bin:${PATH}" cargo build --locked --release --bin phairdlna-cli
+    LINUX_BIN="${REPO_DIR}/target/release/phairdlna-cli"
 else
-    # Build if needed
-    PATH="${HOME}/.cargo/bin:${PATH}" cargo build --release --bin phairdlna-cli
-    cp "${REPO_DIR}/target/release/phairdlna-cli" "${STAGE_DIR}/usr/bin/phairdlna"
+    echo "ERROR: Cannot package a Linux .deb on $(uname -s) without a Linux ELF binary at target/x86_64-unknown-linux-gnu/release/phairdlna-cli." >&2
+    exit 1
 fi
+if ! file "${LINUX_BIN}" | grep -q "ELF"; then
+    echo "ERROR: Refusing to package non-ELF binary into .deb: $(file "${LINUX_BIN}")" >&2
+    exit 1
+fi
+cp "${LINUX_BIN}" "${STAGE_DIR}/usr/bin/phairdlna"
 chmod 755 "${STAGE_DIR}/usr/bin/phairdlna"
 
 cp "${REPO_DIR}/LICENSE" "${STAGE_DIR}/usr/share/doc/phairdlna/copyright"

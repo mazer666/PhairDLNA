@@ -144,7 +144,19 @@ impl<'a> ServiceManager<'a> {
     pub fn status(&self) -> Result<ServiceStatus, String> {
         let commands = commands_for(self.layout);
         let installed = self.layout.unit_path.exists();
-        let outcome = self.try_run(&commands.program, &commands.status)?;
+        let outcome = match self.runner.run(&commands.program, &commands.status) {
+            Ok(outcome) => outcome,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(ServiceStatus {
+                    installed,
+                    loaded: false,
+                    running: false,
+                    pid: None,
+                    detail: format!("service manager is unavailable: {error}"),
+                });
+            }
+            Err(error) => return Err(error.to_string()),
+        };
         let (loaded, running, detail) = read_the_status(self.layout.platform, &outcome);
         let pid = self.pid(&commands, running, &outcome);
         Ok(ServiceStatus {
@@ -283,7 +295,6 @@ fn write_with_mode(path: &std::path::Path, content: &str) -> std::io::Result<()>
     std::fs::write(path, content)
 }
 
-#[cfg(test)]
 #[cfg(test)]
 #[path = "manager/tests.rs"]
 mod tests;

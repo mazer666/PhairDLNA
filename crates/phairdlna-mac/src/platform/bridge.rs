@@ -303,7 +303,7 @@ impl MenuTarget {
 
     /// Applies the standard system font to an AppKit menu.
     pub fn apply_standard_menu_font(&self, menu: &objc2_app_kit::NSMenu) {
-        let font = objc2_app_kit::NSFont::menuFontOfSize(13.0);
+        let font = objc2_app_kit::NSFont::menuFontOfSize(0.0);
         // SAFETY: AppKit owns this menu on the main thread, and the font is a
         // system menu font of standard size.
         unsafe {

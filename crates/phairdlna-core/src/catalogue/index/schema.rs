@@ -14,7 +14,8 @@ use rusqlite::Connection;
 /// A file that carries another version is moved aside and a new one is created:
 /// the index is a cache, and a cache that cannot be read is worth less than a
 /// new one (`FUN-010`).
-pub(super) const SCHEMA_VERSION: i64 = 1;
+// Version 2 invalidates cached IDs created from positional root keys.
+pub(super) const SCHEMA_VERSION: i64 = 2;
 
 /// The tables of the index.
 ///

@@ -10,8 +10,7 @@
 //!       the file to read.
 
 use crate::http::headers::{
-    TransferMode, ETAG, GET_CONTENT_FEATURES, GET_CONTENT_FEATURES_VALUE, IF_RANGE, RANGE,
-    TRANSFER_MODE,
+    TransferMode, GET_CONTENT_FEATURES, GET_CONTENT_FEATURES_VALUE, IF_RANGE, RANGE, TRANSFER_MODE,
 };
 use crate::http::path::{self, Target};
 use crate::http::range::RangeRequest;
@@ -108,21 +107,19 @@ fn requested_range(request: &MediaRequest, object: &MediaObject) -> RangeRequest
 
 /// Whether the condition of an `If-Range` holds.
 ///
-/// An entity tag has to match the validator of the object. A date cannot be
-/// compared, because the server does not keep the modification time of the
-/// file, so the condition does not hold and the range is ignored (INT-093).
+/// Entity tags and HTTP dates are compared with the current representation validators.
 fn if_range_holds(request: &MediaRequest, object: &MediaObject) -> bool {
     let Some(condition) = request.headers.get(IF_RANGE) else {
         return true;
     };
     let condition = condition.trim();
-    if !(condition.starts_with('"') || condition.starts_with("W/")) {
+    if condition.starts_with('"') {
+        return object.validator.as_deref() == Some(condition);
+    }
+    if condition.starts_with("W/") {
         return false;
     }
-    match (&object.validator, request.headers.get(ETAG)) {
-        (Some(validator), Some(etag)) => validator == etag.trim(),
-        _ => false,
-    }
+    object.last_modified.as_deref() == Some(condition)
 }
 
 /// Whether the request for the DLNA content features is valid.

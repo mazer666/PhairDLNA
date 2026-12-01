@@ -181,9 +181,9 @@ fn an_if_range_that_does_not_hold_ignores_the_range() {
     assert!(response.headers.get(CONTENT_RANGE).is_none());
 }
 
-/// AC-04 — an `If-Range` whose condition holds lets the range through.
+/// AC-04 — a current entity tag lets the requested range through.
 #[test]
-fn an_if_range_that_holds_honours_the_range() {
+fn a_current_if_range_honours_the_requested_range_without_request_etag() {
     let mut media = TestMedia::new();
     media.with_features(
         "a3f1",
@@ -193,19 +193,22 @@ fn an_if_range_that_holds_honours_the_range() {
         "DLNA.ORG_PN=MP3",
         Some("\"v1\""),
     );
-    let response = evaluate(
-        &request_with(Method::Get, "/media/a3f1", IF_RANGE, "\"v1\""),
-        &media,
-    );
+    let mut headers = phairdlna_core::http::HeaderMap::new();
+    headers.set(RANGE, "bytes=10-19");
+    headers.set(IF_RANGE, "\"v1\"");
+    let request = phairdlna_core::http::MediaRequest::new(Method::Get, "/media/a3f1", headers);
+    let response = evaluate(&request, &media);
 
-    assert_eq!(response.status.code(), 200);
-    assert_eq!(response.headers.get(CONTENT_LENGTH), Some("1000"));
+    assert_eq!(response.status.code(), 206);
+    assert_eq!(
+        response.headers.get(CONTENT_RANGE),
+        Some("bytes 10-19/1000")
+    );
 }
 
-/// AC-04 — the `ETag` of the object and the condition of an `If-Range` are
-/// compared when both are there.
+/// A stale `If-Range` ignores the range even when the request sends an ETag.
 #[test]
-fn an_if_range_is_compared_with_the_validator_of_the_object() {
+fn a_stale_if_range_ignores_range_even_when_request_etag_is_sent() {
     let mut media = TestMedia::new();
     media.with_features(
         "a3f1",
@@ -217,13 +220,13 @@ fn an_if_range_is_compared_with_the_validator_of_the_object() {
     );
     let mut headers = phairdlna_core::http::HeaderMap::new();
     headers.set(RANGE, "bytes=0-9");
-    headers.set(IF_RANGE, "\"v1\"");
-    headers.set(ETAG, "\"v1\"");
+    headers.set(IF_RANGE, "\"stale\"");
+    headers.set(ETAG, "\"stale\"");
     let request = phairdlna_core::http::MediaRequest::new(Method::Get, "/media/a3f1", headers);
     let response = evaluate(&request, &media);
 
-    assert_eq!(response.status.code(), 206);
-    assert_eq!(response.headers.get(CONTENT_RANGE), Some("bytes 0-9/1000"));
+    assert_eq!(response.status.code(), 200);
+    assert_eq!(response.headers.get(CONTENT_LENGTH), Some("1000"));
 }
 
 /// A range that ends behind the file is cut at the end.

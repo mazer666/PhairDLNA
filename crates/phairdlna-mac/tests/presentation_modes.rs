@@ -126,10 +126,8 @@ fn both_views_show_the_same_state() {
     app.perform(MenuAction::TogglePresentation);
     let detailed = lines_of(&app);
 
-    assert!(short.iter().any(|line| line.contains("1 active streams")));
-    assert!(detailed
-        .iter()
-        .any(|line| line.contains("1 active streams")));
+    assert!(short.iter().any(|line| line.contains("1 active stream")));
+    assert!(detailed.iter().any(|line| line.contains("1 active stream")));
     assert!(detailed.len() > short.len(), "the detailed view shows more");
 }
 

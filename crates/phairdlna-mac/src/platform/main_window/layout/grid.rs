@@ -4,9 +4,9 @@
 //! Why: keep geometry definitions centralized and manageable within budget.
 
 /// Standard horizontal margin.
-pub(super) const MARGIN: f64 = 24.0;
+pub(super) const MARGIN: f64 = 16.0;
 /// Threshold width at which layout shifts from 1 column to 2 columns (landscape / widescreen).
-pub(super) const TWO_COL_BREAKPOINT: f64 = 700.0;
+pub(super) const TWO_COL_BREAKPOINT: f64 = 660.0;
 /// Inner horizontal padding for card boxes.
 pub(super) const PAD: f64 = 16.0;
 /// Space between cards and sections.
@@ -15,10 +15,6 @@ pub(super) const GAP: f64 = 14.0;
 pub(super) const TIGHT_GAP: f64 = 6.0;
 /// Height of standard buttons.
 pub(super) const BUTTON_HEIGHT: f64 = 30.0;
-/// Height of input fields.
-pub(super) const FIELD_HEIGHT: f64 = 24.0;
-/// Height of field labels.
-pub(super) const LABEL_HEIGHT: f64 = 18.0;
 /// Height of pop-up picker.
 pub(super) const PICKER_HEIGHT: f64 = 26.0;
 /// Space below the lowest section.

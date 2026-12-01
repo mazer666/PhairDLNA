@@ -23,6 +23,7 @@ use crate::upnp::soap::SoapResponse;
 /// A container carries no file, so the answer needs neither the address of
 /// the server nor the protocol policy.
 pub(super) fn metadata_answer(
+    action: &str,
     container: &ContentContainer,
     source: &dyn ContentSource,
     filter: Option<&[String]>,
@@ -30,7 +31,7 @@ pub(super) fn metadata_answer(
     let document = DidlDocument::with_containers(vec![container_from_catalogue(container)]);
     let result = render_for_soap_result(&document, filter);
     answer_with_result(
-        "Browse",
+        action,
         &result,
         &[
             ("NumberReturned", "1"),
@@ -47,6 +48,7 @@ pub(super) fn metadata_answer(
 /// the item, so the server answers with the item and not with `701 No Such
 /// Object` (`INT-033`).
 pub(super) fn item_answer(
+    action: &str,
     arguments: &BrowseArguments,
     source: &dyn ContentSource,
     base_url: &str,
@@ -59,7 +61,7 @@ pub(super) fn item_answer(
                 DidlDocument::with_items(vec![item_from_catalogue(&item, base_url, policy)]);
             let result = render_for_soap_result(&document, arguments.filter.as_deref());
             Ok(answer_with_result(
-                "Browse",
+                action,
                 &result,
                 &[
                     ("NumberReturned", "1"),
