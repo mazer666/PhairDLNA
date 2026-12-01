@@ -5,6 +5,36 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.1] - 2026-12-01
+
+Owner-directed Beta 1 release candidate delivering real Smart TV DTS audio-remux
+support, verified security hardening, standard CycloneDX 1.5 SBOM packaging, and
+updated Apple Silicon performance/soak evidence:
+
+### Added & Improved
+
+- **Pure-Rust MKV Audio Codec Detection & Smart TV Profiles:**
+  - Added bounded 1-MiB Matroska/EBML `Tracks -> TrackEntry -> CodecID` probing in
+    `phairdlna-core/src/media/probe/matroska.rs` (`A_DTS*` → `"dts"`, `A_TRUEHD*` → `"truehd"`,
+    `A_AC3`, `A_EAC3`, `A_AAC*`, `A_MPEG/L3`) persisted in SQLite index schema v3.
+  - Added built-in `lg-webos` and `samsung-tizen` profiles with case-insensitive matching
+    and unified `should_remux_item` policy across DIDL and HTTP delivery: DTS/TrueHD MKVs
+    remux automatically when `[transcode] enabled = true`, while AAC/AC3/EAC3/MP3 MKVs stay
+    on Direct Play with full byte-range seek.
+- **Security Hardening & macOS Folder Selection Fix:**
+  - Enforced `security.trusted_clients` on peer socket IP/CIDR for external transcoding
+    (`crates/phairdlna-core/src/security/trusted.rs`), preventing untrusted LAN spoofing (S-01).
+  - Enforced private `0600` file permissions when writing `config.toml` atomically on Unix (S-05)
+    and placed `PrivacyInfo.xcprivacy` under `Contents/Resources/` (S-04).
+  - Restored `root_selection.rs` picker preservation across 1-second refreshes and safe
+    tag-based `NSModalResponseOK`/`NSModalResponseCancel` confirmation dialogs (#13).
+- **Beta Release Artefacts, Benchmarks & Review:**
+  - Upgraded `scripts/generate-release-artefacts.sh` to `--locked` builds, CycloneDX 1.5
+    JSON SBOM, AGPL §13 `git archive` source offer, and verifiable `SHA256SUMS.txt`.
+  - Refreshed Apple Silicon benchmarks (`0.027s` startup, `12.23 MB` idle RSS, `0.19 ms` browse)
+    and recorded a flat 60s soak test plus independent security review
+    (`docs/05-quality/reviews/M5-BETA-SECURITY-REVIEW-2026-12-01.md`).
+
 ## [0.1.0-alpha.64] - 2026-12-01
 
 Owner-directed alpha publication completing the remaining technical, security,

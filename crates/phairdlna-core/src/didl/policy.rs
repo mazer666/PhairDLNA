@@ -11,10 +11,12 @@
 //!       the policy of a server that can seek by byte range.
 
 use crate::catalogue::mime::HTTP_GET;
+use crate::catalogue::ContentItem;
 use crate::didl::protocol_info::{
     DlnaFlags, ProtocolInfo, DLNA_CONVERSION, DLNA_CONVERSION_NONE, DLNA_CONVERSION_TRANSCODED,
     DLNA_FLAGS, DLNA_OPERATION, DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE,
 };
+use crate::didl::remux::should_remux_item;
 
 /// The signalling mode of the fourth field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,7 +34,10 @@ pub struct ProtocolPolicy {
     byte_range_seek: bool,
     flags: DlnaFlags,
     subtitles: bool,
-    live_remux: bool,
+    /// Whether the user asked the server to use a transcoder.
+    transcode_enabled: bool,
+    /// Whether the client is one whose quirks the server knows.
+    profile_matches: bool,
 }
 
 impl ProtocolPolicy {
@@ -43,7 +48,8 @@ impl ProtocolPolicy {
             byte_range_seek: false,
             flags: DlnaFlags::NONE,
             subtitles: true,
-            live_remux: false,
+            transcode_enabled: false,
+            profile_matches: false,
         }
     }
 
@@ -57,7 +63,8 @@ impl ProtocolPolicy {
             byte_range_seek,
             flags,
             subtitles: true,
-            live_remux: false,
+            transcode_enabled: false,
+            profile_matches: false,
         }
     }
 
@@ -80,15 +87,21 @@ impl ProtocolPolicy {
         self.subtitles
     }
 
-    /// Marks eligible Matroska video as a non-seekable live remux.
-    pub fn with_live_remux(mut self, enabled: bool) -> Self {
-        self.live_remux = enabled;
+    /// The rules that decide whether a file is remuxed.
+    ///
+    /// The two answers are the ones the delivery path uses: whether the user
+    /// asked for a transcoder, and whether the client is one whose quirks the
+    /// server knows. The rule itself lives in [`crate::didl::remux`], so that
+    /// the document and the delivery cannot drift apart (`INT-078`).
+    pub fn with_remux_rules(mut self, transcode_enabled: bool, profile_matches: bool) -> Self {
+        self.transcode_enabled = transcode_enabled;
+        self.profile_matches = profile_matches;
         self
     }
 
-    /// Whether eligible Matroska video is advertised as a live remux.
-    pub fn live_remux(&self) -> bool {
-        self.live_remux
+    /// Whether the item of the catalogue is delivered as a remux.
+    pub fn remuxes(&self, item: &ContentItem) -> bool {
+        should_remux_item(self.transcode_enabled, item, self.profile_matches)
     }
 
     /// The mode of the policy.
@@ -109,24 +122,48 @@ impl ProtocolPolicy {
         content_format: &str,
         profile: Option<&str>,
     ) -> Option<ProtocolInfo> {
+        self.entry(content_format, profile, false)
+    }
+
+    /// The entry of the resource of an item of the catalogue.
+    ///
+    /// The entry of an item knows whether the item is delivered as a remux: a
+    /// remuxed file has no byte ranges, and the fourth field says so
+    /// (`INT-078`).
+    pub fn protocol_info_for_item(
+        &self,
+        item: &ContentItem,
+        content_format: &str,
+        profile: Option<&str>,
+    ) -> Option<ProtocolInfo> {
+        self.entry(content_format, profile, self.remuxes(item))
+    }
+
+    /// Builds the entry of a resource.
+    fn entry(
+        &self,
+        content_format: &str,
+        profile: Option<&str>,
+        live_remux: bool,
+    ) -> Option<ProtocolInfo> {
         match self.mode {
             ProtocolMode::Plain => ProtocolInfo::http_get(content_format),
             ProtocolMode::Dlna => {
-                let additional = self.additional_info(profile);
+                let additional = self.additional_info(profile, live_remux);
                 ProtocolInfo::new(HTTP_GET, "*", content_format, &additional)
             }
         }
     }
 
     /// The fourth field of the DLNA mode.
-    fn additional_info(&self, profile: Option<&str>) -> String {
+    fn additional_info(&self, profile: Option<&str>, live_remux: bool) -> String {
         let mut tokens: Vec<String> = Vec::new();
         if let Some(profile) = profile {
             if is_profile_name(profile) {
                 tokens.push(format!("{DLNA_PROFILE}={profile}"));
             }
         }
-        if self.live_remux {
+        if live_remux {
             tokens.push(format!("{DLNA_OPERATION}=00"));
             tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_TRANSCODED}"));
         } else if self.byte_range_seek {

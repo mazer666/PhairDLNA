@@ -187,6 +187,7 @@ pub fn music_track() -> ContentItem {
         dlna_profile: None,
         subtitle: None,
         charset: None,
+        audio_codec: None,
     };
     item
 }

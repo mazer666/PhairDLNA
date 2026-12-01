@@ -15,6 +15,8 @@ use super::mp4::atom::read_atom;
 
 #[path = "probe/containers.rs"]
 mod containers;
+#[path = "probe/matroska.rs"]
+pub mod matroska;
 
 /// Metadata discovered by probing a media file.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -27,6 +29,12 @@ pub struct ProbedMetadata {
     pub bitrate: Option<u32>,
     /// Media codec name or identifier.
     pub codec: Option<String>,
+    /// The codec of the audio track, when the container names one.
+    ///
+    /// The name is the short one of the catalogue (`dts`, `truehd`, `ac3`,
+    /// `eac3`, `aac`, `mp3`); a container that does not name its codec leaves
+    /// the field empty, and the server then says that it does not know it.
+    pub audio_codec: Option<String>,
 }
 
 /// Default time limit for metadata extraction per file (`SEC-062`).
@@ -129,6 +137,7 @@ fn parse_mvhd(file: &mut File, start: u64, end: u64, total_size: u64) -> Option<
         resolution: None,
         bitrate,
         codec: Some("mp4".to_owned()),
+        audio_codec: None,
     })
 }
 
@@ -150,6 +159,7 @@ fn parse_mp3_header(b1: u8, b2: u8, total_size: u64) -> Option<ProbedMetadata> {
         resolution: None,
         bitrate: Some(bytes_per_sec),
         codec: Some("mp3".to_owned()),
+        audio_codec: None,
     })
 }
 
@@ -210,6 +220,7 @@ pub fn probe_jpeg(file: &mut File) -> Option<ProbedMetadata> {
                 resolution: Some((width, height)),
                 bitrate: None,
                 codec: Some("jpeg".to_owned()),
+                audio_codec: None,
             });
         }
         file.seek(SeekFrom::Current(seg_len as i64 - 2)).ok()?;
@@ -238,5 +249,6 @@ pub fn probe_png(file: &mut File) -> Option<ProbedMetadata> {
         resolution: Some((width, height)),
         bitrate: None,
         codec: Some("png".to_owned()),
+        audio_codec: None,
     })
 }

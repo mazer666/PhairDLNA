@@ -178,35 +178,17 @@ fn validate_security(security: &SecuritySection) -> Result<(), ConfigError> {
     validate_admin(security)
 }
 
-/// The validation of trusted client entries (CFG-010, INT-100, AC-13).
+/// The validation of trusted client entries (CFG-010, INT-100, AC-13, S-01).
 ///
-/// An entry can be either a profile id or a "client_address=profile_id" mapping.
-/// If an unknown profile id is specified, validation fails naming the unknown
-/// profile and listing the known profile ids.
+/// An entry can name a client by its address (`192.168.1.50`, a network, or
+/// `any`), a profile id, or a "client_address=profile_id" mapping. If an
+/// entry cannot be read, validation fails naming the entry and the reason.
 fn validate_trusted_clients(security: &SecuritySection) -> Result<(), ConfigError> {
     for (index, entry) in security.trusted_clients.iter().enumerate() {
-        let trimmed = entry.trim();
-        if trimmed.is_empty() {
+        if let Err(reason) = crate::security::read_entry(entry) {
             return Err(ConfigError::field(
                 "security.trusted_clients",
-                format!(
-                    "field \"security.trusted_clients[{index}]\" is empty; expected a known device profile identifier or client=profile mapping"
-                ),
-            ));
-        }
-        let profile_id = if let Some((_client, prof)) = trimmed.split_once('=') {
-            prof.trim()
-        } else {
-            trimmed
-        };
-
-        if !crate::profile::is_known_profile(profile_id) {
-            let known = crate::profile::KNOWN_PROFILE_IDS.join(", ");
-            return Err(ConfigError::field(
-                "security.trusted_clients",
-                format!(
-                    "field \"security.trusted_clients[{index}]\" names unknown device profile \"{profile_id}\"; known profiles are: [{known}]"
-                ),
+                format!("field \"security.trusted_clients[{index}]\" {reason}"),
             ));
         }
     }

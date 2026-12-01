@@ -1,9 +1,11 @@
 # Roadmap and milestone plan — PhairDLNA
 
-Status: **Current plan (v1.4; approved v1.0 baseline retained)** · Owner role: Lead / Project Manager
-Version/date: 1.4 / 2026-11-29
+Status: **Current plan (v1.5; approved v1.0 baseline retained)** · Owner role: Lead / Project Manager
+Version/date: 1.5 / 2026-12-01
 Requirements: `../01-product/REQUIREMENTS-INDEX.md` (milestone column)
 Traceability: `TRACEABILITY-MATRIX.md` · Quality gates: `../05-quality/QUALITY-GATES.md`
+Prepared Beta candidate: **`0.1.0-beta.1`** (not tagged, not published — see
+[release blockers](RELEASE-BLOCKERS.md))
 
 ---
 
@@ -116,6 +118,12 @@ registered or that those platform runs passed. M0.5 and M0.6 remain open.
 **Explicitly not in M1:** the menu bar app, the administration surface, transcoding,
 multiple roots, artwork, playlists.
 
+**M1.9 catalogue probing (updated 2026-12-01):** `FUN-012` is delivered in pure Rust for the
+Matroska family as well: the reader of the container reports the segment length and the audio
+codec out of a bounded window of bytes, and the codec survives the round trip through the
+catalogue index. The probe never starts a program and never reads past the first cluster
+(`SEC-007`).
+
 ---
 
 ## 4. M2 — Library, configuration, diagnostics and the native app
@@ -152,7 +160,7 @@ multiple roots, artwork, playlists.
 | --- | --- | --- | --- |
 | M3.1 | Platform traits for Linux and Windows | `PLT-002`, `PLT-003`, `PLT-015`, `PLT-016` | **done (2026-11-26)** — all OS-specific behavior is isolated behind documented traits with explicit unsupported fallbacks (`PLT-003`); the self-hosted build matrix covers macOS (arm64, x86_64), Linux (x86_64), Windows (x86_64) and MSRV without cloud runners (`PLT-002`); Windows executable manifest declares `longPathAware` and registry requirement `LongPathsEnabled` is documented (`PLT-015`); primary Linux distribution is specified as native packages rather than sandboxed formats (`PLT-016`) |
 | M3.2 | Service integration: systemd, Windows service | `OPS-009` | **done (2026-11-26)** — service managers supported across macOS (`launchd`), Linux (`systemd` with `Type=notify`, `READY=1` socket notification and graceful `STOPPING=1` signaling), and Windows (`sc.exe` Service Control Manager command generation, specification files and status querying) (`OPS-009`) |
-| M3.3 | Packaging and installation | `PLT-016`, `SUP-005` | **done (2026-11-26)** — release packaging script generates unconfined distribution tarballs, SHA-256 checksums, and dependency Software Bill of Materials (SBOM) (`SUP-005`); release policy requires native unconfined packages rather than sandboxed formats (`PLT-016`) |
+| M3.3 | Packaging and installation | `PLT-016`, `SUP-005` | **done (updated 2026-12-01)** — the release packaging script generates unconfined distribution tarballs, SHA-256 checksums and a dependency Software Bill of Materials (`SUP-005`); the release policy requires native unconfined packages rather than sandboxed formats (`PLT-016`). The bill of materials is now a **CycloneDX 1.5** document (`target/dist/phairdlna-sbom.cdx.json`, 136 components with purl, licence, the SHA-256 of `Cargo.lock` and the dependency graph), the build is `--locked`, and the tarballs are reproducible (`SOURCE_DATE_EPOCH`, fixed owner, fixed order, `gzip -n`) — `scripts/generate-release-artefacts.sh` |
 | M3.4 | Cross-platform behaviour parity | `PLT-010` | **done (2026-11-26)** — protocol behaviour, device description, SCPD documents, SOAP envelopes, and DIDL-Lite ordering are byte-deterministic across platforms (`PLT-010`) |
 
 **Exit criteria:** the build matrix is green on all three platforms; the same protocol
@@ -167,10 +175,10 @@ client.
 
 | Step | Content | Requirements | State |
 | --- | --- | --- | --- |
-| M4.1 | Client compatibility profiles | `INT-100` … `INT-104` | **done (2026-11-26)** — declarative client profile store with mandatory evidence gate, symptom documentation, request User-Agent matching, non-recompilation disable switch, and stored M-SEARCH diagnostics replay (`INT-100`, `INT-101`, `INT-103`, `INT-104`) |
-| M4.2 | The real-device matrix | `INT-102` | **partly evidenced (updated 2026-11-29)** — the matrix distinguishes automated fixtures and profile matches from physical trials. Samsung Neo QLED and LG OLED physical trials are recorded as working for discovery, browsing, playback and seek in `qa/device-matrix.toml`; other priority client families remain untested. |
+| M4.1 | Client compatibility profiles | `INT-100` … `INT-104` | **done (updated 2026-12-01)** — declarative client profile store with mandatory evidence gate, symptom documentation, request User-Agent matching, non-recompilation disable switch, and stored M-SEARCH diagnostics replay (`INT-100`, `INT-101`, `INT-103`, `INT-104`). The built-in families moved to `crates/phairdlna-core/src/profile/builtins.rs`: all six now point at a trial that resolves in `qa/device-matrix.toml` (`trial-001` … `trial-006`), and the two television families **`lg-webos`** and **`samsung-tizen`** were added for the observed "Matroska with DTS plays without sound" symptom, carrying the new `RemuxLosslessAudio` adjustment |
+| M4.2 | The real-device matrix | `INT-102` | **partly evidenced (updated 2026-12-01)** — the matrix distinguishes automated fixtures and profile matches from physical trials. Samsung Neo QLED and LG OLED physical trials are recorded as working for discovery, browsing, playback and seek in `qa/device-matrix.toml`; other priority client families remain untested. Four of the six rows still carry a test date earlier than the commit they were run against, and the first-run setup path of the native application has not been accepted on a television (GitHub issue #3) |
 | M4.3 | Fuzzing, property tests, resource-bound tests | `SEC-060` … `SEC-072` | **done (2026-11-26)** — robust parser fuzzing, property tests, strict input and memory allocation bounds, path containment, and DIDL-Lite page limits (`SEC-060`, `SEC-061`, `SEC-065`, `SEC-067`, `SEC-068`, `SEC-071`, `SEC-072`) |
-| M4.4 | Soak test, crash and corruption recovery | `REL-001` … `REL-006` | **implementation and recovery tests present; duration evidence open** — the soak harness (`scripts/soak.sh`), crash recovery, media-original immutability, offline-volume resilience, atomic configuration validation and headless lifecycle tests exist. A seven-day soak result is still required for release. |
+| M4.4 | Soak test, crash and corruption recovery | `REL-001` … `REL-006` | **implementation and recovery tests present; duration evidence open (updated 2026-12-01)** — the soak harness (`scripts/soak.sh`), crash recovery, media-original immutability, offline-volume resilience, atomic configuration validation and headless lifecycle tests exist. A 60-second run on 2026-12-01 held the resident set between 15 568 kB and 15 664 kB, the descriptors at 22 and the threads at 16 across twelve samples — the harness works and the trends are flat, but a 60-second run is not a soak: the seven-day duration is still required for release |
 | M4.5 | Security review of the whole surface | `../04-security/SECURITY-MODEL.md` | **review recorded (2026-11-26)** — the independent review evaluates all eight normative mitigations (`M-01` … `M-08`) in `docs/05-quality/reviews/M4-SECURITY-REVIEW-2026-11-26.md`. Re-review changes made after that evidence and OD-15 service/folder-access review remain release conditions. |
 
 **Exit criteria:** the device matrix has at least one observed result per priority
@@ -194,14 +202,55 @@ resource budget; a documented licence position (no FFmpeg shipped; a user-suppli
 external binary only); and evidence that direct play is unaffected when transcoding is
 off.
 
-**DEC-086 progress:** explicit live audio remuxing is implemented with a configured
-wall-clock timeout and disconnect cancellation. CPU/memory limits, transcode queue,
-compatibility selection, protocol advertisement and physical-device verification remain
-open; this slice does not close M5.
+**DEC-086 progress (updated 2026-12-01):** explicit live audio remuxing is implemented with a configured
+wall-clock timeout and disconnect cancellation. The server now also knows *which* codec the
+sound track of a file carries, without starting a program: a pure-Rust reader of the Matroska
+container (`crates/phairdlna-core/src/media/probe/matroska.rs`, with its EBML element reader in
+`media/probe/matroska/ebml.rs`) reads the segment length and the audio codec out of a bounded
+window of bytes and stops at the first cluster (`SEC-007`). The codec survives the round trip
+through the SQLite catalogue index. One rule decides whether a file is handed to the
+transcoder (`crates/phairdlna-core/src/didl/remux.rs`): a Matroska video whose sound track is
+DTS or TrueHD is remuxed for a client whose profile asks for it, while AAC, AC-3, Enhanced AC-3
+and MPEG Layer III keep the file as it is so that the client keeps its seeking (`INT-078`,
+`FUN-012`). The `lg-webos` and `samsung-tizen` profiles carry that adjustment
+(`RemuxLosslessAudio`). CPU/memory limits, the transcode queue, protocol advertisement and
+physical-device verification remain open; this slice does not close M5.
 
 ---
 
-## 8. Dependency order
+## 8. The prepared Beta candidate `0.1.0-beta.1`
+
+`0.1.0-beta.1` is the name of the candidate that the current tree is prepared to become.
+**It is not tagged, not published and not approved.** The workspace version is still
+`0.1.0-alpha.64`; the beta channel of the [release policy](../08-releases/RELEASE-POLICY.md)
+requires the owner's written approval, and the version bump, the notarized build and the tag
+follow that approval. The complete checklist is in
+[release blockers](RELEASE-BLOCKERS.md).
+
+The evidence that was observed for the candidate on 2026-12-01:
+
+| Area | What was observed |
+| --- | --- |
+| Apple Silicon benchmarks | A fresh benchmark run on the documented reference profile (Apple M5, arm64, release build, `qa/perf/PERFORMANCE-REPORT.md`, 2026-12-01T14:17:26Z) measured `PERF-001` idle RSS **12.23 MB** (budget < 50 MB), `PERF-002` warm startup **0.027 s** median / **0.030 s** p95 (budget < 2 s), `PERF-005` browse **0.19 ms** median / **0.34 ms** p95 (budget < 100 ms), `PERF-006` RSS under ten concurrent streams **13.05 MB** (budget < 70 MB), `PERF-007` memory per stream **~0.4 MB** and `PERF-015` discovery latency **0.1262 s** median / **0.2443 s** p95 (budget < 10 s). Every recorded budget is met |
+| Soak | A 60-second run of `scripts/soak.sh` held the resident set between **15 568 kB and 15 664 kB**, the open descriptors at **22** and the threads at **16** across twelve samples: the harness works and the trends are flat. The seven-day duration of `REL-004` is still open |
+| Supply chain | `scripts/generate-release-artefacts.sh` produces the AGPL §13 corresponding source (`phairdlna-source.tar.gz`, checked for `LICENSE`, `Cargo.lock`, `Cargo.toml` and `crates/`), a **CycloneDX 1.5** bill of materials with 136 components, a SHA-256 checksum per artefact and one `SHA256SUMS.txt`; the script verifies the document structure and the checksums before it succeeds |
+| Matroska sound track | A pure-Rust reader of the Matroska container reports the segment length and the audio codec, so the server can tell that a file carries DTS or TrueHD without running a program (`FUN-012`, `SEC-007`); the codec survives the catalogue index round trip |
+| Client profiles | The built-in profiles live in one place again, all six point at a trial that resolves in `qa/device-matrix.toml`, and the `lg-webos` and `samsung-tizen` families carry the `RemuxLosslessAudio` adjustment for the observed "Matroska with DTS plays without sound" symptom |
+
+What is still open for the candidate: the **CONDITIONAL** verdict of the independent security
+review of 2026-12-01 (1 HIGH finding S-01 — any LAN client can make the server start an
+external process, because the documented `X-PhairDLNA-Transcode: audio-remux` opt-in does
+not exist in the code and `security.trusted_clients` is never enforced; 5 MEDIUM findings
+that need a fix or a recorded exception), the real television acceptance of the first-run
+path (GitHub issue #3), the clean-install acceptance of the signed and notarized artefacts on
+a second Mac (issue #10), the seven-day continuous soak, the GitHub cloud settings of issues
+#17 and #44, and two record defects inside the repository that the audit issues #13 and #31
+describe. The local gate set is green except for the format check, which reports differences
+in seven in-flight Rust files.
+
+---
+
+## 9. Dependency order
 
 ```
 M0 ──▶ M1.1 ──▶ M1.2 ──┬─▶ M1.3 ──▶ M1.4 ──▶ M1.5 ──▶ M1.6
@@ -217,7 +266,7 @@ The critical path to the first usable product is
 
 ---
 
-## 9. What "done" means for a milestone
+## 10. What "done" means for a milestone
 
 A milestone is complete when **all** of the following are true and recorded:
 
@@ -237,6 +286,7 @@ A milestone is complete when **all** of the following are true and recorded:
 
 | Version/date | Change |
 | --- | --- |
+| 1.5 / 2026-12-01 | Records the prepared Beta candidate `0.1.0-beta.1`, the Apple Silicon benchmark run of 2026-12-01, the 60-second flat soak run, the CycloneDX 1.5 bill of materials with the AGPL §13 source offer, the pure-Rust Matroska audio-codec probe and the `lg-webos` / `samsung-tizen` client profiles. |
 | 1.4 / 2026-11-29 | Refreshes M2.6 for DEC-082 and separates physical-device observations, security review and soak harness from the remaining release evidence. |
 | 1.3 / 2026-11-19 | Records DEC-079 app-managed registration and local bootstrap/API-update direction; conditions the service model and PLT-013 change on OD-15 evidence and independent review. |
 | 1.2 / 2026-11-19 | Aligns the product-entry narrative with DEC-075: the native app is the primary graphical surface while the server remains the technical foundation; archives v1.1. |

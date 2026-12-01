@@ -80,15 +80,38 @@ impl Server {
 
     /// Starts a Matroska fixture with the server-selected remux enabled.
     pub fn start_with_remux() -> Self {
+        Self::start_with_matroska(FILM)
+    }
+
+    /// Starts a daemon with the given Matroska file and the remux enabled.
+    ///
+    /// The bytes are the file of the library; a test that needs a file with a
+    /// sound track writes the bytes of a Matroska file itself.
+    pub fn start_with_matroska(film: &[u8]) -> Self {
+        Self::start_with_matroska_and_trusted(film, &[])
+    }
+
+    /// Starts a daemon with the given Matroska file, the remux enabled, and a
+    /// list of trusted clients.
+    ///
+    /// The list is the list of the configuration: an address, a network, or a
+    /// device profile. A client that the list does not name never starts a
+    /// transcoder, however the client writes its `User-Agent` (`S-01`).
+    pub fn start_with_matroska_and_trusted(film: &[u8], trusted: &[&str]) -> Self {
         let directory = tempfile::tempdir().expect("a temporary directory");
         let library = directory.path().join("Library");
         std::fs::create_dir_all(&library).expect("the library is created");
-        std::fs::write(library.join("King Kong.mkv"), FILM).expect("the file is written");
-        let config = write_config_with(
-            directory.path(),
-            &library,
-            "[transcode]\nenabled = true\ncommand = \"/usr/bin/true\"\n",
+        std::fs::write(library.join("King Kong.mkv"), film).expect("the file is written");
+        let list: Vec<String> = trusted
+            .iter()
+            .map(|client| format!("\"{client}\""))
+            .collect();
+        let security = format!(
+            "[security]\ntrusted_clients = [{}]\n\n\
+             [transcode]\nenabled = true\ncommand = \"/usr/bin/true\"\n",
+            list.join(", ")
         );
+        let config = write_config_with(directory.path(), &library, &security);
         let config_directory = directory.path().to_path_buf();
         Self::start_config(&config_directory, Some(directory), library, config)
     }

@@ -61,15 +61,22 @@ findings are filed as GitHub issues with the `audit` label.
 | `crates/phairdlna-core/src/catalogue/` | The catalogue — the model of the items and containers (`container.rs`), the metadata definitions (`metadata.rs`), the scanner of a root, the opaque identifiers, the identity key of a file, the playlists (`playlist.rs`), the subtitle sidecars (`subtitle.rs`), the memory of the volumes of the roots, the assembly of the tree, the sniffer of a file, the registry of the formats the server serves and the index of the catalogue on disk (`index/`) | F-05, F-08, F-09, F-11 |
 | `crates/phairdlna-core/tests/browse_pagination_scale.rs` | Acceptance tests for sublinear browse pagination scaling and bounded page materialization (`PERF-009`) | F-05, F-08 |
 | `crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs` | Acceptance tests for bounded scheduler shutdown timeout under blocked worker mount operations (`RES-009`, `OPS-008`) | F-13, F-18 |
-| `crates/phairdlna-core/src/media/` | The pictures and container probing of the library — the discovery of the artwork of a media file (`artwork/`), the pictures that are embedded in it (`id3/`, `mp4/`), container duration/resolution/bitrate probing (`probe.rs`), the images that lie next to it (`sidecar.rs`), the thumbnail of a photo (`thumbnail.rs`) and the disposable cache of the pictures that were produced (`cache.rs`) | F-09, F-10 |
+| `crates/phairdlna-core/src/media/` | The pictures and container probing of the library — the discovery of the artwork of a media file (`artwork/`), the pictures that are embedded in it (`id3/`, `mp4/`), container duration/resolution/bitrate probing (`probe.rs`), the reader of the Matroska header (`probe/matroska.rs`), the images that lie next to it (`sidecar.rs`), the thumbnail of a photo (`thumbnail.rs`) and the disposable cache of the pictures that were produced (`cache.rs`) | F-09, F-10 |
+| `crates/phairdlna-core/src/media/probe/matroska.rs` | The reader of the Matroska container — the length of the segment and the codec of the audio track, read from a bounded window of bytes without starting a program (`FUN-012`, `SEC-007`) | F-07, F-09 |
+| `crates/phairdlna-core/src/media/probe/matroska/ebml.rs` | The elements of EBML, the format a Matroska file is built on — the identifier, the size and the content of an element, with every length checked against the bytes it holds (`SEC-007`) | F-07, F-09 |
 | `crates/phairdlna-core/src/transcode.rs`, `crates/phairdlna-core/src/transcode/` | The opt-in external transcoder process runner, direct argv invocation, audio-remux argument builder, wall-clock timeout, cancellation and focused tests | F-17, FUN-047 … FUN-049 |
 | `crates/phairdlna-cli/src/serve/media_remux.rs`, `crates/phairdlna-cli/src/serve/transcode_stream.rs` | Explicit live remux response assembly, bounded stdout delivery, timeout and child cancellation on client disconnect | F-17, DEC-086 |
 | `crates/phairdlna-core/tests/catalogue_metadata.rs` | Acceptance tests for pure-Rust container metadata probing without external tools (`FUN-012`) | F-09 |
 | `crates/phairdlna-core/src/profile.rs` | Client compatibility profiles, declarative quirk mitigation and evidence gate | F-07 |
+| `crates/phairdlna-core/src/profile/builtins.rs` | The six built-in client families — the symptom of each, the adjustment that answers it and the trial of `qa/device-matrix.toml` that documents it | F-07 |
+| `crates/phairdlna-core/src/profile/tests.rs` | The unit tests of the profile store — the evidence gate, the User-Agent match and the disable switch | F-07 |
+| `crates/phairdlna-core/tests/matroska_probe.rs` | Acceptance tests for the pure-Rust Matroska probe — the codec of the sound track and the length of the segment (`FUN-012`) | F-07, F-09 |
+| `crates/phairdlna-core/tests/index_audio_codec.rs` | Acceptance test for the codec of the sound track surviving the round trip through the catalogue index (`FUN-009`, `FUN-012`) | F-09 |
 | `crates/phairdlna-core/tests/client_profiles.rs` | Acceptance tests for client compatibility profiles, evidence gate, and disable switch | F-07 |
 | `crates/phairdlna-core/tests/device_matrix.rs` | Acceptance tests for machine-readable device trial matrix | F-07 |
 | `qa/device-matrix.toml` | Machine-readable record of observed client device trials, media formats, and outcomes | F-07 |
 | `crates/phairdlna-core/src/didl/` | The DIDL-Lite document — the object model, the `protocolInfo`, the value rules, the policy of the document and the writer | F-05, F-11 |
+| `crates/phairdlna-core/src/didl/remux.rs` | The single rule that decides whether a file is handed to the transcoder — the codec of the sound track and the kind of the item decide it, so that the document and the delivery agree (`INT-078`, `FUN-012`) | F-05, F-07 |
 | `crates/phairdlna-core/src/http/` | The delivery of media over HTTP — the `Range` header, the headers of a media answer, the containment of a media URL, transfer state reporting (`transfer.rs`) and the evaluator of a request | F-06, F-11 |
 | `crates/phairdlna-core/tests/http_bandwidth_limit.rs` | Acceptance tests for bandwidth limit pacing (`FUN-044`, `AC-12`) | F-06 |
 | `crates/phairdlna-core/tests/http_transfer_state.rs` | Acceptance tests for active transfer position and duration reporting (`FUN-045`, `AC-13`) | F-06 |
@@ -118,6 +125,7 @@ findings are filed as GitHub issues with the `audit` label.
 | `crates/phairdlna-core/tests/media_roots.rs` | The acceptance criteria of F-08 for one root | F-08 |
 | `crates/phairdlna-core/tests/media_roots_multiple.rs` | The acceptance criteria of F-08 for more than one root | F-08 |
 | `crates/phairdlna-core/tests/support/` | The fixtures of the tests of the core — the scripted platform of the volumes, the checker of a document and the catalogue of the protocol tests | F-08 |
+| `crates/phairdlna-core/tests/support/matroska.rs` | The builder of the Matroska files that the probe tests use — a file with a named audio codec and a file without a sound track | F-07, F-09 |
 | `crates/phairdlna-core/tests/playlists.rs` | The acceptance criteria of F-11 for the playlists — the formats, the order, the containment and the broken playlist | F-11 |
 | `crates/phairdlna-core/tests/subtitles.rs` | The acceptance criteria of F-11 for the subtitle sidecars — the pairing, the additional resource and the reachability of the file | F-11 |
 | `crates/phairdlna-core/src/upnp/xml_reader.rs`, `crates/phairdlna-core/src/upnp/xml_syntax.rs` | The bounded `quick-xml` SOAP parser adapter, entity and namespace policy | F-02, F-16 |
@@ -155,6 +163,7 @@ findings are filed as GitHub issues with the `audit` label.
 | `crates/phairdlna-cli/tests/admin.rs` | The administration surface of a running daemon | F-14 |
 | `crates/phairdlna-mac/src/main.rs` | The primary graphical macOS app entry point — command-line options, localized startup and the event loop | F-15 |
 | `crates/phairdlna-mac/src/lib.rs` | The native GUI client crate root and its portable app logic; the server remains independently usable headlessly | F-15 |
+| `crates/phairdlna-mac/src/root_selection.rs` | Pure folder-picker selection preservation and removal-target resolution (`#13`) | F-15 |
 | `crates/phairdlna-mac/src/model.rs` | The state of the server as the application understands it, and the mode of the view | F-15 |
 | `crates/phairdlna-mac/src/onboarding.rs` | Pure first-run configuration decisions and recovery-notice selection | F-15 |
 | `crates/phairdlna-mac/src/overview.rs` | Localized state-dependent content for the native server overview | F-15 |
@@ -210,7 +219,7 @@ findings are filed as GitHub issues with the `audit` label.
 | `scripts/release-macos-app.sh` | Requires Developer ID and a stored notarytool profile, then signs, notarizes, staples and checksums the macOS app | F-19 |
 | `scripts/package-linux-deb.sh` | Packages standard unconfined Debian archive (`.deb`) with systemd service unit (PLT-016, M3.3) | F-13, F-20 |
 | `scripts/soak.sh` | Automated soak and stability testing harness monitoring RSS, open descriptors, and thread counts | F-18 |
-| `scripts/generate-release-artefacts.sh` | Builds the distribution tarball, generates SHA-256 checksums and software bill of materials (SBOM) | F-19, F-22 |
+| `scripts/generate-release-artefacts.sh` | Builds the distribution tarball, AGPL §13 source offer, SHA-256 checksums and CycloneDX 1.5 SBOM | F-19, F-22 |
 | `.github/workflows/` | Manual-only continuous integration | F-19 |
 | `docs/` | The documentation tree | F-19 |
 | `docs/99-archive/2026-11-19-dependency-license-review/` | Immutable copy and manifest of the prior approved dependency/licence review | F-19 |
@@ -405,6 +414,7 @@ findings are filed as GitHub issues with the `audit` label.
 | `crates/phairdlna-core/src/security/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
 | `crates/phairdlna-core/src/security/redaction.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
 | `crates/phairdlna-core/src/security/redaction/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/trusted.rs` | The clients that may make the server start a transcoder; the rule that reads an entry of `security.trusted_clients` and the matcher that decides whether a peer address is trusted (`S-01`) | F-01 … F-19 |
 | `crates/phairdlna-core/src/ssdp/constants.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
 | `crates/phairdlna-core/src/ssdp/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
 | `crates/phairdlna-core/src/ssdp/replay.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
@@ -528,10 +538,18 @@ belongs.
 
 | Script | Gate | State | What it does |
 | --- | --- | --- | --- |
+| `scripts/local-ci.sh` | the whole local set | **exists and runs** | Runs every local quality gate in order: format, clippy with the complexity lints, the workspace tests, the build without the administration surface, the no-`unsafe` gate, the file-size gate, the crate-boundary gate, the documentation-link gate, `cargo deny`, `cargo audit` and the requirement-view check |
 | `scripts/check-file-size.sh` | QG-13 | **exists and runs** | Enforces the file-length budget |
 | `scripts/check-doc-links.sh` | QG-11 | **exists and runs** | Resolves relative documentation links and current source paths in this index |
 | `scripts/check-no-unsafe.sh` | QG-03 | **exists and runs** | Finds `unsafe` outside of comments; a file that carries the marker `gate: unsafe-exempt ADR-0013` is exempt, and only when the record exists |
-| `scripts/generate_requirement_views.py` | CI step "Requirement views are current" | **exists and runs** | Generates the requirement index and the traceability matrix |
+| `scripts/generate_requirement_views.py` | CI step "Requirement views are current" | **exists and runs** | Generates the requirement index and the traceability matrix; `--check` fails when either view is out of date |
 | `scripts/check-crate-boundaries.sh` | QG-28 | **exists and runs** | Fails when a crate depends "downwards" (ADR-0001, amended by ADR-0012) |
-| `scripts/soak.sh` | QG-22 | planned | Runs the seven-day soak and samples the signals |
-| `scripts/device-matrix.sh` | QG-23 | planned | Records a device test in the interoperability matrix |
+| `scripts/generate-release-artefacts.sh` | SUP-005, OPS-016 | **exists and runs** | Builds the release artefacts: the binary tarball with the licence and the readme, the AGPL §13 corresponding source of the build, the CycloneDX 1.5 bill of materials, a SHA-256 checksum per artefact and one `SHA256SUMS.txt` |
+| `scripts/run-performance-benchmarks.py` | PERF-010, PERF-011 | **exists and runs** | Measures the budgets of the performance reference profile and writes `qa/perf/latest-benchmark-results.json` and `qa/perf/PERFORMANCE-REPORT.md` |
+| `scripts/soak.sh` | QG-22 | **exists and runs** | Runs the soak and samples the resident memory, the open descriptors and the thread count into a CSV; the seven-day duration is still open |
+| `scripts/run-device-interop-test.sh` | INT-001 … INT-003, INT-080 | **exists and runs** | Runs an end-to-end interoperability test against a running daemon: SSDP discovery, the HTTP endpoints, the SOAP ContentDirectory, a hierarchical browse, a full media delivery and HTTP range requests |
+| `scripts/package-macos-app.sh` | PLT-014 | **exists and runs** | Builds the universal macOS application bundle with the arm64 and x86_64 slices |
+| `scripts/release-macos-app.sh` | DEC-083 | **exists and runs** | Signs, notarizes, staples and verifies the macOS application and writes the checksums |
+| `scripts/build-release-bundle.sh` | SUP-005 | **exists and runs** | Assembles the release bundle of the artefacts from the packaged app and the release assets |
+| `scripts/package-linux-deb.sh` | PLT-016, SUP-005 | **exists and runs** | Builds the native, unconfined Debian package layout and archive |
+| `scripts/device-matrix.sh` | QG-23 | planned | Records a device test in the interoperability matrix — the runner exists today as `scripts/run-device-interop-test.sh` |

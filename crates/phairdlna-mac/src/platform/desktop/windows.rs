@@ -184,13 +184,22 @@ impl Desktop {
     }
 
     /// Removes a media folder from configuration after user confirmation.
+    ///
+    /// The dialog names the folder that is about to be removed, so that the
+    /// user can tell which folder disappears before the answer (`UX-004`).
+    /// The safe button is the default button of the dialog, so that a blind
+    /// Return never removes a folder (`UX-019`).
     pub(super) fn confirm_and_remove_folder(&mut self, path: &str) {
-        let title = self.app.localized_text("dialog.remove_folder.title");
+        let name = crate::root_selection::folder_name(&self.app.settings().roots, path);
+        let title = self
+            .app
+            .strings()
+            .format("dialog.remove_folder.title", &[("name", &name)]);
         let message = self.app.localized_text("dialog.remove_folder.message");
         let confirm = self.app.localized_text("dialog.remove_folder.confirm");
         let cancel = self.app.localized_text("dialog.remove_folder.cancel");
 
-        if !crate::platform::panels::ask_confirmation(
+        if !crate::platform::panels::ask_destructive_confirmation(
             self.marker,
             &title,
             &message,

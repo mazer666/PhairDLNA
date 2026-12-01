@@ -1,9 +1,47 @@
 # Project status — PhairDLNA
 
-Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-29
+Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-12-01 · Beta candidate `0.1.0-beta.1` prepared (not released)
 Owner role: Lead / Project Manager
 
-**Current audit reconciliation (2026-12-01, local HEAD `82399aba`).** The generated requirement views now downgrade evidence that is only a harness or source pointer without the required observed performance, soak, accessibility, or physical-client result to `Implemented`. The protocol matrix records the measured coverage limits and does not treat trial-002 as a reference-harness conformance pass. The local `git tag -l` inventory on 2026-12-01 is `v0.1.0-alpha.54` through `v0.1.0-alpha.63` (10 tags); this is distinct from GitHub publication status. `./scripts/check-doc-links.sh` passed with 193 relative links and 499 current source paths after the source map was synchronized. Local CI remains the owner-mandated route; no claim is made here that the self-hosted GitHub workflows ran on this HEAD.
+**Prepared Beta candidate `0.1.0-beta.1` (2026-12-01, local HEAD `d2f6982`).** The current
+tree is prepared to become `0.1.0-beta.1`; the candidate is **not tagged, not published and not
+approved** — the workspace version is still `0.1.0-alpha.64`, and the beta channel of the
+[release policy](../08-releases/RELEASE-POLICY.md) requires the owner's written approval. The
+evidence measured for the candidate on 2026-12-01: `cargo clippy --workspace --all-targets
+-- -D warnings -D clippy::excessive_nesting -D clippy::too_many_lines` reports 0 errors,
+`cargo test --workspace --no-fail-fast` reports **1335 passed and 0 failed**, the file-size,
+crate-boundary, no-`unsafe` and documentation-link gates pass (37 files above the 300-line
+target, none above the 500-line hard limit; 423 tracked Rust files; 207 relative links and 507
+current source paths), and `cargo deny check licenses`, `cargo deny check bans sources` and
+`cargo audit` (137 crate dependencies) are green. The **format gate is the one local check that
+is not green**: `cargo fmt --all -- --check` reports differences in seven in-flight Rust files,
+which belong to the implementation role and must be formatted before the release commit.
+A fresh Apple Silicon benchmark run (`../../qa/perf/PERFORMANCE-REPORT.md`, 2026-12-01T14:17:26Z)
+measured idle RSS 12.23 MB, warm startup 0.027 s median / 0.030 s p95, browse 0.19 ms median /
+0.34 ms p95, 13.05 MB RSS under ten concurrent streams and 0.1262 s median / 0.2443 s p95
+discovery latency — every recorded budget is met. A 60-second soak run kept the resident set
+between 15 568 kB and 15 664 kB, the descriptors at 22 and the threads at 16 across twelve
+samples; the harness works and the trends are flat, but the seven-day duration is still open.
+`scripts/generate-release-artefacts.sh` produces the AGPL §13 corresponding source
+(`phairdlna-source.tar.gz`), a **CycloneDX 1.5** bill of materials with 136 components and a
+SHA-256 checksum per artefact. A pure-Rust reader of the Matroska container reports the audio
+codec of a file without starting a program, and the built-in `lg-webos` and `samsung-tizen`
+client profiles carry the `RemuxLosslessAudio` adjustment for the observed "Matroska with DTS
+plays without sound" symptom. The **independent security review of 2026-12-01
+([M5-BETA-SECURITY-REVIEW-2026-12-01.md](../05-quality/reviews/M5-BETA-SECURITY-REVIEW-2026-12-01.md))
+ends with the verdict CONDITIONAL — 1 HIGH, 5 MEDIUM and 5 LOW findings**: the HIGH finding
+S-01 is that any LAN client can make the server start an external process, because the
+documented `X-PhairDLNA-Transcode: audio-remux` opt-in does not exist in the code and
+`security.trusted_clients` is displayed but never enforced. Closing it is an **owner
+decision** (restore the documented opt-in, or amend the specification to describe the
+automatic selection the code performs), and until it is taken the release checklist item
+"the independent security review has no open critical or high finding" is not satisfied.
+The remaining gates are external: real television acceptance of the first-run path (#3),
+clean-install acceptance of the notarized artefacts on a second Mac (#10), the seven-day
+soak and the GitHub cloud settings (#17, #44). See
+[release blockers](RELEASE-BLOCKERS.md).
+
+**Current audit reconciliation (2026-12-01, local HEAD `d2f6982`).** The generated requirement views now downgrade evidence that is only a harness or source pointer without the required observed performance, soak, accessibility, or physical-client result to `Implemented`. The protocol matrix records the measured coverage limits and does not treat trial-002 as a reference-harness conformance pass. The local `git tag -l` inventory on 2026-12-01 is `v0.1.0-alpha.54` through `v0.1.0-alpha.64` (11 tags); this is distinct from GitHub publication status. `./scripts/check-doc-links.sh` passed with 207 relative links and 507 current source paths after the source map was synchronized. Local CI remains the owner-mandated route; no claim is made here that the self-hosted GitHub workflows ran on this HEAD.
 
 > **Full project audit of 2026-11-30.** A read-only audit of the whole repository at
 > `cda509d` — 4 crates, 406 Rust files, 154 documents, 2 CI workflows — was performed.
@@ -940,7 +978,7 @@ accepted baseline, and the requirement index carries the new milestone.
 | Research inputs | **Complete** | The briefs the specifications cite — `../09-research/` |
 | Implementation | **M0/M1 done; M2.1–M2.4 and M2.9 done; M2.5–M2.8 in part; M3/M4 implementation present** | The current native overview has responsive layout, a localized settings toggle and visible save feedback. Full first-run/service/accessibility acceptance remains open. See `ROADMAP.md`. |
 | Device evidence | **Two physical TV trials recorded** | Samsung Neo QLED and LG OLED trial reports; broader priority-family coverage remains open — `../../qa/device-matrix.toml` |
-| Release | **Current HEAD not releasable** | Remaining provenance, OD-15, profile-evidence reconciliation, broad device coverage, seven-day soak, Developer ID credentials, installation and macOS usability evidence — `RELEASE-BLOCKERS.md` |
+| Release | **Beta candidate `0.1.0-beta.1` prepared; not release-ready** | The candidate is not tagged, published or approved. The remaining gates are external: real television acceptance of the first-run path (#3), clean-install acceptance of the notarized artefacts on a second Mac (#10), the seven-day continuous soak, the GitHub cloud settings (#17, #44), plus the OD-15 folder experiment and the two record defects of issues #13 and #31 — `RELEASE-BLOCKERS.md` |
 
 ---
 
@@ -1074,14 +1112,17 @@ revision. Record failures as carefully as successful trials.
 
 ---
 
-## 5. Open limitations (reconciled 2026-11-29)
+## 5. Open limitations (reconciled 2026-12-01)
 
 - **The interoperability matrix has partial evidence.** Two physical TVs have been
   tested, and the automated fixture/profile records are separate. Most priority client
-  families remain untested; built-in quirk profile evidence pointers also need repair.
-- **Performance is only partly measured.** Selected results are in
-  `../../qa/perf/PERFORMANCE-REPORT.md`; uncovered budgets and the seven-day soak remain
-  open.
+  families remain untested, and the first-run setup path of the native application has
+  not been accepted on a television. Four of the six trial rows still carry a test date
+  earlier than the commit they were run against (issue #31).
+- **Performance is measured for the recorded budgets only.** The Apple Silicon run of
+  2026-12-01 in `../../qa/perf/PERFORMANCE-REPORT.md` meets every budget it records; the
+  uncovered budgets and the seven-day soak remain open. The 60-second soak run of
+  2026-12-01 shows a flat trend but is not a soak.
 - **The macOS firewall and local-network behaviour are documented by Apple and not yet
   verified on a device.** They are the two largest macOS-specific risks (R-02, R-03).
 - **The competitive landscape rests on public documentation, not on comparative

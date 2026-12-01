@@ -94,6 +94,40 @@ fn a_placeholder_without_an_argument_stays_visible() {
     );
 }
 
+/// The dialog of the removal names the folder in every language.
+///
+/// A language that drops the placeholder shows a dialog without a name, and
+/// the user can no longer tell which folder is about to disappear.
+#[test]
+fn the_removal_dialog_names_the_folder_in_every_language() {
+    for locale in SUPPORTED_LOCALES {
+        let strings = Strings::load(locale).expect("the language is shipped");
+        let title = strings.format("dialog.remove_folder.title", &[("name", "Films")]);
+        assert!(
+            title.contains("Films"),
+            "the title of the language {locale} must name the folder: {title}"
+        );
+        assert!(
+            !title.contains("{name}"),
+            "the placeholder must be gone in the language {locale}: {title}"
+        );
+    }
+}
+
+/// The check of the removal dialog is able to fail.
+///
+/// A title that carries no placeholder holds no name, and the check above
+/// must report it.
+#[test]
+fn the_check_of_the_removal_dialog_is_able_to_fail() {
+    let strings = Strings::load("en-US").expect("the language is shipped");
+    let title = strings.text("dialog.quit.title");
+    assert!(
+        !title.contains("Films"),
+        "a title without the placeholder must be reported: {title}"
+    );
+}
+
 /// A language the application does not ship is refused.
 #[test]
 fn a_language_that_is_not_shipped_is_refused() {

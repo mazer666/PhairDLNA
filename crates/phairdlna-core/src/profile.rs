@@ -11,6 +11,11 @@ use std::collections::HashSet;
 
 use crate::didl::ProtocolPolicy;
 
+mod builtins;
+
+#[cfg(test)]
+mod tests;
+
 /// Known adjustments to output shaping that a profile may request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum QuirkAdjustment {
@@ -20,6 +25,13 @@ pub enum QuirkAdjustment {
     RelaxedHeaderCasing,
     /// Provide single res element even when subtitles exist.
     SuppressSubtitleRes,
+    /// Remux the audio of a Matroska file whose codec the client cannot decode.
+    ///
+    /// The client plays the picture but keeps the sound silent when the file
+    /// carries DTS or TrueHD. The server then hands the file to the
+    /// transcoder instead of streaming it unchanged, and the file loses its
+    /// seeking — the price of a film with sound (`FUN-012`, `F-07`).
+    RemuxLosslessAudio,
 }
 
 impl QuirkAdjustment {
@@ -29,6 +41,7 @@ impl QuirkAdjustment {
             Self::CompactProtocolInfo => "compact_protocol_info",
             Self::RelaxedHeaderCasing => "relaxed_header_casing",
             Self::SuppressSubtitleRes => "suppress_subtitle_res",
+            Self::RemuxLosslessAudio => "remux_lossless_audio",
         }
     }
 }
@@ -40,8 +53,13 @@ pub struct ClientProfile {
     pub id: String,
     /// Name of client family (e.g. "legacy-smart-tv").
     pub client_family: String,
-    /// Substring to match in client User-Agent header.
-    pub user_agent_substring: String,
+    /// The spellings that identify the client in its User-Agent header.
+    ///
+    /// A family writes its name in more than one way — `SEC_HHP_TV-2023` and
+    /// `Samsung` name the same television — and a profile therefore lists
+    /// every spelling it knows. The comparison ignores the case, because a
+    /// client does not promise to write its name in one way only.
+    pub user_agent_substrings: Vec<String>,
     /// Observable symptom observed on the client.
     pub symptom: String,
     /// Output shaping adjustment.
@@ -74,11 +92,18 @@ impl ClientProfile {
     }
 
     /// Evaluates whether a request with the given User-Agent matches this profile.
+    ///
+    /// The comparison ignores the case: a television that writes `webos` and a
+    /// television that writes `WebOS` are the same family, and a profile that
+    /// only knows one spelling would miss half of them.
     pub fn matches(&self, user_agent: Option<&str>) -> bool {
         let Some(ua) = user_agent else {
             return false;
         };
-        ua.contains(&self.user_agent_substring)
+        let ua = ua.to_ascii_lowercase();
+        self.user_agent_substrings
+            .iter()
+            .any(|needle| ua.contains(&needle.to_ascii_lowercase()))
     }
 }
 
@@ -88,6 +113,8 @@ pub const KNOWN_PROFILE_IDS: &[&str] = &[
     "smart-tv-2018",
     "quirky-client",
     "sample-tv",
+    "lg-webos",
+    "samsung-tizen",
 ];
 
 /// Returns true if the profile id is a known built-in device profile.
@@ -119,43 +146,13 @@ impl ProfileStore {
     }
 
     /// Registers the approved built-in device quirk profiles (INT-100, F-07).
+    ///
+    /// The profiles live in `builtins`, so that the list of the families the
+    /// server knows is read in one place (`F-07`).
     fn register_builtins(&mut self) {
-        let _ = self.register(ClientProfile {
-            id: "smart-tv-2018".to_owned(),
-            client_family: "SmartTV 2018".to_owned(),
-            user_agent_substring: "SmartTV-2018".to_owned(),
-            symptom: "Rejects subtitle sidecars in res tags".to_owned(),
-            adjustment: QuirkAdjustment::SuppressSubtitleRes,
-            evidence: "qa/device-matrix.toml#row-04".to_owned(),
-            touches: vec!["INT-060".to_owned()],
-        });
-        let _ = self.register(ClientProfile {
-            id: "legacy-renderer".to_owned(),
-            client_family: "Legacy Renderer".to_owned(),
-            user_agent_substring: "LegacyPlayer".to_owned(),
-            symptom: "Disconnects on unknown 4th protocolInfo parameter".to_owned(),
-            adjustment: QuirkAdjustment::CompactProtocolInfo,
-            evidence: "qa/device-matrix.toml#row-01".to_owned(),
-            touches: vec!["INT-050".to_owned()],
-        });
-        let _ = self.register(ClientProfile {
-            id: "quirky-client".to_owned(),
-            client_family: "Quirky Client".to_owned(),
-            user_agent_substring: "QuirkyClient".to_owned(),
-            symptom: "Expects compact headers".to_owned(),
-            adjustment: QuirkAdjustment::CompactProtocolInfo,
-            evidence: "qa/device-matrix.toml#row-09".to_owned(),
-            touches: vec!["INT-050".to_owned()],
-        });
-        let _ = self.register(ClientProfile {
-            id: "sample-tv".to_owned(),
-            client_family: "Sample TV".to_owned(),
-            user_agent_substring: "SampleTV".to_owned(),
-            symptom: "Rejects 4th protocolInfo field".to_owned(),
-            adjustment: QuirkAdjustment::CompactProtocolInfo,
-            evidence: "qa/device-matrix.toml#row-02".to_owned(),
-            touches: vec!["INT-050".to_owned()],
-        });
+        for profile in builtins::all() {
+            let _ = self.register(profile);
+        }
     }
 
     /// Adds a profile to the store, enforcing the evidence gate (INT-100).
@@ -206,70 +203,13 @@ impl ProfileStore {
             QuirkAdjustment::SuppressSubtitleRes => {
                 policy = policy.with_subtitles(false);
             }
-            QuirkAdjustment::CompactProtocolInfo | QuirkAdjustment::RelaxedHeaderCasing => {}
+            // The remux of the audio is not a shaping of the document: the
+            // document names the file as it is, and the delivery rules decide
+            // whether the sound is remuxed (`didl::remux`).
+            QuirkAdjustment::CompactProtocolInfo
+            | QuirkAdjustment::RelaxedHeaderCasing
+            | QuirkAdjustment::RemuxLosslessAudio => {}
         }
         policy
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn sample_profile(id: &str, ua: &str, evidence: &str) -> ClientProfile {
-        ClientProfile {
-            id: id.to_owned(),
-            client_family: "Test TV".to_owned(),
-            user_agent_substring: ua.to_owned(),
-            symptom: "Fails playback without 3-field header".to_owned(),
-            adjustment: QuirkAdjustment::CompactProtocolInfo,
-            evidence: evidence.to_owned(),
-            touches: vec!["INT-050".to_owned()],
-        }
-    }
-
-    #[test]
-    fn profile_without_evidence_is_refused() {
-        let bad = sample_profile("bad-tv", "BadTV/1.0", "");
-        let err = bad.validate().expect_err("must fail");
-        assert!(err.contains("missing mandatory evidence"), "{err}");
-    }
-
-    #[test]
-    fn profile_matches_matching_user_agent() {
-        let mut store = ProfileStore::new();
-        store
-            .register(sample_profile(
-                "sample-tv",
-                "SampleTV/2.0",
-                "qa/device-matrix.toml#row-12",
-            ))
-            .expect("register");
-
-        let matched = store.match_client(Some("Mozilla/5.0 (SampleTV/2.0)"));
-        assert!(matched.is_some());
-        assert_eq!(matched.unwrap().id, "sample-tv");
-
-        let non_matched = store.match_client(Some("VLC/3.0.0"));
-        assert!(non_matched.is_none());
-    }
-
-    #[test]
-    fn disabled_profile_restores_plain_behaviour() {
-        let mut store = ProfileStore::new();
-        store
-            .register(sample_profile(
-                "sample-tv",
-                "SampleTV/2.0",
-                "qa/device-matrix.toml#row-12",
-            ))
-            .expect("register");
-
-        store.disable(&["sample-tv".to_owned()]);
-        let matched = store.match_client(Some("Mozilla/5.0 (SampleTV/2.0)"));
-        assert!(
-            matched.is_none(),
-            "disabled profile must be skipped (INT-104)"
-        );
     }
 }

@@ -15,7 +15,8 @@ use rusqlite::Connection;
 /// the index is a cache, and a cache that cannot be read is worth less than a
 /// new one (`FUN-010`).
 // Version 2 invalidates cached IDs created from positional root keys.
-pub(super) const SCHEMA_VERSION: i64 = 2;
+// Version 3 adds the codec of the audio track to the objects.
+pub(super) const SCHEMA_VERSION: i64 = 3;
 
 /// The tables of the index.
 ///
@@ -44,7 +45,8 @@ const CREATE: [&str; 5] = [
         mime TEXT,
         hash TEXT NOT NULL,
         charset TEXT,
-        subtitle_id TEXT
+        subtitle_id TEXT,
+        audio_codec TEXT
     )",
     "CREATE TABLE IF NOT EXISTS containers (
         id TEXT PRIMARY KEY,

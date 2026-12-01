@@ -110,9 +110,9 @@ fn subtitle_from_catalogue(
     if !is_subtitle_served(&subtitle.mime_type) {
         return None;
     }
-    let protocol_info = policy
-        .with_live_remux(false)
-        .protocol_info(&subtitle.mime_type, None)?;
+    // A subtitle is never a remux: it is a text file that the server sends as
+    // it is.
+    let protocol_info = policy.protocol_info(&subtitle.mime_type, None)?;
     let mut resource = Resource::new(media_uri(base_url, &subtitle.id), protocol_info);
     resource.size = subtitle.size;
     Some(resource)
@@ -171,12 +171,9 @@ fn resource_from_catalogue(
     if !is_served(mime_type) {
         return None;
     }
-    let live_remux = policy.live_remux()
-        && matches!(item.kind, MediaKind::Movie | MediaKind::VideoBroadcast)
-        && mime_type == crate::didl::LIVE_REMUX_CONTENT_TYPE;
-    let protocol_info = policy
-        .with_live_remux(live_remux)
-        .protocol_info(mime_type, metadata.dlna_profile.as_deref())?;
+    let live_remux = policy.remuxes(item);
+    let protocol_info =
+        policy.protocol_info_for_item(item, mime_type, metadata.dlna_profile.as_deref())?;
     let mut resource = Resource::new(media_uri(base_url, &item.id), protocol_info);
     if !live_remux {
         resource.size = metadata.size;

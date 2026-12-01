@@ -24,8 +24,9 @@ const DELETE: [&str; 5] = [
 
 /// The statement that writes one object.
 const INSERT_OBJECT: &str = "INSERT INTO objects
-    (id, parent_id, kind, title, path, size, modified, duration, mime, hash, charset, subtitle_id)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
+    (id, parent_id, kind, title, path, size, modified, duration, mime, hash, charset, subtitle_id,
+     audio_codec)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)";
 
 /// The statement that writes one container.
 const INSERT_CONTAINER: &str = "INSERT INTO containers (id, update_id) VALUES (?1, ?2)";
@@ -122,6 +123,7 @@ fn write_object(
             id,
             Option::<String>::None,
             Option::<String>::None,
+            Option::<String>::None,
         ],
     )?;
     Ok(())
@@ -152,6 +154,7 @@ fn write_item(
                 .subtitle
                 .as_ref()
                 .map(|subtitle| subtitle.id.clone()),
+            metadata.audio_codec,
         ],
     )?;
     Ok(())

@@ -50,6 +50,13 @@ pub struct MediaMetadata {
     pub audio_channels: Option<u16>,
     /// The number of bits per sample of an audio file.
     pub bits_per_sample: Option<u16>,
+    /// The codec of the audio track of a video file, when the container names one.
+    ///
+    /// The name is the short one the delivery rules speak (`dts`, `truehd`,
+    /// `ac3`, `eac3`, `aac`, `mp3`); a file whose container does not name its
+    /// codec leaves the field empty, and the server then says that it does not
+    /// know the codec instead of guessing (`FUN-012`, `F-07`).
+    pub audio_codec: Option<String>,
     /// The artist, from the tags of the file.
     pub artist: Option<String>,
     /// The album, from the tags of the file.

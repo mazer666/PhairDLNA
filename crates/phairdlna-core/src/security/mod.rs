@@ -24,6 +24,7 @@ pub mod framing;
 pub mod host;
 pub mod limits;
 pub mod redaction;
+pub mod trusted;
 
 pub use access::ClientAccess;
 pub use containment::{is_inside_roots, resolve_reference, ContainmentError};
@@ -31,3 +32,4 @@ pub use framing::{check, values_of, FramingError, HeaderPairs};
 pub use host::HostPolicy;
 pub use limits::{header_block_size, Limits};
 pub use redaction::Redactor;
+pub use trusted::{read_entry, TrustedClients};

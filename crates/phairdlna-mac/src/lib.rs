@@ -17,9 +17,9 @@
 //! [`overview`] formats the primary window, [`onboarding`] classifies the
 //! first-run configuration, [`ipc`] talks to the administration surface,
 //! [`text`] holds the strings of the user interface, [`actions`] holds
-//! what the entries of the menu do,
-//! [`worker`] keeps the network away from the main thread, and [`app`] wires
-//! the parts together.
+//! what the entries of the menu do, [`root_selection`] holds the folders of
+//! the overview and the one the user chose, [`worker`] keeps the network
+//! away from the main thread, and [`app`] wires the parts together.
 //!
 //! **The platform.** [`platform`] is the AppKit adapter and exists only on
 //! macOS. Everything else of this crate is portable and is tested without a
@@ -39,5 +39,6 @@ pub mod overview;
 #[cfg(target_os = "macos")]
 pub mod platform;
 pub mod preferences;
+pub mod root_selection;
 pub mod text;
 pub mod worker;

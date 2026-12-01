@@ -15,17 +15,8 @@ use phairdlna_core::didl::LIVE_REMUX_CONTENT_TYPE;
 use super::resources::StreamToken;
 use super::transcode_stream;
 use super::transfers::TransferHandle;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
-
-static TRANSCODE_SLOTS: OnceLock<Arc<Semaphore>> = OnceLock::new();
-
-/// Tries to reserve one of the two process slots dedicated to transcoding.
-pub(super) fn try_permit() -> Option<OwnedSemaphorePermit> {
-    Arc::clone(TRANSCODE_SLOTS.get_or_init(|| Arc::new(Semaphore::new(2))))
-        .try_acquire_owned()
-        .ok()
-}
 
 /// Replaces the direct body and retains all transfer guards until completion.
 pub(super) async fn response(
@@ -34,9 +25,12 @@ pub(super) async fn response(
     settings: &TranscodeSection,
     transfer: TransferHandle,
     permit: OwnedSemaphorePermit,
+    slots: &Arc<Semaphore>,
     token: StreamToken,
 ) -> Result<Response, String> {
-    let process_permit = try_permit().ok_or_else(|| "transcoder limit reached".to_owned())?;
+    let process_permit = Arc::clone(slots)
+        .try_acquire_owned()
+        .map_err(|_| "transcoder limit reached".to_owned())?;
     *response.body_mut() =
         transcode_stream::start(path, settings, transfer, permit, process_permit, token).await?;
     *response.status_mut() = StatusCode::OK;

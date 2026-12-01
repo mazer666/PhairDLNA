@@ -10,16 +10,18 @@
 //! Example: `GET /description.xml` answers the document a client reads to learn
 //!       what the server is.
 
+use std::net::IpAddr;
 use std::sync::Arc;
 
 use axum::body::Body;
-use axum::extract::{DefaultBodyLimit, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Extension, State};
 use axum::http::{HeaderMap as AxumHeaders, HeaderValue, StatusCode};
 use axum::response::Response;
 use axum::routing::{any, get, post};
 use axum::Router;
 use phairdlna_core::profile::ProfileStore;
 use phairdlna_core::scheduler::Priority;
+use phairdlna_core::security::TrustedClients;
 use phairdlna_core::upnp::DeviceDescription;
 use phairdlna_core::upnp::Dispatcher;
 use phairdlna_core::upnp::ServiceSpec;
@@ -28,6 +30,7 @@ use tower_http::timeout::TimeoutLayer;
 use super::artwork_route::artwork;
 use super::guard::{self, Guard};
 use super::library::Library;
+use super::limit::PeerAddress;
 use super::log::Logger;
 use super::media::MediaLibrary;
 use super::media_route::media;
@@ -60,6 +63,34 @@ pub struct ServerContext {
     pub profiles: ProfileStore,
     /// User-selected external transcoder settings, kept for media delivery.
     pub transcode: phairdlna_core::config::TranscodeSection,
+    /// The clients that may make the server start a transcoder (`S-01`).
+    pub trusted: TrustedClients,
+    /// Per-daemon transcode process concurrency slots.
+    pub transcode_slots: Arc<tokio::sync::Semaphore>,
+}
+
+impl ServerContext {
+    /// Whether the client at the address may make the server start a process.
+    ///
+    /// The list of the trusted clients is the rule. An empty list keeps the
+    /// behaviour of the local network, and a list that names clients lets
+    /// only those clients start a transcoder (`S-01`).
+    pub fn trusts(&self, address: Option<IpAddr>) -> bool {
+        self.trusted.admits(address.as_ref())
+    }
+}
+
+/// The address of the client that sent the request.
+///
+/// The address comes from the socket and not from a header: a header is
+/// written by the client, and a client that is not trusted may write whatever
+/// it likes (`CFG-009`). A request that arrives without an address is a
+/// request whose sender the server cannot name, and such a request is never
+/// trusted with a transcoder (`S-01`).
+pub(super) fn peer_address(
+    connect: Option<&Extension<ConnectInfo<PeerAddress>>>,
+) -> Option<IpAddr> {
+    connect.map(|info| info.0 .0 .0.ip())
 }
 
 /// The content type of an XML answer.
@@ -147,19 +178,35 @@ async fn connection_manager_scpd() -> Response {
 /// Answers a control request of the ContentDirectory service.
 async fn content_directory_control(
     State(context): State<Arc<ServerContext>>,
+    connect: Option<Extension<ConnectInfo<PeerAddress>>>,
     headers: AxumHeaders,
     body: String,
 ) -> Response {
-    control_response(&context, &headers, &body, ServiceSpec::content_directory()).await
+    control_response(
+        &context,
+        &headers,
+        &body,
+        ServiceSpec::content_directory(),
+        peer_address(connect.as_ref()),
+    )
+    .await
 }
 
 /// Answers a control request of the ConnectionManager service.
 async fn connection_manager_control(
     State(context): State<Arc<ServerContext>>,
+    connect: Option<Extension<ConnectInfo<PeerAddress>>>,
     headers: AxumHeaders,
     body: String,
 ) -> Response {
-    control_response(&context, &headers, &body, ServiceSpec::connection_manager()).await
+    control_response(
+        &context,
+        &headers,
+        &body,
+        ServiceSpec::connection_manager(),
+        peer_address(connect.as_ref()),
+    )
+    .await
 }
 
 /// Answers a control request with the SOAP dispatcher of the core.
@@ -172,6 +219,7 @@ async fn control_response(
     headers: &AxumHeaders,
     body: &str,
     service: ServiceSpec,
+    address: Option<IpAddr>,
 ) -> Response {
     let action = headers
         .get("SOAPACTION")
@@ -198,7 +246,7 @@ async fn control_response(
         "protocol profile selected for control response",
         &[("profile", profile_name)],
     );
-    let policy = protocol_policy(context, user_agent);
+    let policy = protocol_policy(context, user_agent, address);
     let library = context.library.clone();
     let base_url = context.base_url.clone();
     let request_body = body.to_owned();
@@ -233,16 +281,26 @@ async fn control_response(
 }
 
 /// Adds the server-selected live-remux representation to Browse metadata.
+///
+/// The policy carries the two answers the remux rule needs: whether the user
+/// asked for a transcoder **and the client may start one**, and whether the
+/// client is one whose quirks the server knows. The rule itself lives in the
+/// core, so that the document and the delivery cannot drift apart (`INT-078`).
+///
+/// The client that is not trusted with a transcoder is a client the server
+/// tells the truth to: the document promises the file as it is, and the
+/// delivery sends the file as it is (`S-01`).
 fn protocol_policy(
     context: &ServerContext,
     user_agent: Option<&str>,
+    address: Option<IpAddr>,
 ) -> phairdlna_core::didl::ProtocolPolicy {
+    let profile_matches = context.profiles.match_client(user_agent).is_some();
+    let transcode_enabled = context.transcode.enabled && context.trusts(address);
     context
         .profiles
         .protocol_policy_for(user_agent)
-        .with_live_remux(
-            context.transcode.enabled && context.profiles.match_client(user_agent).is_some(),
-        )
+        .with_remux_rules(transcode_enabled, profile_matches)
 }
 
 /// Whether the request carries the service it is sent to.

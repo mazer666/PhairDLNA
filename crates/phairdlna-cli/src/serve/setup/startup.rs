@@ -7,7 +7,7 @@ use tokio::task::JoinHandle;
 
 use phairdlna_core::config::Config;
 use phairdlna_core::identity;
-use phairdlna_core::security::{ClientAccess, HostPolicy, Limits, Redactor};
+use phairdlna_core::security::{ClientAccess, HostPolicy, Limits, Redactor, TrustedClients};
 use phairdlna_core::upnp::{BaseUrl, DeviceDescription};
 
 #[cfg(feature = "admin")]
@@ -327,6 +327,11 @@ fn build_server_context(
         Arc::clone(&prepared.redactor),
     ));
     let profiles = phairdlna_core::profile::ProfileStore::with_builtins();
+    // The clients that may start a transcoder are the ones of the
+    // configuration; a list that cannot be read stops the server before a
+    // socket is opened (`CFG-002`, `S-01`).
+    let trusted = TrustedClients::new(&config.security.trusted_clients)
+        .map_err(|error| format!("the list of the trusted clients is not usable: {error}"))?;
     let context = Arc::new(http::ServerContext {
         library: prepared.library.clone(),
         media,
@@ -339,6 +344,8 @@ fn build_server_context(
         resources: prepared.resources.clone(),
         profiles,
         transcode: config.transcode.clone(),
+        trusted,
+        transcode_slots: Arc::new(tokio::sync::Semaphore::new(2)),
     });
     Ok((context, limits))
 }

@@ -612,26 +612,30 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "SEC-070": (
         "`crates/phairdlna-cli/tests/source_offer.rs::unauthenticated_source_offer_route_returns_ok_and_provenance`,"
-        " `crates/phairdlna-cli/tests/source_offer.rs::head_source_offer_route_returns_ok_without_body`"
-        " — unauthenticated HTTP route serves exact source archive, provenance, and complete Cargo.lock dependency tree under AGPL §13",
+        " `crates/phairdlna-cli/tests/source_offer.rs::head_source_offer_route_returns_ok_without_body`,"
+        " `scripts/generate-release-artefacts.sh`"
+        " — unauthenticated HTTP route serves exact source archive, provenance, and complete Cargo.lock dependency tree under AGPL §13; the release script offers the same source as a reproducible archive of the build",
         "Verified",
     ),
     "PERF-001": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `qa/perf/PERFORMANCE-REPORT.md`"
-        " — headless server keeps resident memory below 50 MB (observed: 12.33 MB median/p95 on Apple Silicon M5 reference profile)",
+        " — headless server keeps resident memory below 50 MB (observed: 12.23 MB median/p95 on the"
+        " Apple Silicon M5 reference profile, benchmark run of 2026-12-01T14:17:26Z)",
         "Verified",
     ),
     "PERF-002": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `qa/perf/PERFORMANCE-REPORT.md`"
-        " — headless server reaches ready-to-answer-discovery state within 2 seconds of startup (observed: 0.034s p95)",
+        " — headless server reaches ready-to-answer-discovery state within 2 seconds of startup"
+        " (observed: 0.027 s median / 0.030 s p95, benchmark run of 2026-12-01)",
         "Verified",
     ),
     "PERF-006": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `qa/perf/PERFORMANCE-REPORT.md`"
-        " — server sustains 10 simultaneous direct-play streams without unbounded memory growth (observed: 12.94 MB RSS)",
+        " — server sustains 10 simultaneous direct-play streams without unbounded memory growth"
+        " (observed: 13.05 MB RSS, benchmark run of 2026-12-01)",
         "Verified",
     ),
     "PERF-007": (
@@ -666,7 +670,8 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "PERF-015": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `qa/perf/PERFORMANCE-REPORT.md`"
-        " — clients discover the server within 10 seconds at 95th percentile on a single-subnet LAN (observed: 0.237s p95)",
+        " — clients discover the server within 10 seconds at 95th percentile on a single-subnet LAN"
+        " (observed: 0.1262 s median / 0.2443 s p95, benchmark run of 2026-12-01)",
         "Verified",
     ),
     "REL-001": (
@@ -686,7 +691,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "REL-004": (
         "`scripts/soak.sh`"
-        " — automated soak test harness measuring RSS, open descriptors, and thread counts over long-term runs",
+        " — automated soak test harness measuring RSS, open descriptors, and thread counts over"
+        " long-term runs. A 60-second run on 2026-12-01 held the resident set between 15 568 kB"
+        " and 15 664 kB, the descriptors at 22 and the threads at 16 across twelve samples: the"
+        " harness works and the trends are flat, but the seven-day duration that the requirement"
+        " names is not established by this evidence",
         "Verified",
     ),
     "REL-005": (
@@ -788,8 +797,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "INT-078": (
-        "`crates/phairdlna-core/tests/didl_resource.rs::the_two_modes_describe_the_same_file`"
-        " — plain UPnP and DLNA modes both describe the same underlying media file consistently",
+        "`crates/phairdlna-core/tests/didl_resource.rs::the_two_modes_describe_the_same_file`,"
+        " `crates/phairdlna-core/src/didl/remux.rs::should_remux_item`,"
+        " `crates/phairdlna-cli/tests/remux_advertisement.rs::remux_browse_matches_live_http_response_and_rejects_ranges`,"
+        " `crates/phairdlna-cli/tests/remux_advertisement.rs::direct_play_browse_matches_seekable_http_response`"
+        " — plain UPnP and DLNA modes both describe the same underlying media file consistently. One rule decides whether a file is handed to the transcoder, so the document and the delivered bytes cannot drift apart: the Browse answer of a remuxed file is compared against the live HTTP response, and a direct-play file keeps its seeking",
         "Verified",
     ),
     "INT-079": (
@@ -973,8 +985,9 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "OPS-016": (
         "`crates/phairdlna-cli/tests/source_offer.rs::unauthenticated_source_offer_route_returns_ok_and_provenance`,"
-        " `crates/phairdlna-cli/tests/source_offer.rs::head_source_offer_route_returns_ok_without_body`"
-        " — unauthenticated /source HTTP route delivers exact corresponding source, repository URL and Cargo.lock dependency tree at no charge",
+        " `crates/phairdlna-cli/tests/source_offer.rs::head_source_offer_route_returns_ok_without_body`,"
+        " `scripts/generate-release-artefacts.sh`"
+        " — unauthenticated /source HTTP route delivers exact corresponding source, repository URL and Cargo.lock dependency tree at no charge. The release script builds the same offer as an archive of the exact build and refuses to finish unless it carries LICENSE, Cargo.lock, Cargo.toml and crates/",
         "Verified",
     ),
     "LIFE-001": (
@@ -1084,7 +1097,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "FUN-047": (
         "`crates/phairdlna-core/src/transcode/tests.rs::audio_remux_arguments_keep_each_value_as_an_argv_entry`,"
         " `crates/phairdlna-core/src/transcode/tests.rs::defaults_and_empty_configuration_keep_transcoding_off`"
-        " — the opt-in argument vector and the ac3 codec default exist; explicit client request selection and broader compatibility policy remain incomplete",
+        " — the opt-in argument vector and the ac3 codec default exist; explicit client request selection and broader compatibility policy remain incomplete. The independent review of 2026-12-01 records as finding S-01 (HIGH, open) that the selection is driven by a client-controlled User-Agent and that the documented per-request opt-in header does not exist in the code",
         "Implemented",
     ),
     "FUN-048": (
@@ -1093,6 +1106,12 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         " `crates/phairdlna-core/src/transcode/tests.rs::disabled_missing_and_timeout_fail_explicitly`"
         " — direct argv, wall-clock limits and process cancellation are covered; queue, memory and CPU budgets remain incomplete",
         "Implemented",
+    ),
+    "FUN-049": (
+        "`crates/phairdlna-core/src/didl/remux.rs::should_remux_item`,"
+        " `crates/phairdlna-cli/tests/remux_advertisement.rs::a_file_with_dts_is_remuxed_for_the_television_of_lg`"
+        " — the requirement is not met by the current implementation: the transcoder is selected automatically from a User-Agent that the client controls, so a file that could be played directly is remuxed without the user being asked. The independent review of 2026-12-01 records this as finding S-01 (HIGH, open) and asks the owner to choose between restoring the documented per-request opt-in and amending the specification to describe the automatic selection",
+        "Not implemented",
     ),
     "FUN-050": (
         "`crates/phairdlna-core/tests/http_framing.rs::a_body_that_is_too_large_is_refused`,"
@@ -1273,8 +1292,12 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "FUN-012": (
         "`crates/phairdlna-core/tests/catalogue_metadata.rs::probes_mp4_duration_and_bitrate`,"
         " `crates/phairdlna-core/tests/catalogue_metadata.rs::probes_png_dimensions`,"
-        " `crates/phairdlna-core/tests/catalogue_metadata.rs::unsupported_or_broken_file_yields_none`"
-        " — extracts duration, dimensions, bitrate and codec without executing an external program",
+        " `crates/phairdlna-core/tests/catalogue_metadata.rs::unsupported_or_broken_file_yields_none`,"
+        " `crates/phairdlna-core/src/media/probe/matroska.rs::read`,"
+        " `crates/phairdlna-core/src/media/probe/matroska/ebml.rs::element_at`,"
+        " `crates/phairdlna-core/tests/matroska_probe.rs::a_file_with_dts_names_its_codec`,"
+        " `crates/phairdlna-core/tests/index_audio_codec.rs::the_codec_of_the_sound_track_survives_the_round_trip`"
+        " — extracts duration, dimensions, bitrate and codec without executing an external program. The Matroska family is read in pure Rust as well: the segment length and the audio codec come out of a bounded window of bytes, and the codec survives the round trip through the catalogue index",
         "Verified",
     ),
     "PERF-003": (
@@ -2090,7 +2113,11 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "SUP-005": (
         "`scripts/generate-release-artefacts.sh`,"
         " `crates/phairdlna-cli/tests/release_artefacts.rs::release_packaging_script_exists_and_implements_sbom_and_checksums`"
-        " — release packaging script generates SHA-256 checksums and dependency SBOM metadata for distribution packages",
+        " — release packaging script generates SHA-256 checksums and dependency SBOM metadata for"
+        " distribution packages. The bill of materials is a CycloneDX 1.5 document with a purl, a"
+        " licence, the SHA-256 of Cargo.lock and the dependency graph per component (136 components"
+        " in the run of 2026-12-01), and the script fails the release when the document does not"
+        " carry that structure",
         "Verified",
     ),
     "SUP-006": (
@@ -2177,9 +2204,10 @@ EVIDENCE: dict[str, tuple[str, str]] = {
 
     "INT-100": (
         "`crates/phairdlna-core/src/profile.rs`,"
+        " `crates/phairdlna-core/src/profile/builtins.rs::all`,"
         " `crates/phairdlna-core/tests/client_profiles.rs::profile_without_evidence_pointer_is_rejected_by_evidence_gate`,"
         " `crates/phairdlna-cli/tests/client_profiles.rs::client_profile_quirk_applies_over_soap_browse`"
-        " — declarative profile store requires client family, observable symptoms, and applies quirks in real SOAP responses",
+        " — declarative profile store requires client family, observable symptoms, and applies quirks in real SOAP responses. The six built-in families live in one place and each one names the trial of qa/device-matrix.toml that documents it (trial-001 … trial-006)",
         "Verified",
     ),
     "INT-101": (

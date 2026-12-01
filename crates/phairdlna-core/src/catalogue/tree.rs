@@ -232,6 +232,9 @@ fn file_item(
         if let Some(br) = probed.bitrate {
             item.metadata.bitrate = Some(br);
         }
+        if let Some(codec) = probed.audio_codec {
+            item.metadata.audio_codec = Some(codec);
+        }
     }
     if let Some(sidecar) = &entry.subtitle {
         item.metadata.subtitle = register_subtitle(catalogue, sidecar, id, context);

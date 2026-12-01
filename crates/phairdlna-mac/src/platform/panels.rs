@@ -6,8 +6,12 @@
 
 use std::path::PathBuf;
 
+use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSAlert, NSAlertStyle, NSModalResponseOK, NSOpenPanel, NSSavePanel};
+use objc2_app_kit::{
+    NSAlert, NSAlertStyle, NSButton, NSModalResponseCancel, NSModalResponseOK, NSOpenPanel,
+    NSSavePanel,
+};
 use objc2_foundation::NSString;
 
 /// Prompts the user to select one or more media folders using a native `NSOpenPanel`.
@@ -69,7 +73,11 @@ pub fn show_alert(mtm: MainThreadMarker, title: &str, message: &str, style: NSAl
 
 /// Shows a native confirmation dialog with confirm and cancel buttons.
 ///
-/// Returns `true` if the user clicked the confirm button (first button).
+/// The buttons carry the codes of a panel, so that the answer of the dialog
+/// is `NSModalResponseOK` when the user confirms and `NSModalResponseCancel`
+/// when the user does not.
+///
+/// Returns `true` if the user clicked the confirm button.
 pub fn ask_confirmation(
     mtm: MainThreadMarker,
     title: &str,
@@ -86,11 +94,48 @@ pub fn ask_confirmation(
     alert.setMessageText(&title_str);
     alert.setInformativeText(&message_str);
     alert.setAlertStyle(NSAlertStyle::Warning);
-    alert.addButtonWithTitle(&confirm_str);
-    alert.addButtonWithTitle(&cancel_str);
+    let confirm = alert.addButtonWithTitle(&confirm_str);
+    let cancel = alert.addButtonWithTitle(&cancel_str);
+    tag_buttons(&confirm, &cancel);
 
-    // NSAlertFirstButtonReturn in AppKit is 1000
-    alert.runModal() == 1000
+    alert.runModal() == NSModalResponseOK
+}
+
+/// Shows a native confirmation dialog for a destructive action.
+///
+/// The safe button is the default button of the dialog: it carries the
+/// Return character as its key equivalent, so that a blind Return never
+/// carries out the destructive action. The destructive button carries no key
+/// equivalent at all. The buttons carry the codes of a panel, so that the
+/// answer of the dialog is `NSModalResponseOK` when the user confirms and
+/// `NSModalResponseCancel` when the user does not.
+///
+/// Returns `true` if the user confirmed the destructive action.
+pub fn ask_destructive_confirmation(
+    mtm: MainThreadMarker,
+    title: &str,
+    message: &str,
+    destructive_label: &str,
+    cancel_label: &str,
+) -> bool {
+    let alert = NSAlert::new(mtm);
+    let title_str = NSString::from_str(title);
+    let message_str = NSString::from_str(message);
+    let destructive_str = NSString::from_str(destructive_label);
+    let cancel_str = NSString::from_str(cancel_label);
+
+    alert.setMessageText(&title_str);
+    alert.setInformativeText(&message_str);
+    alert.setAlertStyle(NSAlertStyle::Warning);
+    let destructive = alert.addButtonWithTitle(&destructive_str);
+    let cancel = alert.addButtonWithTitle(&cancel_str);
+    // The safe button acts as the default button of the dialog; the
+    // destructive one answers no key at all.
+    destructive.setKeyEquivalent(&NSString::from_str(""));
+    cancel.setKeyEquivalent(&NSString::from_str("\r"));
+    tag_buttons(&destructive, &cancel);
+
+    alert.runModal() == NSModalResponseOK
 }
 
 /// Confirms a configuration write, with the first Cancel button as the default.
@@ -105,7 +150,18 @@ pub fn confirm_expert_save(
     alert.setMessageText(&NSString::from_str(title));
     alert.setInformativeText(&NSString::from_str(message));
     alert.setAlertStyle(NSAlertStyle::Warning);
-    alert.addButtonWithTitle(&NSString::from_str(cancel_label));
-    alert.addButtonWithTitle(&NSString::from_str(save_label));
-    alert.runModal() != NSModalResponseOK
+    let cancel = alert.addButtonWithTitle(&NSString::from_str(cancel_label));
+    let save = alert.addButtonWithTitle(&NSString::from_str(save_label));
+    tag_buttons(&save, &cancel);
+
+    alert.runModal() == NSModalResponseOK
+}
+
+/// Gives the buttons of an alert the codes of a panel.
+///
+/// The tag of a button is the answer of the alert when the user clicks it,
+/// so that the answer of a dialog reads like the answer of a panel.
+fn tag_buttons(confirm: &Retained<NSButton>, cancel: &Retained<NSButton>) {
+    confirm.setTag(NSModalResponseOK);
+    cancel.setTag(NSModalResponseCancel);
 }

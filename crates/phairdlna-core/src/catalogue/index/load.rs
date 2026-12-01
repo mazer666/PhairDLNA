@@ -87,6 +87,7 @@ fn items_of(objects: &[ObjectRow]) -> BTreeMap<String, ContentItem> {
         item.metadata.modified = object.modified;
         item.metadata.duration = object.duration.map(Duration::from_secs);
         item.metadata.charset = object.charset.clone();
+        item.metadata.audio_codec = object.audio_codec.clone();
         item.metadata.subtitle = subtitle_of(object, &subtitles);
         items.insert(object.id.clone(), item);
     }

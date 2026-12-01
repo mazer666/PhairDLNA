@@ -19,6 +19,7 @@ use super::super::super::icon;
 use crate::actions::MenuAction;
 use crate::app::{ConfiguredRoot, ServerSettings};
 use crate::overview::ServerToggle;
+use crate::root_selection::{RootItem, RootSelection};
 use crate::text::Strings;
 
 /// The controls of the overview that change the server.
@@ -31,8 +32,8 @@ pub(in crate::platform::main_window) struct ServerControls {
     pub(super) reveal_folder: Retained<NSButton>,
     /// The button that removes the chosen folder.
     pub(super) remove_folder: Retained<NSButton>,
-    /// The paths of the folders, in the order of the list.
-    roots: RefCell<Vec<String>>,
+    /// The folders of the list and the one the user chose.
+    selection: RefCell<RootSelection>,
 }
 
 impl ServerControls {
@@ -67,7 +68,7 @@ impl ServerControls {
             folder_picker,
             reveal_folder,
             remove_folder,
-            roots: RefCell::new(Vec::new()),
+            selection: RefCell::new(RootSelection::new()),
         };
         controls.set_roots(strings, &settings.roots);
         controls
@@ -91,18 +92,24 @@ impl ServerControls {
     /// Fills the list of the shared folders.
     ///
     /// The list holds the name and path hint of every folder.
+    ///
+    /// A refresh that changes nothing leaves the list of the system alone, so
+    /// that the folder the user chose survives the refresh of every second.
+    /// A refresh that changes the folders builds the list again and shows the
+    /// chosen folder at its new place, so that "Remove folder" always acts on
+    /// the folder the user chose and never on the first one (GitHub issue
+    /// #13, `UX-004`).
     pub(in crate::platform::main_window) fn set_roots(
         &self,
         strings: &Strings,
         roots: &[ConfiguredRoot],
     ) {
-        self.folder_picker.removeAllItems();
-        self.roots.borrow_mut().clear();
-        for root in roots {
-            let label = folder_item_label(strings, &root.name, &root.path);
-            self.folder_picker
-                .addItemWithTitle(&NSString::from_str(&label));
-            self.roots.borrow_mut().push(root.path.clone());
+        let items = root_items(strings, roots);
+        let mut selection = self.selection.borrow_mut();
+        // The list of the system is the truth about the folder the user chose.
+        selection.choose(chosen_position(self.folder_picker.indexOfSelectedItem()));
+        if selection.set_folders(&items) {
+            self.fill_picker(&selection);
         }
         let empty = roots.is_empty();
         self.folder_picker.setEnabled(!empty);
@@ -116,7 +123,42 @@ impl ServerControls {
         if index < 0 {
             return None;
         }
-        self.roots.borrow().get(index as usize).cloned()
+        self.selection
+            .borrow()
+            .path_at(index as usize)
+            .map(str::to_owned)
+    }
+
+    /// Builds the list of the picker and shows the chosen folder again.
+    fn fill_picker(&self, selection: &RootSelection) {
+        self.folder_picker.removeAllItems();
+        for item in selection.items() {
+            self.folder_picker
+                .addItemWithTitle(&NSString::from_str(&item.title));
+        }
+        if let Some(index) = selection.chosen_index() {
+            self.folder_picker.selectItemAtIndex(index as isize);
+        }
+    }
+}
+
+/// The folders of the picker, with the title the picker shows for them.
+fn root_items(strings: &Strings, roots: &[ConfiguredRoot]) -> Vec<RootItem> {
+    roots
+        .iter()
+        .map(|root| RootItem {
+            path: root.path.clone(),
+            title: folder_item_label(strings, &root.name, &root.path),
+        })
+        .collect()
+}
+
+/// The position of the folder the user chose, or nothing when there is none.
+fn chosen_position(index: isize) -> Option<usize> {
+    if index < 0 {
+        None
+    } else {
+        Some(index as usize)
     }
 }
 

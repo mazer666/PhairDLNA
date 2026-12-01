@@ -24,6 +24,7 @@ pub(super) struct ObjectRow {
     pub(super) mime: Option<String>,
     pub(super) charset: Option<String>,
     pub(super) subtitle_id: Option<String>,
+    pub(super) audio_codec: Option<String>,
 }
 
 /// One child of a container, as the index holds it.
@@ -38,7 +39,7 @@ pub(super) fn read_objects(
 ) -> Result<Vec<ObjectRow>, rusqlite::Error> {
     let mut statement = transaction.prepare(
         "SELECT id, parent_id, kind, title, path, size, modified, duration, mime, charset, \
-         subtitle_id FROM objects",
+         subtitle_id, audio_codec FROM objects",
     )?;
     let rows = statement.query_map([], |row| {
         Ok(ObjectRow {
@@ -53,6 +54,7 @@ pub(super) fn read_objects(
             mime: row.get(8)?,
             charset: row.get(9)?,
             subtitle_id: row.get(10)?,
+            audio_codec: row.get(11)?,
         })
     })?;
     rows.collect()

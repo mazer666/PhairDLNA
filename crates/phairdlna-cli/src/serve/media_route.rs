@@ -11,17 +11,19 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use axum::body::Body;
-use axum::extract::{Path, State};
+use axum::extract::{ConnectInfo, Extension, Path, State};
 use axum::http::{HeaderMap as AxumHeaders, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use phairdlna_core::catalogue::ContentSource;
+use phairdlna_core::didl::should_remux_item;
 use phairdlna_core::http::headers::{ETAG, GET_CONTENT_FEATURES, IF_RANGE, RANGE, TRANSFER_MODE};
 use phairdlna_core::http::request::{MediaRequest, Method as CoreMethod};
 use phairdlna_core::http::response::Body as CoreBody;
 use tokio::sync::OwnedSemaphorePermit;
 
 use super::guard;
-use super::http::ServerContext;
+use super::http::{peer_address, ServerContext};
+use super::limit::PeerAddress;
 use super::media_file::Delivery;
 use super::resources::StreamToken;
 use super::transfers::TransferHandle;
@@ -37,6 +39,7 @@ pub(super) async fn media(
     Path(id): Path<String>,
     method: Method,
     headers: AxumHeaders,
+    connect: Option<Extension<ConnectInfo<PeerAddress>>>,
 ) -> Response {
     let started = Instant::now();
     let request = media_request(&id, &method, &headers);
@@ -67,12 +70,18 @@ pub(super) async fn media(
         .get(axum::http::header::USER_AGENT)
         .and_then(|value| value.to_str().ok());
     let profile_matches = context.profiles.match_client(user_agent).is_some();
+    // Only a client that is trusted with the transcoder may start one: the
+    // transcoder is a child process, and a client on the network writes its
+    // own `User-Agent` (`S-01`).
+    let transcode_enabled =
+        context.transcode.enabled && context.trusts(peer_address(connect.as_ref()));
     let response = media_answer(
         &answer,
         &context,
         &id,
         is_head,
         profile_matches,
+        transcode_enabled,
         ResponseResources {
             permit,
             transfer,
@@ -141,6 +150,7 @@ struct RemuxRequest<'a> {
     path: Option<&'a std::path::Path>,
     is_head: bool,
     profile_matches: bool,
+    transcode_enabled: bool,
     response: Response,
 }
 
@@ -151,6 +161,7 @@ async fn media_answer(
     id: &str,
     is_head: bool,
     profile_matches: bool,
+    transcode_enabled: bool,
     resources: ResponseResources,
 ) -> Response {
     let response = response_headers(answer);
@@ -164,6 +175,7 @@ async fn media_answer(
             path: path.as_deref(),
             is_head,
             profile_matches,
+            transcode_enabled,
             response,
         },
         &mut resources,
@@ -206,13 +218,16 @@ async fn remux_response(
         path,
         is_head,
         profile_matches,
+        transcode_enabled,
         response,
     } = request;
-    let remuxable = context
+    // The rule is the one of the core, so that the document and the delivery
+    // cannot drift apart: a client that reads the `res` element gets what the
+    // element promised (`INT-078`).
+    let selected = context
         .library
         .with_catalogue(|catalogue| catalogue.item_of(id))
-        .is_some_and(remuxable_item);
-    let selected = should_remux(context.transcode.enabled, profile_matches, remuxable);
+        .is_some_and(|item| should_remux_item(transcode_enabled, &item, profile_matches));
     if matches!(&answer.body, CoreBody::Slice { .. }) && selected {
         return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
     }
@@ -236,6 +251,7 @@ async fn remux_response(
         &context.transcode,
         resources.transfer,
         permit,
+        &context.transcode_slots,
         resources.token,
     )
     .await
@@ -248,20 +264,6 @@ async fn remux_response(
             Some(StatusCode::SERVICE_UNAVAILABLE.into_response())
         }
     }
-}
-
-/// Remux is restricted to video files the server knows are Matroska.
-fn remuxable_item(item: phairdlna_core::catalogue::ContentItem) -> bool {
-    matches!(
-        item.kind,
-        phairdlna_core::catalogue::MediaKind::Movie
-            | phairdlna_core::catalogue::MediaKind::VideoBroadcast
-    ) && item.metadata.mime_type.as_deref() == Some("video/x-matroska")
-}
-
-/// A client hint cannot bypass any server-side remux condition.
-fn should_remux(enabled: bool, profile_matches: bool, remuxable: bool) -> bool {
-    enabled && profile_matches && remuxable
 }
 
 /// Builds a response body from the core's delivery decision.
@@ -331,20 +333,28 @@ async fn file_body(
 
 #[cfg(test)]
 mod tests {
-    use super::{remuxable_item, should_remux};
     use phairdlna_core::catalogue::{ContentItem, MediaKind};
+    use phairdlna_core::didl::should_remux_item;
+
+    /// A Matroska film with the given sound.
+    fn film(codec: Option<&str>) -> ContentItem {
+        let mut item = ContentItem::new("a3f1", "1", "Nightfall", MediaKind::Movie);
+        item.metadata.mime_type = Some("video/x-matroska".to_owned());
+        item.metadata.audio_codec = codec.map(|codec| codec.to_owned());
+        item
+    }
 
     #[test]
     fn a_playlist_cannot_trigger_remux() {
         let mut playlist = ContentItem::new("list", "1", "List", MediaKind::Playlist);
         playlist.metadata.mime_type = Some("video/x-matroska".to_owned());
-        assert!(!remuxable_item(playlist));
+        playlist.metadata.audio_codec = Some("dts".to_owned());
+        assert!(!should_remux_item(true, &playlist, true));
     }
 
     #[test]
     fn a_client_hint_cannot_override_disabled_or_disallowed_policy() {
-        assert!(!should_remux(false, true, true));
-        assert!(!should_remux(true, false, true));
-        assert!(!should_remux(true, true, false));
+        assert!(!should_remux_item(false, &film(Some("dts")), true));
+        assert!(!should_remux_item(true, &film(Some("aac")), true));
     }
 }

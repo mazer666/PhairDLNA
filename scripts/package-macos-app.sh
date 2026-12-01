@@ -42,7 +42,7 @@ chmod +x "${MACOS}/phairdlna-mac"
 # Copy bundle resources
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/Info.plist" "${CONTENTS}/Info.plist"
 if [[ -f "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" ]]; then
-    cp "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" "${CONTENTS}/PrivacyInfo.xcprivacy"
+    cp "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" "${RESOURCES}/PrivacyInfo.xcprivacy"
 fi
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/AppIcon-v2.icns" "${RESOURCES}/AppIcon-v2.icns"
 mkdir -p "${RESOURCES}/en.lproj" "${RESOURCES}/en-GB.lproj" "${RESOURCES}/de.lproj" "${RESOURCES}/fr.lproj" "${RESOURCES}/es.lproj"

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T03:23:54Z",
+  "timestamp": "2026-12-01T14:17:26Z",
   "hardware": {
     "os": "Darwin 27.2.0",
     "arch": "arm64",
@@ -10,37 +10,37 @@
     "PERF-002_startup_ready": {
       "budget_target_s": 2.0,
       "iterations": 5,
-      "median_s": 0.03299162501934916,
-      "p95_s": 0.03368745798943564,
+      "median_s": 0.027465499995741993,
+      "p95_s": 0.029927533608861266,
       "status": "PASS"
     },
     "PERF-001_idle_rss": {
       "budget_target_mb": 50.0,
       "iterations": 10,
-      "median_mb": 12.328125,
-      "p95_mb": 12.328125,
+      "median_mb": 12.234375,
+      "p95_mb": 12.234375,
       "status": "PASS"
     },
     "PERF-005_browse_latency": {
       "budget_target_ms": 100.0,
       "iterations": 50,
-      "median_ms": 0.2240414614789188,
-      "p95_ms": 0.321508542401716,
+      "median_ms": 0.1898540067486465,
+      "p95_ms": 0.3385832998901602,
       "status": "PASS"
     },
     "PERF-006_stream_rss": {
       "concurrency": 10,
       "iterations": 15,
-      "median_mb": 12.9375,
-      "p95_mb": 12.9375,
-      "delta_from_idle_mb": 0.609375,
+      "median_mb": 13.046875,
+      "p95_mb": 13.046875,
+      "delta_from_idle_mb": 0.8125,
       "status": "PASS"
     },
     "PERF-015_discovery_latency": {
       "budget_target_s": 10.0,
       "iterations": 30,
-      "median_s": 0.15408137501799501,
-      "p95_s": 0.23699361019243953,
+      "median_s": 0.12624966650037095,
+      "p95_s": 0.24429709154064766,
       "status": "PASS"
     }
   }
