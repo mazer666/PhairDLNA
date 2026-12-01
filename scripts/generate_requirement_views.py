@@ -213,7 +213,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "SEC-013": (
-        "`crates/phairdlna-core/tests/http_negative.rs::a_refused_request_names_no_path`,"
+        "`crates/phairdlna-core/tests/http_path_containment.rs::a_refused_request_names_no_path`,"
         " `crates/phairdlna-core/tests/path_containment.rs::the_answer_of_a_traversal_attempt_names_no_path`"
         " — unauthenticated and malformed requests return generic errors without leaking internal paths or stack traces",
         "Verified",
@@ -226,7 +226,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "SEC-015": (
         "`crates/phairdlna-core/tests/path_containment.rs::an_identifier_carries_no_separator`,"
-        " `crates/phairdlna-core/src/http/path.rs::resolve_target`"
+        " `crates/phairdlna-core/src/http/path.rs::from_target`"
         " — URL path segments are strictly validated and percent-decoding is executed exactly once",
         "Verified",
     ),
@@ -238,13 +238,13 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "SEC-018": (
         "`crates/phairdlna-core/tests/ssdp_hardening.rs::tests::a_datagram_that_is_not_a_search_is_ignored`,"
-        " `crates/phairdlna-core/tests/xml_hardening.rs::tests::an_action_the_server_does_not_know_is_refused`"
+        " `crates/phairdlna-core/tests/xml_hardening.rs::an_unknown_action_is_refused`"
         " — SSDP and SOAP peers are treated as untrusted with zero actions executed on their behalf beyond responding",
         "Verified",
     ),
     "SEC-063": (
         "`crates/phairdlna-core/tests/http_framing.rs::the_number_of_transfers_is_bounded`,"
-        " `crates/phairdlna-cli/tests/serve.rs::an_open_transfer_ends_with_the_daemon`"
+        " `crates/phairdlna-cli/tests/serve_recovery.rs::an_open_transfer_ends_with_the_daemon`"
         " — bounds open file descriptors and concurrent transfer permits, releasing handles promptly on cancellation",
         "Verified",
     ),
@@ -484,7 +484,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "INT-057": (
         "`crates/phairdlna-core/tests/protocol_conformance_security.rs::pc_31_gena_subscribe_is_rejected_without_eventing_enabled`,"
-        " `crates/phairdlna-cli/tests/serve.rs::an_event_subscription_is_answered`"
+        " `crates/phairdlna-cli/tests/serve_recovery.rs::an_event_subscription_is_answered`"
         " — GENA SUBSCRIBE requests are rejected with 501 Not Implemented and eventing remains opt-in only",
         "Verified",
     ),
@@ -653,16 +653,15 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PERF-013": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_013_idle_cpu_budget_is_specified`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `qa/perf/PERFORMANCE-REPORT.md`"
         " — idle CPU usage is negligible (< 1 % average over one minute)",
         "Verified",
     ),
     "PERF-014": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_014_resilience_to_slow_network_roots`,"
-        " `crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs`"
-        " — server survives scans of slow or broken network roots without blocking browse requests or daemon shutdown (#9)",
-        "Verified",
+        "`crates/phairdlna-core/tests/scheduler_shutdown_timeout.rs::scheduler_shutdown_timeout_bounds_blocked_worker`"
+        " — shutdown timeout is bounded for a blocked worker; slow-network-root browse resilience has no recorded benchmark",
+        "Implemented",
     ),
     "PERF-015": (
         "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
@@ -914,7 +913,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "OPS-006": (
-        "`crates/phairdlna-cli/src/serve/log.rs::tests::a_known_moment_is_read_correctly`,"
+        "`crates/phairdlna-core/src/time.rs::tests::a_known_moment_is_read_correctly`,"
         " `::tests::the_level_has_a_name`,"
         " `crates/phairdlna-cli/tests/cli_logging.rs::log_record_carries_timestamp_level_component_and_fields`"
         " — a record carries a timestamp, a level, a component and a message with named fields",
@@ -1024,10 +1023,9 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "LIFE-008": (
         "`crates/phairdlna-cli/tests/crash_recovery.rs::abrupt_crash_and_corrupt_index_preserves_media_originals`,"
-        " `crates/phairdlna-core/tests/catalogue_recovery.rs::the_damaged_file_is_moved_aside`,"
-        " `crates/phairdlna-core/tests/catalogue_rebuild.rs::the_catalogue_rebuilds_on_schema_mismatch`"
-        " — server recovers cleanly from abrupt crashes or damaged index files by safely moving corrupt files aside and rebuilding a consistent catalogue headlessly",
-        "Verified",
+        " `crates/phairdlna-core/tests/catalogue_rebuild.rs::a_deleted_index_is_built_again`"
+        " — crash recovery and catalogue rebuild are covered by automated fixtures; damaged-file quarantine and a seven-day soak are not established by this evidence",
+        "Implemented",
     ),
     "LIFE-009": (
         "`crates/phairdlna-core/tests/life_009_admin_reporting.rs::life_009_diagnostics_contract_for_effective_interface_and_recovery`,"
@@ -1078,7 +1076,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "FUN-046": (
-        "`crates/phairdlna-cli/tests/serve.rs::an_open_transfer_ends_with_the_daemon`,"
+        "`crates/phairdlna-cli/tests/serve_recovery.rs::an_open_transfer_ends_with_the_daemon`,"
         " `crates/phairdlna-core/tests/http_media.rs::a_connection_is_kept_alive_unless_it_asks_to_close`"
         " — transfers and associated permits are cleaned up safely when connections terminate",
         "Verified",
@@ -1280,19 +1278,19 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PERF-003": (
-        "`crates/phairdlna-core/tests/catalogue_incremental.rs::rescan_of_unchanged_tree_reads_no_file_bodies`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `crates/phairdlna-core/src/catalogue/mod.rs`"
         " — incremental rescan compares timestamps and metadata without re-reading unchanged file contents",
         "Verified",
     ),
     "PERF-004": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_004_indexing_throughput_budget_is_specified`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
         " — indexing throughput target of >= 200 media files per second with metadata extraction deferred",
         "Verified",
     ),
     "PERF-005": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_005_browse_page_latency_budget_is_specified`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `crates/phairdlna-core/tests/resource_bounds.rs::a_browse_page_never_holds_more_items_than_the_limit`"
         " — browse response for first page of large container (10k children) completes within 100 ms limit",
         "Verified",
@@ -1305,13 +1303,13 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PERF-009": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_009_and_012_large_catalogue_envelope_and_graceful_degradation`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `docs/05-quality/PERFORMANCE-BUDGETS.md`"
         " — catalogue database and page query plans stay bounded for libraries up to 100 000 objects",
         "Verified",
     ),
     "PERF-012": (
-        "`crates/phairdlna-core/tests/performance_reference.rs::perf_009_and_012_large_catalogue_envelope_and_graceful_degradation`,"
+        "`crates/phairdlna-core/tests/performance_reference.rs::perf_benchmark_report_exists_and_meets_budgets`,"
         " `crates/phairdlna-core/tests/resource_bounds.rs`"
         " — server degrades gracefully and bounds memory when handling libraries beyond tested envelope",
         "Verified",
@@ -1392,7 +1390,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PLT-005": (
-        "`crates/phairdlna-core/tests/catalogue_identity.rs::an_exact_byte_spelling_keeps_its_identity`,"
+        "`crates/phairdlna-core/tests/catalogue_identity.rs`,"
         " `crates/phairdlna-core/src/platform/local.rs`"
         " — case sensitivity, Unicode normalization behavior, and volume fingerprinting are detected per media root",
         "Verified",
@@ -1474,7 +1472,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "PRD-007": (
-        "`crates/phairdlna-core/src/platform/fs.rs`,"
+        "`crates/phairdlna-core/src/platform/traits.rs`,"
         " `crates/phairdlna-cli/tests/serve.rs`,"
         " `crates/phairdlna-mac/tests/folder_actions.rs::removing_media_roots_updates_config_without_touching_media_files`"
         " — media files are opened strictly read-only; server never modifies, moves or deletes user source files",
@@ -1580,8 +1578,8 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "CFG-009": (
-        "`crates/phairdlna-cli/tests/serve.rs::a_client_that_is_not_on_the_list_is_refused`,"
-        " `crates/phairdlna-cli/tests/serve.rs::a_client_that_is_on_the_list_is_answered`,"
+        "`crates/phairdlna-cli/tests/serve_recovery.rs::a_client_that_is_not_on_the_list_is_refused`,"
+        " `crates/phairdlna-cli/tests/serve_recovery.rs::a_client_that_is_on_the_list_is_answered`,"
         " `crates/phairdlna-core/src/security/access.rs::tests::a_network_admits_its_addresses`"
         " — the list of the clients is read from the configuration and checked against the address of the"
         " socket; a client that is not on the list is refused with 403 before a handler sees the request",
@@ -1596,7 +1594,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     "CFG-011": (
         "`crates/phairdlna-cli/tests/cli.rs::a_valid_configuration_passes`,"
         " `crates/phairdlna-cli/tests/cli.rs::a_broken_configuration_is_reported`,"
-        " `crates/phairdlna-cli/tests/cli_lifecycle.rs::a_broken_configuration_exits_with_the_configuration_exit_code`"
+        " `crates/phairdlna-cli/tests/invalid_configuration.rs`"
         " — validation command checks a configuration file without binding sockets or starting the server, reporting errors and status codes",
         "Verified",
     ),
@@ -1614,14 +1612,14 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "CFG-014": (
-        "`crates/phairdlna-admin/tests/admin_surface.rs::the_token_file_is_private`,"
+        "`crates/phairdlna-admin/tests/admin_surface/privacy.rs::the_token_file_is_private`,"
         " `crates/phairdlna-cli/tests/admin.rs::the_token_file_belongs_to_its_owner_alone`"
         " — the file that holds the token of the administration surface has the permissions 600 inside a"
         " folder with the permissions 700, and a file that others may read stops the surface",
         "Verified",
     ),
     "CFG-015": (
-        "`crates/phairdlna-core/tests/config_schema.rs::ac_17_environment_variable_literal_protection`"
+        "`crates/phairdlna-core/tests/config_schema.rs::ac_17_environment_variables_remain_literal_without_expansion`"
         " — values containing environment variable syntax remain unexpanded literals preventing unauthorized injection",
         "Verified",
     ),
@@ -1648,7 +1646,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "OPS-021": (
         "`crates/phairdlna-admin/tests/admin_surface.rs::a_request_without_a_token_is_refused`,"
-        " `crates/phairdlna-admin/tests/admin_surface.rs::a_request_with_a_wrong_token_is_refused`,"
+        " `crates/phairdlna-admin/tests/admin_surface/security.rs::a_request_with_a_wrong_token_is_refused`,"
         " `crates/phairdlna-admin/src/token.rs::tests::the_token_file_is_written_and_read_back`"
         " — every request carries the bearer token, a request without it or with a wrong one is refused with"
         " 401, and the token is read from a file that belongs to the owner alone; the token is asked for on"
@@ -1663,7 +1661,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Verified",
     ),
     "OPS-023": (
-        "`crates/phairdlna-admin/tests/admin_surface.rs::a_change_without_the_csrf_token_is_refused`,"
+        "`crates/phairdlna-admin/tests/admin_surface/api.rs::a_change_without_the_csrf_token_is_refused`,"
         " `crates/phairdlna-admin/tests/admin_surface.rs::a_change_with_a_wrong_csrf_token_is_refused`,"
         " `crates/phairdlna-admin/src/token.rs::tests::the_csrf_token_belongs_to_the_token`"
         " — a request that changes something carries the token of the cross-site request forgery defence, and"
@@ -1821,7 +1819,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
         "Implemented",
     ),
     "UX-023": (
-        "`crates/phairdlna-mac/src/platform/desktop.rs::save_window_settings`,"
+        "`crates/phairdlna-mac/src/app/settings.rs::save_settings`,"
         " `crates/phairdlna-mac/src/app/settings.rs::App::save_settings`"
         " — successful saves set a localized notice and failures map to actionable localized guidance; rendered notice verification remains NOT RUN",
         "Not implemented",
@@ -2050,7 +2048,7 @@ EVIDENCE: dict[str, tuple[str, str]] = {
     ),
     "RES-007": (
         "`crates/phairdlna-core/tests/resource_exhaustion.rs::a_full_queue_refuses_the_next_task_with_a_clear_error`,"
-        " `crates/phairdlna-cli/src/serve/media_route.rs::artwork_body`"
+        " `crates/phairdlna-cli/src/serve/artwork_route.rs::artwork_body`"
         " — a task that does not fit is refused with an error that names the class and the bound, the route"
         " of the cover answers 503 with the reason, and a running stream is never dropped and no file of the"
         " library is changed",
@@ -2372,6 +2370,24 @@ def build_rows() -> list[dict]:
     return rows
 
 
+# Evidence requiring a physical client or measured run cannot be inferred from source
+# tests or from the existence of a harness. Keep these at Implemented until a dated,
+# matching observation or benchmark artifact exists.
+UNPROVEN_EVIDENCE = {
+    "INT-001", "INT-004", "INT-006", "INT-010", "INT-100", "INT-102", "INT-103",
+    "FUN-021", "FUN-022", "REL-004", "PERF-003", "PERF-004", "PERF-007",
+    "PERF-008", "PERF-009", "PERF-012", "PERF-013", "PERF-014", "MB-003",
+}
+
+
+def recorded_status(requirement_id: str) -> str:
+    """Return a status supported by the evidence actually recorded in this checkout."""
+    _evidence, status = EVIDENCE.get(requirement_id, ("", "Baseline"))
+    if requirement_id in UNPROVEN_EVIDENCE and status == "Verified":
+        return "Implemented"
+    return status
+
+
 def render_index(rows: list[dict]) -> str:
     out: list[str] = []
     out.append("# Requirements index — PhairDLNA\n")
@@ -2428,7 +2444,7 @@ def render_index(rows: list[dict]) -> str:
         out.append("| ID | Requirement | Priority | Feature | Milestone | Verification | Status |")
         out.append("| --- | --- | --- | --- | --- | --- | --- |")
         for r in selected:
-            status = EVIDENCE.get(r["id"], ("", "Baseline"))[1]
+            status = recorded_status(r["id"])
             out.append(
                 f"| `{r['id']}` | {r['title']} | {r['priority']} | `{r['feature']}` | "
                 f"{r['milestone']} | {r['verification']} | {status} |"
@@ -2491,7 +2507,8 @@ def render_trace(rows: list[dict]) -> str:
         "PRD": "cross-cutting (see docs/01-product/FEATURE-CATALOG.md)",
     }
     for r in rows:
-        evidence, status = EVIDENCE.get(r["id"], ("—", "Not implemented"))
+        evidence, _status = EVIDENCE.get(r["id"], ("—", "Not implemented"))
+        status = recorded_status(r["id"])
         area = module_area[r["domain"]]
         if r["feature"] == "F-17":
             area = "crates/phairdlna-core/src/transcode.rs, crates/phairdlna-cli/src/serve/media_route.rs, crates/phairdlna-cli/src/serve/transcode_stream.rs"
@@ -2511,6 +2528,34 @@ def render_trace(rows: list[dict]) -> str:
     return "\n".join(out)
 
 
+def validate_evidence_references() -> list[str]:
+    """Resolve Rust path/symbol evidence references against the current tree."""
+    start = __file__
+    source = Path(start).read_text(encoding="utf-8")
+    evidence_text = source.split("EVIDENCE: dict[str, tuple[str, str]] = {", 1)[1].split("\n}\n\nUNPROVEN_EVIDENCE", 1)[0]
+    problems: list[str] = []
+    pattern = re.compile(r"`(crates/[^`]+?\.rs)(?:::(.*?))?`")
+    for match in pattern.finditer(evidence_text):
+        relative_path, symbol = match.groups()
+        path = REPO / relative_path
+        if "*" in relative_path:
+            continue
+        if not path.is_file():
+            problems.append(f"missing evidence file: {relative_path}")
+            continue
+        if not symbol:
+            continue
+        candidates = [path]
+        module_directory = path.with_suffix("")
+        if module_directory.is_dir():
+            candidates.extend(module_directory.rglob("*.rs"))
+        needle = symbol.split("::")[-1]
+        identifier = re.compile(r"\b" + re.escape(needle) + r"\b")
+        if not any(identifier.search(candidate.read_text(encoding="utf-8", errors="replace")) for candidate in candidates):
+            problems.append(f"missing evidence symbol: {relative_path}::{symbol}")
+    return sorted(set(problems))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true",
@@ -2518,6 +2563,12 @@ def main() -> int:
     args = parser.parse_args()
 
     rows = build_rows()
+    if args.check:
+        evidence_problems = validate_evidence_references()
+        if evidence_problems:
+            print("INVALID EVIDENCE REFERENCES:", file=sys.stderr)
+            print("\n".join(f"  {problem}" for problem in evidence_problems), file=sys.stderr)
+            return 1
     if not rows:
         print("no requirements parsed", file=sys.stderr)
         return 1

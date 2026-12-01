@@ -8,6 +8,7 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::config::SymlinkPolicy;
 use crate::platform::identity_of_with;
@@ -32,6 +33,7 @@ pub(super) struct Walk<'a> {
     pub(super) seen_files: HashSet<FileId>,
     pub(super) outcome: ScanOutcome,
     pub(super) visited: HashSet<PathBuf>,
+    cancellation: &'a AtomicBool,
 }
 
 /// What a symbolic link resolved to.
@@ -49,6 +51,7 @@ impl<'a> Walk<'a> {
         options: &'a ScanOptions,
         filesystem: &'a dyn FileSystem,
         canonical: Option<PathBuf>,
+        cancellation: &'a AtomicBool,
     ) -> Self {
         Self {
             root,
@@ -58,6 +61,7 @@ impl<'a> Walk<'a> {
             visited: HashSet::new(),
             seen_files: HashSet::new(),
             outcome: ScanOutcome::default(),
+            cancellation,
         }
     }
 
@@ -89,6 +93,9 @@ impl<'a> Walk<'a> {
         }
         let folder = Folder::of(&readable, relative, self.root.case_sensitivity);
         for entry in readable {
+            if self.cancellation.load(Ordering::Acquire) {
+                return;
+            }
             self.visit(&entry.path(), relative, depth, &folder);
         }
     }

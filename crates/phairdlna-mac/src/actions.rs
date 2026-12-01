@@ -16,6 +16,8 @@ pub enum MenuAction {
     OpenMediaFolders,
     /// Read the library again.
     RescanLibrary,
+    /// Cancel the active library scan.
+    CancelScan,
     /// Open the configuration file or dialog.
     OpenPreferences,
     /// Attempt to add media folders from the application.
@@ -65,6 +67,7 @@ impl MenuAction {
             Self::RevealSelectedFolder => 13,
             Self::ToggleServerSettings => 14,
             Self::SaveExpertSettings => 15,
+            Self::CancelScan => 16,
         }
     }
 
@@ -90,6 +93,7 @@ impl MenuAction {
             13 => Some(Self::RevealSelectedFolder),
             14 => Some(Self::ToggleServerSettings),
             15 => Some(Self::SaveExpertSettings),
+            16 => Some(Self::CancelScan),
             _ => None,
         }
     }
@@ -106,6 +110,7 @@ mod tests {
             MenuAction::OpenAdmin,
             MenuAction::OpenMediaFolders,
             MenuAction::RescanLibrary,
+            MenuAction::CancelScan,
             MenuAction::OpenPreferences,
             MenuAction::AddMediaFolders,
             MenuAction::StartServer,
@@ -133,6 +138,6 @@ mod tests {
     fn an_unknown_number_is_nothing() {
         assert_eq!(MenuAction::from_tag(0), None);
         assert_eq!(MenuAction::from_tag(99), None);
-        assert_eq!(MenuAction::from_tag(16), None);
+        assert_eq!(MenuAction::from_tag(17), None);
     }
 }

@@ -1,6 +1,6 @@
 # Security model — PhairDLNA
 
-Status: **Approved (v1.0 baseline, 2026-11-14)** · Owner role: Security & Privacy Engineer
+Status: **Approved (v1.0 baseline, 2026-11-14); current implementation note added 2026-12-01** · Owner role: Security & Privacy Engineer
 Requirements: `SEC-001` … `SEC-096`, `PRD-001` … `PRD-014`
 Companions: `PRIVACY.md`, `DEPENDENCY-LICENSE-REVIEW.md`, `../05-quality/QUALITY-GATES.md`
 
@@ -87,7 +87,7 @@ Every threat below maps to one of these. They are the project's security baselin
 | --- | --- |
 | **M-01** | **SSDP responder hardening.** Answer only `M-SEARCH` for our own targets; ignore every other method and every inbound `NOTIFY`; rate-limit per source address and globally; cap outstanding responses; small IP TTL; never answer a source address that is not on a plausible local network; never bind SSDP or HTTP to a non-LAN interface without explicit opt-in; never include library contents in a reply. |
 | **M-02** | **Untrusted XML and SOAP.** Reject any document containing a DTD; never resolve external entities; the entity resolver always fails; bound document size, nesting depth and node count; allowlist the advertised SOAP actions; an unknown action returns an identical error regardless of the input. |
-| **M-03** | **No shell, ever.** No command is ever built from a SOAP argument, a file name, a client name or any other input. No Internet Gateway Device action is implemented. The only process the server ever starts is the isolated media-inspection child, with an argument array and never a shell. |
+| **M-03** | **No shell, ever.** No command is ever built from a SOAP argument, a file name, a client name or any other input. No Internet Gateway Device action is implemented. Optional live audio remux is started only after the server selects it for an explicit `X-PhairDLNA-Transcode: audio-remux` request, with the configured executable and a fixed argument array; it is never invoked through a shell. The generated FFmpeg arguments include `-protocol_whitelist file`, preventing input protocols such as network URLs from being opened by the child. At most two transcoder children may run concurrently; excess requests are refused. Direct play remains the default and is not silently replaced. |
 | **M-04** | **Strict HTTP framing.** Reject conflicting framing headers (`Content-Length` together with `Transfer-Encoding`, duplicated `Transfer-Encoding`, a `Transfer-Encoding` that is not `chunked`); reject CR, LF and NUL in header values; cap the header block; enforce read, header and whole-request deadlines; cap connections, connections per source and transfers in flight; parse `Range` overflow-safe and support a single range only. |
 | **M-05** | **Path containment.** Decode a URL path exactly once; reject `..`, both separator characters, NUL and control characters; join, canonicalise, then verify containment; re-verify containment *after* resolving symbolic links and aliases; open with "no follow" semantics where the platform allows it. |
 | **M-06** | **Isolation of untrusted work.** Parse media metadata and generate thumbnails in a separate, sandboxed process with no network access, a bounded memory and CPU budget, a time limit and a quarantine path. The administration surface requires a `Host` allowlist, a CSRF token, a custom request header, a bearer token in a `0600` file and `SameSite=Strict`; it sends no CORS headers; media bytes are never served from the administration origin. |
@@ -95,6 +95,10 @@ Every threat below maps to one of these. They are the project's security baselin
 | **M-08** | **Supply chain and provenance.** Commit `Cargo.lock` and review it like source; run the licence, advisory, ban and source checks on every change; treat every dependency with a `build.rs` or a proc-macro as code we have read; ship no FFmpeg; do not self-update over the network; offer the corresponding source of the running build without authentication. |
 
 ---
+
+### SEC-091 network-egress boundary
+
+Normal server operation is limited to SSDP multicast and inbound media serving. The optional external transcoder is an explicit exception: the server selects the remux path only when the feature is enabled and a request explicitly carries `X-PhairDLNA-Transcode: audio-remux`; ordinary requests continue to use direct play. The child receives a server-selected local media path, never a client-provided URL, and FFmpeg arguments include `-protocol_whitelist file`. This limits FFmpeg input access to local files. The process pool is capped at two children; when both slots are occupied, the request is refused. The server itself does not make an outbound connection on the transcoder's behalf. The external executable is user-supplied and runs with the server user's OS permissions, so this control does not claim to sandbox that program.
 
 ## 5. Threat table
 

@@ -31,6 +31,7 @@ mod playlist;
 mod walk;
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::time::SystemTime;
 
 use crate::config::SymlinkPolicy;
@@ -87,8 +88,18 @@ impl Default for ScanOptions {
 /// A root that cannot be read is not an error: the catalogue reports the root
 /// as absent and the rest of the library stays browsable (`FUN-007`).
 pub fn scan(root: &RootSpec, options: &ScanOptions, filesystem: &dyn FileSystem) -> ScanOutcome {
+    scan_with_cancellation(root, options, filesystem, &AtomicBool::new(false))
+}
+
+/// Scans a root and stops between directory entries when cancellation is requested.
+pub fn scan_with_cancellation(
+    root: &RootSpec,
+    options: &ScanOptions,
+    filesystem: &dyn FileSystem,
+    cancellation: &AtomicBool,
+) -> ScanOutcome {
     let canonical = std::fs::canonicalize(&root.path).ok();
-    let mut walk = Walk::new(root, options, filesystem, canonical.clone());
+    let mut walk = Walk::new(root, options, filesystem, canonical.clone(), cancellation);
     match canonical {
         Some(path) if path.is_dir() => {
             walk.outcome.root_present = true;

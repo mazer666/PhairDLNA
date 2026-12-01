@@ -222,6 +222,298 @@ findings are filed as GitHub issues with the `audit` label.
 > **A path moves into this table the day it exists.** Until then it belongs in the
 > planned table below.
 
+| `crates/phairdlna-admin/Cargo.toml` | Current repository file; add a focused ownership description when its module changes | F-14 |
+| `crates/phairdlna-admin/src/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-14 |
+| `crates/phairdlna-admin/src/routes/diagnostics.rs` | Current repository file; add a focused ownership description when its module changes | F-14 |
+| `crates/phairdlna-admin/src/token/error.rs` | Current repository file; add a focused ownership description when its module changes | F-14 |
+| `crates/phairdlna-admin/src/token/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-14 |
+| `crates/phairdlna-cli/Cargo.toml` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/resources/phairdlna.manifest` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/diagnostics/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/diagnostics/surface.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/explain.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/main_parse.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/main_parse/option_error.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/address.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/http.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/library.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/log.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/media.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/pictures.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/setup/configuration.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/setup/discovery.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/setup/http_server.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/setup/socket.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/setup/startup.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/signal.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/ssdp.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/stream.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/transfers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/serve/watch.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/commands.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/layout.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/layout/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/manager.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/manager/commands_builder.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/manager/status_reader.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/manager/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/manager/windows.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/notify.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/paths.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/plist.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/plist_parse.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/runner.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/service/unit.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/setup/config_file.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/setup/conversation.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/src/setup/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/cli.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/client_profiles.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/if_range.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/recovery_timeline.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/release_artefacts.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/remux_advertisement.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/serve_recovery.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/service.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/ssdp_replay.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/support/admin.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/support/artwork.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/support/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/support/soap.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-cli/tests/windows_manifest.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/Cargo.toml` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/build.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/builder.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/builder/scan.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/builder/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/container.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/identifier.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/identity.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/connection.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/load.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/permissions.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/recovery.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/rows.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/schema.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/index/store.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/library.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/library/cancellation.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/library/helpers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/media.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/metadata.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/mime.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/playlist.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/roots.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/scanner/encoding.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/scanner/folder.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/scanner/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/scanner/playlist.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/scanner/walk.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/sniff.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/subtitle.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/subtitle/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/tree.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/update_id.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/volumes.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/catalogue/volumes/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/defaults.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/error.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/load.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/paths.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/schedule.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/schema.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/sections.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/validate/admin.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/validate/library.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/config/validate/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/diagnostics/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/diagnostics/text.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/mapping.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/mapping/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/model.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/policy.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/protocol_info.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/serializer.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/uri.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/value.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/didl/vocabulary.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/delivery.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/headers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/path.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/range.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/request.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/resolver.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/response.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/source.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/http/transfer.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/json.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/json/reader.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/lifecycle/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/lifecycle/state.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/lifecycle/timeline.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/artwork/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/artwork/types.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/cache.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/id3/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/id3/picture.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/id3/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/mp4/atom.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/mp4/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/mp4/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/probe.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/probe/containers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/sidecar.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/media/thumbnail.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/change.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/fs_watcher.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/local.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/memory.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/network.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/path.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/path/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/traits.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/platform/unsupported.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/clock.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/inner.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/limits.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/pool.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/pressure.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/priority.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/scheduler/report.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/access.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/containment.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/framing.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/host.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/limits.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/redaction.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/security/redaction/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/constants.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/replay.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/request.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/request/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/ssdp/targets.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/time.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/transcode/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/browse.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/connection_manager.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/content_directory.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/device.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/device_model.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/dispatcher.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/error.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/icon-120.png` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/metadata.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/mime.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/page.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/scpd.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/scpd_connection_manager.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/scpd_content_directory.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/services.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/upnp/soap.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/xml/chars.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/src/xml/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/catalogue_identifiers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/catalogue_index.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/config.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/connection_manager.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/content_directory.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/content_directory_search.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/device_description.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/didl_escaping.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/didl_lite.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/didl_resource.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_dlna_headers.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_framing.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_media.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_negative.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_path_containment.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/http_range.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/media_diagnostics.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/network_recovery.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/path_containment.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/protocol_parity.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/resource_bounds.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/retry_backoff.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/scpd.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/soap_envelope.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/soap_negative.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/ssdp_hardening.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/artwork.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/catalogue.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/didl.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/index.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/media.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/support/volumes.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/symlink_policy.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-core/tests/xml_hardening.rs` | Current repository file; add a focused ownership description when its module changes | F-01 … F-19 |
+| `crates/phairdlna-mac/Cargo.toml` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/AppIcon-v2.icns` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/AppIcon-v2.png` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/AppIcon.icns` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/Info.plist` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/PhairDLNA.entitlements` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/de-DE.strings` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/en-GB.strings` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/en-US.strings` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/es-ES.strings` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/resources/fr-FR.strings` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/app/expert_settings/fields.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/app/expert_settings/fields/diff.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/app/expert_settings/fields/set.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/app/expert_settings/fields/values.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/ipc/client/errors.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/ipc/client/tests.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/ipc/client/token.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/bridge.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/desktop.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/desktop/scan_actions.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/icon.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/main_window/layout/grid.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/main_window/layout/placement.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/panels.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/.DS_Store` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/general/cards.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/preferences_window/general/folders.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/status_item.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/platform/workspace.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/src/text/mod.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/apple_silicon_native.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/application.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/bundle_metadata.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/ipc_client.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/menu.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/no_egress.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/presentation_modes.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/strings.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/universal_binary.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
+| `crates/phairdlna-mac/tests/worker.rs` | Current repository file; add a focused ownership description when its module changes | F-15 |
 ### Planned layout
 
 The remaining paths below are planned and do not yet exist. They show where future work

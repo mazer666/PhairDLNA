@@ -6,9 +6,10 @@ use crate::config::{MediaRoot, SymlinkPolicy};
 use crate::platform::{FileSystem, VolumeId};
 
 use super::super::roots::diagnostic_for;
-use super::super::scanner::{scan, RootSpec, ScanOptions, ScanOutcome};
+use super::super::scanner::{scan_with_cancellation, RootSpec, ScanOptions, ScanOutcome};
 use super::super::volumes::{RootChange, VolumeChange, VolumeRegistry, VolumeReport};
 use super::super::Catalogue;
+use std::sync::atomic::AtomicBool;
 
 /// Scans a root with configured symlink policies and excludes.
 pub fn scan_root(
@@ -17,6 +18,7 @@ pub fn scan_root(
     root: &MediaRoot,
     symlink_policy: SymlinkPolicy,
     nested: Vec<String>,
+    cancellation: &AtomicBool,
 ) -> (VolumeId, PathBuf, ScanOutcome) {
     let path = PathBuf::from(&root.path);
     let volume = volume_of(filesystem, registry, &path);
@@ -33,7 +35,7 @@ pub fn scan_root(
         excludes,
         ..ScanOptions::default()
     };
-    let outcome = scan(&spec, &options, filesystem);
+    let outcome = scan_with_cancellation(&spec, &options, filesystem, cancellation);
     (volume, path, outcome)
 }
 

@@ -41,6 +41,10 @@ pub struct Status {
     pub active_streams: usize,
     /// How many objects the catalogue holds.
     pub catalogue_objects: usize,
+    /// Whether a library scan is currently active.
+    pub scanning: bool,
+    /// Number of catalogue entries visited by the active scan.
+    pub scanned_objects: usize,
     /// The bytes the process occupies, when the platform can say.
     pub resident_bytes: Option<u64>,
     /// The bytes the pictures of the library occupy.
@@ -72,6 +76,8 @@ impl Default for Status {
             source_revision: String::new(),
             active_streams: 0,
             catalogue_objects: 0,
+            scanning: false,
+            scanned_objects: 0,
             resident_bytes: None,
             cache_bytes: 0,
             system_update_id: 0,
@@ -112,6 +118,9 @@ pub trait AdminBackend: Send + Sync + 'static {
 
     /// Scans the library again.
     fn rescan(&self) -> RescanOutcome;
+
+    /// Requests cancellation of the active library scan.
+    fn cancel_rescan(&self) -> bool;
 
     /// Notes that a request was refused, so that the log tells it.
     ///

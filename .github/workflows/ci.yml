@@ -43,22 +43,36 @@ jobs:
           tool_directory="${RUNNER_TEMP}/phairdlna-tools/bin"
           mkdir -p "${tool_directory}"
           echo "${tool_directory}" >> "${GITHUB_PATH}"
-          install_tool() {
-            name="$1"; url="$2"
+          verify_sha256() {
+            file="$1"; expected="$2"
+            printf '%s  %s\n' "$expected" "$file" | sha256sum --check --status
+          }
+          # Prove the integrity gate rejects a bad digest before trusting it.
+          negative_test="${RUNNER_TEMP}/phairdlna-checksum-negative-test"
+          printf 'checksum negative test\n' > "$negative_test"
+          if verify_sha256 "$negative_test" "0000000000000000000000000000000000000000000000000000000000000000"; then
+            echo "checksum verification accepted an incorrect digest" >&2
+            exit 1
+          fi
+          install_deny() {
+            url="$1"; digest="$2"
             tmp="$(mktemp -d)"
             curl --proto '=https' --tlsv1.2 -sSfL "$url" -o "$tmp/tool.tgz"
+            verify_sha256 "$tmp/tool.tgz" "$digest"
             tar xzf "$tmp/tool.tgz" -C "$tmp"
-            binary="$(find "$tmp" -type f -name "$name" | head -n 1)"
-            if [ -z "$binary" ]; then
-              echo "the archive for $name contains no binary named $name" >&2
+            binary="$tmp/cargo-deny-0.20.2-x86_64-unknown-linux-musl/cargo-deny"
+            if [ ! -f "$binary" ]; then
+              echo "the cargo-deny archive is missing its expected binary path" >&2
               exit 1
             fi
-            install -m 0755 "$binary" "${tool_directory}/${name}"
+            install -m 0755 "$binary" "${tool_directory}/cargo-deny"
           }
-          install_tool cargo-deny \
-            "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.20.2/cargo-deny-0.20.2-x86_64-unknown-linux-musl.tar.gz"
-          install_tool cargo-audit \
-            "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz"
+          install_deny \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.20.2/cargo-deny-0.20.2-x86_64-unknown-linux-musl.tar.gz" \
+            "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f"
+          # Build the pinned audit tool from its locked crates.io sources; this
+          # removes the second unverified prebuilt archive from the trust path.
+          cargo install --locked --version 0.23.0 cargo-audit
           cargo-deny --version
           cargo-audit --version
 
@@ -79,22 +93,28 @@ jobs:
         run: ./scripts/check-no-unsafe.sh
 
       - name: QG-04 build
-        run: cargo build --workspace --all-targets
+        run: cargo build --locked --workspace --all-targets
 
       - name: QG-05 unit and integration tests
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
 
       - name: QG-06 integration tests
-        run: cargo test --workspace --test '*'
+        run: cargo test --locked --workspace --test '*'
 
       - name: QG-07 doctests
-        run: cargo test --workspace --doc
+        run: cargo test --locked --workspace --doc
 
       - name: QG-08 licences
         run: cargo deny check licenses
 
+      - name: QG-08 lockfile is unchanged
+        run: git diff --exit-code -- Cargo.lock
+
+      - name: QG-09 cargo-deny advisories
+        run: cargo deny check advisories
+
       - name: QG-09 advisories
-        run: cargo audit
+        run: cargo audit --deny warnings
 
       - name: QG-10 bans and sources
         run: cargo deny check bans sources

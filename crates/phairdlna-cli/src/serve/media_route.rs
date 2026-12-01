@@ -3,7 +3,7 @@
 //! What: the route that delivers a media file.
 //! Why: media delivery touches the disk and must enforce containment, ranges,
 //!       transfer bounds and cancellation; artwork is served by `artwork_route`.
-//! The route also selects the explicit audio-remux response when requested.
+//! The route selects a configured remux only for a supported item and known profile.
 //! Example: `media` answers a request for a byte range of a file of the
 //!       library.
 
@@ -63,16 +63,16 @@ pub(super) async fn media(
     // The transfer takes a place out of the resources of the daemon, so that
     // the scheduler knows that a film is playing (`RES-001`).
     let token = context.resources.stream_started();
-    let wants_remux = headers
-        .get("x-phairdlna-transcode")
-        .and_then(|value| value.to_str().ok())
-        == Some("audio-remux");
+    let user_agent = headers
+        .get(axum::http::header::USER_AGENT)
+        .and_then(|value| value.to_str().ok());
+    let profile_matches = context.profiles.match_client(user_agent).is_some();
     let response = media_answer(
         &answer,
         &context,
         &id,
         is_head,
-        wants_remux,
+        profile_matches,
         ResponseResources {
             permit,
             transfer,
@@ -140,7 +140,7 @@ struct RemuxRequest<'a> {
     id: &'a str,
     path: Option<&'a std::path::Path>,
     is_head: bool,
-    hinted: bool,
+    profile_matches: bool,
     response: Response,
 }
 
@@ -150,7 +150,7 @@ async fn media_answer(
     context: &ServerContext,
     id: &str,
     is_head: bool,
-    wants_remux: bool,
+    profile_matches: bool,
     resources: ResponseResources,
 ) -> Response {
     let response = response_headers(answer);
@@ -163,7 +163,7 @@ async fn media_answer(
             id,
             path: path.as_deref(),
             is_head,
-            hinted: wants_remux,
+            profile_matches,
             response,
         },
         &mut resources,
@@ -194,7 +194,7 @@ fn response_headers(answer: &phairdlna_core::http::response::MediaResponse) -> R
     response
 }
 
-/// Tries the explicitly requested audio remux path.
+/// Tries the server-selected remux path for configured, profiled video.
 async fn remux_response(
     request: RemuxRequest<'_>,
     resources: &mut Option<ResponseResources>,
@@ -205,21 +205,19 @@ async fn remux_response(
         id,
         path,
         is_head,
-        hinted,
+        profile_matches,
         response,
     } = request;
-    if matches!(&answer.body, CoreBody::Slice { .. }) && hinted {
-        return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
-    }
     let remuxable = context
         .library
         .with_catalogue(|catalogue| catalogue.item_of(id))
         .is_some_and(remuxable_item);
-    let selected = hinted
-        && !is_head
-        && remuxable
-        && context.transcode.enabled
-        && matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. });
+    let selected = should_remux(context.transcode.enabled, profile_matches, remuxable);
+    if matches!(&answer.body, CoreBody::Slice { .. }) && selected {
+        return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
+    }
+    let selected =
+        selected && !is_head && matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. });
     if !selected {
         return None;
     }
@@ -259,6 +257,11 @@ fn remuxable_item(item: phairdlna_core::catalogue::ContentItem) -> bool {
         phairdlna_core::catalogue::MediaKind::Movie
             | phairdlna_core::catalogue::MediaKind::VideoBroadcast
     ) && item.metadata.mime_type.as_deref() == Some("video/x-matroska")
+}
+
+/// A client hint cannot bypass any server-side remux condition.
+fn should_remux(enabled: bool, profile_matches: bool, remuxable: bool) -> bool {
+    enabled && profile_matches && remuxable
 }
 
 /// Builds a response body from the core's delivery decision.
@@ -328,7 +331,7 @@ async fn file_body(
 
 #[cfg(test)]
 mod tests {
-    use super::remuxable_item;
+    use super::{remuxable_item, should_remux};
     use phairdlna_core::catalogue::{ContentItem, MediaKind};
 
     #[test]
@@ -336,5 +339,12 @@ mod tests {
         let mut playlist = ContentItem::new("list", "1", "List", MediaKind::Playlist);
         playlist.metadata.mime_type = Some("video/x-matroska".to_owned());
         assert!(!remuxable_item(playlist));
+    }
+
+    #[test]
+    fn a_client_hint_cannot_override_disabled_or_disallowed_policy() {
+        assert!(!should_remux(false, true, true));
+        assert!(!should_remux(true, false, true));
+        assert!(!should_remux(true, true, false));
     }
 }

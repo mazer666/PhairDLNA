@@ -69,6 +69,8 @@ const PATH_STATUS: &str = "/api/status";
 const PATH_DIAGNOSTICS: &str = "/api/diagnostics";
 /// The path of the scan of the library.
 const PATH_RESCAN: &str = "/api/catalogue/rescan";
+/// The path that requests scan cancellation.
+const PATH_RESCAN_CANCEL: &str = "/api/catalogue/rescan/cancel";
 
 /// How long the scan of the library may take, in seconds.
 ///
@@ -151,6 +153,11 @@ impl<T: Transport> AdminClient<T> {
             uptime_seconds: number_of(&document, "uptime_seconds"),
             active_streams: number_of(&document, "active_streams"),
             catalogue_objects: number_of(&document, "catalogue_objects"),
+            scanning: document
+                .get("scanning")
+                .and_then(Json::as_bool)
+                .unwrap_or(false),
+            scanned_objects: number_of(&document, "scanned_objects"),
             roots: roots_of(&document),
             effective_interface: document
                 .get("effective_interface")
@@ -218,6 +225,18 @@ impl<T: Transport> AdminClient<T> {
                 .unwrap_or_default()
                 .to_owned(),
         })
+    }
+
+    /// Requests cancellation of an active scan.
+    pub fn cancel_rescan(&mut self) -> Result<bool, ClientError> {
+        if self.csrf.is_none() {
+            let _ = self.status()?;
+        }
+        let document = self.read(METHOD_POST, PATH_RESCAN_CANCEL)?;
+        Ok(document
+            .get("cancelled")
+            .and_then(Json::as_bool)
+            .unwrap_or(false))
     }
 
     /// Asks the surface and reads its answer.

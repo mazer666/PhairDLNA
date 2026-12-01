@@ -110,7 +110,9 @@ fn subtitle_from_catalogue(
     if !is_subtitle_served(&subtitle.mime_type) {
         return None;
     }
-    let protocol_info = policy.protocol_info(&subtitle.mime_type, None)?;
+    let protocol_info = policy
+        .with_live_remux(false)
+        .protocol_info(&subtitle.mime_type, None)?;
     let mut resource = Resource::new(media_uri(base_url, &subtitle.id), protocol_info);
     resource.size = subtitle.size;
     Some(resource)
@@ -169,9 +171,16 @@ fn resource_from_catalogue(
     if !is_served(mime_type) {
         return None;
     }
-    let protocol_info = policy.protocol_info(mime_type, metadata.dlna_profile.as_deref())?;
+    let live_remux = policy.live_remux()
+        && matches!(item.kind, MediaKind::Movie | MediaKind::VideoBroadcast)
+        && mime_type == crate::didl::LIVE_REMUX_CONTENT_TYPE;
+    let protocol_info = policy
+        .with_live_remux(live_remux)
+        .protocol_info(mime_type, metadata.dlna_profile.as_deref())?;
     let mut resource = Resource::new(media_uri(base_url, &item.id), protocol_info);
-    resource.size = metadata.size;
+    if !live_remux {
+        resource.size = metadata.size;
+    }
     resource.duration = metadata.duration.map(format_duration);
     resource.resolution = metadata
         .resolution

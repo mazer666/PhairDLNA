@@ -27,6 +27,7 @@ use super::bridge;
 use super::status_item::StatusItem;
 use super::workspace;
 
+mod scan_actions;
 mod settings;
 mod windows;
 
@@ -177,6 +178,14 @@ impl Desktop {
             Answer::Scanned(report) => {
                 self.app.take_rescan(&report);
             }
+            Answer::CancelRequested(cancelled) => {
+                let key = if cancelled {
+                    "notice.scan_cancel_requested"
+                } else {
+                    "notice.scan_cancel_idle"
+                };
+                self.app.set_notice(self.app.localized_text(key));
+            }
             Answer::Diagnostics(json) => {
                 self.save_diagnostics(&json);
             }
@@ -187,16 +196,6 @@ impl Desktop {
                     self.app.take_failure(&error);
                 }
             }
-        }
-    }
-
-    /// Asks the worker for what the action needs.
-    ///
-    /// The scan of the library is the work of the worker: the application
-    /// shows that it runs and the worker carries it out.
-    fn ask_worker(&mut self, action: MenuAction) {
-        if action == MenuAction::RescanLibrary {
-            self.worker.ask(Command::Rescan);
         }
     }
 

@@ -22,6 +22,7 @@ impl App {
             MenuAction::OpenAdmin => ActionOutcome::Request(DesktopRequest::ShowMainWindow),
             MenuAction::OpenMediaFolders => self.open_media_folders(),
             MenuAction::RescanLibrary => self.start_rescan(),
+            MenuAction::CancelScan => ActionOutcome::Nothing,
             MenuAction::OpenPreferences => ActionOutcome::Request(DesktopRequest::ShowPreferences),
             MenuAction::AddMediaFolders => {
                 if self.can_add_media_roots() {

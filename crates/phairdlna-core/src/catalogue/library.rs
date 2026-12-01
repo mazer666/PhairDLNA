@@ -33,6 +33,7 @@ use super::{ContentContainer, ContentItem, ContentSource, MediaKind};
 
 pub use super::roots::RootSummary;
 
+mod cancellation;
 mod helpers;
 use helpers::roots_of_volume;
 pub(super) use helpers::{container_from_slice, sort_children};

@@ -11,7 +11,9 @@
 //!       later the watch finds that a drive came back and reads the catalogue
 //!       again.
 
-use std::sync::{Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::sync::{
+    atomic::AtomicBool, Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard,
+};
 
 use phairdlna_core::catalogue::{Catalogue, VolumeRegistry, VolumeReport};
 use phairdlna_core::config::{Config, MediaRoot, SymlinkPolicy};
@@ -163,17 +165,31 @@ impl Library {
     /// replaced only when the new one is ready, and the index is written
     /// before the swap, in one transaction (`FUN-008`).
     pub fn refresh(&self, filesystem: &dyn FileSystem) -> VolumeReport {
+        self.refresh_with_cancellation(filesystem, &AtomicBool::new(false))
+    }
+
+    /// Rebuilds the catalogue and keeps the previous one if cancellation wins.
+    pub(crate) fn refresh_with_cancellation(
+        &self,
+        filesystem: &dyn FileSystem,
+        cancellation: &AtomicBool,
+    ) -> VolumeReport {
         let mut memory = self.write_memory();
-        let roots = memory.roots.clone();
-        let policy = memory.policy;
-        let outcome = Catalogue::build_with(&roots, policy, filesystem, &mut memory.registry);
+        let outcome = Catalogue::build_with_cancellation(
+            &memory.roots.clone(),
+            memory.policy,
+            filesystem,
+            &mut memory.registry,
+            cancellation,
+        );
+        if outcome.cancelled {
+            return outcome.report;
+        }
         let report = outcome.report;
         let mut catalogue = outcome.catalogue;
         self.index.store(&mut catalogue);
         let mut current = self.write_catalogue();
         *current = catalogue;
-        // The finder belongs to the library and not to the scan: the pictures
-        // are looked for again after every read of the catalogue.
         if let Some(finder) = &self.pictures {
             current.with_pictures(finder.clone());
         }

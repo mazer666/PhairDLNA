@@ -198,7 +198,7 @@ async fn control_response(
         "protocol profile selected for control response",
         &[("profile", profile_name)],
     );
-    let policy = context.profiles.protocol_policy_for(user_agent);
+    let policy = protocol_policy(context, user_agent);
     let library = context.library.clone();
     let base_url = context.base_url.clone();
     let request_body = body.to_owned();
@@ -230,6 +230,19 @@ async fn control_response(
         HeaderValue::from_static(XML),
     );
     response
+}
+
+/// Adds the server-selected live-remux representation to Browse metadata.
+fn protocol_policy(
+    context: &ServerContext,
+    user_agent: Option<&str>,
+) -> phairdlna_core::didl::ProtocolPolicy {
+    context
+        .profiles
+        .protocol_policy_for(user_agent)
+        .with_live_remux(
+            context.transcode.enabled && context.profiles.match_client(user_agent).is_some(),
+        )
 }
 
 /// Whether the request carries the service it is sent to.

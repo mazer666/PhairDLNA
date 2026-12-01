@@ -3,6 +3,8 @@
 Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-11-29
 Owner role: Lead / Project Manager
 
+**Current audit reconciliation (2026-12-01, local HEAD `82399aba`).** The generated requirement views now downgrade evidence that is only a harness or source pointer without the required observed performance, soak, accessibility, or physical-client result to `Implemented`. The protocol matrix records the measured coverage limits and does not treat trial-002 as a reference-harness conformance pass. The local `git tag -l` inventory on 2026-12-01 is `v0.1.0-alpha.54` through `v0.1.0-alpha.63` (10 tags); this is distinct from GitHub publication status. `./scripts/check-doc-links.sh` passed with 193 relative links and 499 current source paths after the source map was synchronized. Local CI remains the owner-mandated route; no claim is made here that the self-hosted GitHub workflows ran on this HEAD.
+
 > **Full project audit of 2026-11-30.** A read-only audit of the whole repository at
 > `cda509d` — 4 crates, 406 Rust files, 154 documents, 2 CI workflows — was performed.
 > **No source code was changed.** The audit measured the build, the gate set and the
@@ -80,8 +82,7 @@ Owner role: Lead / Project Manager
 > was unavailable. These checks do not establish GUI, install/recovery or general
 > usability acceptance. The prerelease and all eight assets are published at
 > [GitHub v0.1.0-alpha.58](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.58).
-> Tags `v0.1.0-alpha.54` through `v0.1.0-alpha.58` are the five retained tags;
-> `v0.1.0-alpha.53` was deleted locally and remotely after publication.
+> At that historical snapshot, the release notes described alpha.54 through alpha.58 as retained; see the current local tag inventory at the top of this status document for the 2026-12-01 refs.
 
 > **Alpha 0.1.0-alpha.57 release evidence (2026-11-29).** The owner-directed candidate
 > uses matching workspace, CLI and macOS bundle versions. `./scripts/local-ci.sh` passed

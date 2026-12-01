@@ -78,6 +78,21 @@ impl Server {
         Self::start_with_film(FILM)
     }
 
+    /// Starts a Matroska fixture with the server-selected remux enabled.
+    pub fn start_with_remux() -> Self {
+        let directory = tempfile::tempdir().expect("a temporary directory");
+        let library = directory.path().join("Library");
+        std::fs::create_dir_all(&library).expect("the library is created");
+        std::fs::write(library.join("King Kong.mkv"), FILM).expect("the file is written");
+        let config = write_config_with(
+            directory.path(),
+            &library,
+            "[transcode]\nenabled = true\ncommand = \"/usr/bin/true\"\n",
+        );
+        let config_directory = directory.path().to_path_buf();
+        Self::start_config(&config_directory, Some(directory), library, config)
+    }
+
     /// Starts a daemon whose access-control list names the given clients.
     ///
     /// The daemon answers only the clients of the list; a test uses the list to
@@ -166,6 +181,15 @@ impl Server {
             std::fs::write(library.join(name), bytes).expect("the file is written");
         }
         let config = write_config(directory, &library);
+        Self::start_config(directory, owned, library, config)
+    }
+
+    fn start_config(
+        directory: &Path,
+        owned: Option<tempfile::TempDir>,
+        library: PathBuf,
+        config: PathBuf,
+    ) -> Self {
         let identity = directory.join("identity");
         let mut options = ServeOptions::new(config);
         options.http_port = Some(0);

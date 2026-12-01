@@ -64,6 +64,7 @@ pub fn router(state: Arc<AdminState>) -> Router {
     let router = Router::new()
         .route("/api/status", get(status))
         .route("/api/catalogue/rescan", post(rescan))
+        .route("/api/catalogue/rescan/cancel", post(cancel_rescan))
         .route("/api/diagnostics", get(diagnostics))
         .route("/api/config/explain", get(config_explain))
         .fallback(not_found)
@@ -117,6 +118,15 @@ async fn status(State(state): State<Arc<AdminState>>) -> Response {
 async fn rescan(State(state): State<Arc<AdminState>>) -> Response {
     let outcome = state.backend.rescan();
     json_response(json_of_rescan(&outcome), &state.guard)
+}
+
+/// Requests cancellation of an active library scan.
+async fn cancel_rescan(State(state): State<Arc<AdminState>>) -> Response {
+    let cancelled = state.backend.cancel_rescan();
+    json_response(
+        Json::map(vec![("cancelled".to_owned(), Json::flag(cancelled))]),
+        &state.guard,
+    )
 }
 
 /// Answers what the server has to say about itself.

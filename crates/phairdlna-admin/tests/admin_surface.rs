@@ -61,6 +61,8 @@ impl AdminBackend for Fake {
             source_revision: "abcdef123456".to_owned(),
             active_streams: 1,
             catalogue_objects: 7,
+            scanning: true,
+            scanned_objects: 4,
             resident_bytes: Some(4096),
             cache_bytes: 128,
             system_update_id: 3,
@@ -114,6 +116,10 @@ impl AdminBackend for Fake {
             listener_state: Some("open".to_owned()),
             last_recovery_event: Some("rebound listeners on en0".to_owned()),
         }
+    }
+
+    fn cancel_rescan(&self) -> bool {
+        true
     }
 
     /// Reads the library again.

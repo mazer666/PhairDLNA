@@ -1,7 +1,7 @@
 # Continuous integration policy — PhairDLNA
 
-Status: **In Review (v1.1 proposed, 2026-11-19)** · Owner role: Lead / QA
-Version/date: 1.1 / 2026-11-19
+Status: **Advisory current policy (owner rule applied, 2026-12-01); approved v1.0 snapshot remains binding** · Owner role: Lead / QA
+Version/date: 1.2 / 2026-12-01
 Purpose: Set the permitted triggers, runners and gate coverage for repository CI.
 Supersedes the approved v1.0 snapshot in `../99-archive/2026-11-19-ci-policy-v1.0/`.
 
@@ -44,6 +44,8 @@ the workflow put together. The versions are the ones recorded in
 `../04-security/DEPENDENCY-LICENSE-REVIEW.md`. What they cover today is limited by what exists: the gates
 that depend on the implementation cannot run, and the workflows that call them say
 so explicitly rather than pretending.
+
+**Owner constraint — local compute only.** Every GitHub Actions job must use a `self-hosted` runner; GitHub-hosted runner labels such as `ubuntu-latest`, `macos-latest` and `windows-latest` are prohibited. The preferred validation path is `./scripts/local-ci.sh`, with the repository's pre-push hook; no push is permitted to trigger hosted CI. This reflects the repository-wide owner rule and applies to every workflow, including matrix jobs.
 
 The scripts the workflows call are `scripts/check-file-size.sh` (QG-13),
 `scripts/check-doc-links.sh` (QG-11), `scripts/check-no-unsafe.sh` (QG-03) and
@@ -117,6 +119,8 @@ state of each is in `../05-quality/QUALITY-GATES.md`.
 
 ## 6. Reporting a CI result
 
+This document is advisory pending approval of a replacement CI policy; the archived v1.0 policy remains the approved baseline. The owner-mandated local/self-hosted runner restriction above is binding for current workflow edits.
+
 | Label | Meaning |
 | --- | --- |
 | `PASS` | The workflow ran and every step succeeded |
@@ -139,6 +143,8 @@ that "CI is green", the run list and the runner list must both be checked.
 Until then, manual only — without exception.
 
 ## Revision history
+
+| 1.2 / 2026-12-01 | Records the owner-mandated local/self-hosted-only runner rule and labels this proposed policy advisory pending approval. |
 
 | Version/date | Change |
 | --- | --- |

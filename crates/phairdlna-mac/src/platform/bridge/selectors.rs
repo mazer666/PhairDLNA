@@ -14,7 +14,7 @@ pub(super) fn selector_of(action: MenuAction) -> Sel {
     match action {
         MenuAction::OpenAdmin => sel!(phairOpenAdmin:),
         MenuAction::OpenMediaFolders => sel!(phairOpenFolders:),
-        MenuAction::RescanLibrary => sel!(phairRescan:),
+        MenuAction::RescanLibrary | MenuAction::CancelScan => sel!(phairRescan:),
         MenuAction::OpenPreferences => sel!(phairPreferences:),
         MenuAction::AddMediaFolders => sel!(phairAddFolders:),
         MenuAction::StartServer => sel!(phairStartServer:),

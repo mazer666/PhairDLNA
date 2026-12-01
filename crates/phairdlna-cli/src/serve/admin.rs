@@ -1,17 +1,8 @@
 //! The administration surface of the daemon.
 //!
-//! What: the part of the daemon that answers the questions of the
-//!       administration surface — the state of the server, the diagnostics and
-//!       the scan of the library.
-//! Why: the surface is a crate of its own, and it knows the server only
-//!       through a trait. The daemon fills that trait in here, with the
-//!       library, the transfers and the log it has (`ADR-0012`).
-//! Example: the surface asks for the status, and the daemon answers how many
-//!          streams are running and what the roots of the library look like.
-//!
-//! **What the surface never gets.** The surface never gets the path of a file
-//! of the user: the roots are shown with their pseudonyms, and the records of
-//! the log carry the pseudonyms the log has already given them (`SEC-094`).
+//! It connects the API trait to daemon-owned library and state. For example,
+//! a status request returns roots under pseudonyms and the current scan state;
+//! filesystem paths never leave the redacted status view (`ADR-0012`, `SEC-094`).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -38,28 +29,19 @@ const DIAGNOSTIC_RECORDS: usize = 50;
 
 /// The daemon, seen by the administration surface.
 pub struct DaemonAdmin {
-    /// The friendly name advertised in the UPnP description.
     device_name: String,
-    /// The network address advertised to media clients, absent in local-only mode.
     device_address: Option<String>,
-    /// Whether the SSDP listener and its task are running.
     discovery_available: Arc<AtomicBool>,
-    /// The operational lifecycle controller.
     lifecycle: LifecycleController,
-    /// The scheduler resources of the daemon.
     resources: Resources,
-    /// The library of the daemon.
     library: Library,
-    /// The transfers that are running.
     transfers: Transfers,
-    /// The pictures the daemon keeps.
     pictures: Pictures,
-    /// Where the daemon writes what it has to say.
     logger: Logger,
-    /// The pseudonyms that replace the private values.
     redactor: Arc<Redactor>,
-    /// When the daemon started.
     started: Instant,
+    scanning: AtomicBool,
+    cancel_scan: Arc<AtomicBool>,
 }
 
 /// Inputs for starting the optional local administration API.
@@ -91,8 +73,7 @@ pub struct AdminStartup<'a> {
 }
 
 impl DaemonAdmin {
-    /// Builds the view of the daemon for the surface.
-    /// The roots of the library, as the surface shows them.
+    /// Roots of the library, with private paths redacted.
     fn roots(&self) -> Vec<RootState> {
         self.library.with_catalogue(|catalogue| {
             catalogue
@@ -108,13 +89,11 @@ impl DaemonAdmin {
         })
     }
 
-    /// The number of objects the catalogue holds.
     fn objects(&self) -> usize {
         self.library
             .with_catalogue(|catalogue| catalogue.object_count())
     }
 
-    /// The identifier that changes when the catalogue changes.
     fn update_id(&self) -> u32 {
         self.library
             .with_catalogue(|catalogue| catalogue.system_update_id())
@@ -136,6 +115,8 @@ impl AdminBackend for DaemonAdmin {
             source_revision: phairdlna_core::SOURCE_REVISION.to_owned(),
             active_streams: self.transfers.count(),
             catalogue_objects: self.objects(),
+            scanning: self.scanning.load(Ordering::Acquire),
+            scanned_objects: 0,
             resident_bytes: LocalProcessMemory.resident_bytes(),
             cache_bytes: self.pictures.cache().size(),
             system_update_id: self.update_id(),
@@ -189,10 +170,24 @@ impl AdminBackend for DaemonAdmin {
         }
     }
 
-    /// Reads the library again.
     fn rescan(&self) -> RescanOutcome {
+        if self
+            .scanning
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
+        {
+            return RescanOutcome {
+                rescanned: false,
+                objects: self.objects(),
+                duration_seconds: 0,
+                message: "a scan is already running".to_owned(),
+            };
+        }
+        self.cancel_scan.store(false, Ordering::Release);
         let started = Instant::now();
-        self.library.refresh(&LocalFileSystem);
+        self.library
+            .refresh_with_cancellation(&LocalFileSystem, &self.cancel_scan);
+        self.scanning.store(false, Ordering::Release);
         let objects = self.objects();
         let duration = started.elapsed().as_secs();
         self.logger.info(
@@ -200,11 +195,19 @@ impl AdminBackend for DaemonAdmin {
             &[("objects", &objects.to_string())],
         );
         RescanOutcome {
-            rescanned: true,
+            rescanned: !self.cancel_scan.load(Ordering::Acquire),
             objects,
             duration_seconds: duration,
             message: format!("the library holds {objects} objects"),
         }
+    }
+
+    fn cancel_rescan(&self) -> bool {
+        if !self.scanning.load(Ordering::Acquire) {
+            return false;
+        }
+        self.cancel_scan.store(true, Ordering::Release);
+        true
     }
 
     /// Notes that a request of the surface was refused.
@@ -217,12 +220,10 @@ impl AdminBackend for DaemonAdmin {
 }
 
 impl DaemonAdmin {
-    /// The effective interface if an address is advertised.
     fn effective_interface(&self) -> Option<String> {
         self.device_address.as_ref().map(|_| "default".to_owned())
     }
 
-    /// The transfers that are running, as the surface shows them.
     fn transfers_of_the_clients(&self) -> Vec<TransferInfo> {
         self.transfers
             .list()
@@ -278,6 +279,8 @@ pub async fn start(startup: AdminStartup<'_>) -> Result<Option<AdminServer>, Str
         logger: logger.clone(),
         redactor,
         started: Instant::now(),
+        scanning: AtomicBool::new(false),
+        cancel_scan: Arc::new(AtomicBool::new(false)),
     });
     let server = AdminServer::start(options, backend)
         .await

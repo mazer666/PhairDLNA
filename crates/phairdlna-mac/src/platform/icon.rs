@@ -42,6 +42,7 @@ fn action_symbol_of(action: &MenuAction) -> &'static str {
         MenuAction::OpenAdmin => "macwindow",
         MenuAction::OpenMediaFolders => "folder",
         MenuAction::RescanLibrary => "arrow.clockwise",
+        MenuAction::CancelScan => "xmark",
         MenuAction::OpenPreferences => "gearshape",
         MenuAction::AddMediaFolders => "folder.badge.plus",
         MenuAction::StartServer => "play.fill",

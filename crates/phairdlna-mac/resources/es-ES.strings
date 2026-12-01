@@ -45,6 +45,9 @@ menu.accessibility.refused = La aplicación no puede acceder al servidor
 
 # The messages after a scan of the library.
 notice.rescan_done = Biblioteca actualizada — {objects} elementos encontrados
+notice.scan_cancelled = El análisis se canceló.
+notice.scan_cancel_idle = No hay ningún análisis en curso.
+notice.scan_cancel_requested = Se solicitó cancelar el análisis.
 prefs.title = Preferencias de PhairDLNA
 prefs.tab_general = General
 prefs.tab_expert = Configuración de experto
@@ -258,6 +261,7 @@ dialog.remove_folder.message = ¿Realmente deseas eliminar esta carpeta de la bi
 dialog.remove_folder.confirm = Eliminar carpeta
 dialog.remove_folder.cancel = Cancelar
 overview.rescan = Releer biblioteca
+overview.cancel_scan = Cancelar análisis
 overview.folder_item = {name}  —  {path}
 notice.folders_updated = Carpetas multimedia actualizadas
 panel.select_folders = Seleccionar carpetas multimedia

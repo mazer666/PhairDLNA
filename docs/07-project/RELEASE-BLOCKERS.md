@@ -1,6 +1,8 @@
 # Release blockers — current evidence checklist
 
-Status: **NOT RELEASE-READY** · Reconciled 2026-11-29 · Original approved baseline retained in Git history.
+**Reconciled 2026-12-01 for workspace `0.1.0-alpha.63` and local tags `v0.1.0-alpha.54`–`v0.1.0-alpha.63`.** Tag inventory was read from `git tag -l`; publication status is separate. Older alpha.58 notes below are historical evidence, not the current workspace version.
+
+Status: **NOT RELEASE-READY** · Reconciled 2026-12-01 · Original approved baseline retained in Git history.
 
 **Historical publication:** the owner-published prerelease entry `v0.1.0-alpha.1` was
 created from `66e94c9`; its notes describe the earlier Web Admin workflow. Its Git tag
@@ -10,7 +12,7 @@ acceptance items below. After Developer ID credentials became available, the Git
 assets were replaced with notarized builds; the alpha's other technical acceptance gates
 remain open. This is not evidence that all release gates passed.
 
-This document distinguishes completed groundwork from remaining release acceptance.
+This document distinguishes completed groundwork from remaining release acceptance. Historical alpha.58 publication notes below do not describe the current workspace version alpha.63.
 A checked task means the named evidence exists; it does **not** imply that all
 release gates are cleared. See [project status](STATUS.md) and
 [quality gates](../05-quality/QUALITY-GATES.md).
@@ -52,7 +54,7 @@ release gates are cleared. See [project status](STATUS.md) and
       licence, advisory, ban, source, documentation-reference and requirement-view gates
       have produced no evidence for `alpha.58` … `alpha.61`.
 - [ ] **Reconcile the evidence records with the repository.** The requirement index marks
-      311 of 351 requirements `Verified` although the declared verification method was
+      the prior generated view marked 311 of 351 requirements `Verified` although the declared verification method was
       never run for many of them; the device-trial record claims a conformance result
       that no test can produce; and four of six trial rows date the trial before the
       commit it was run against. Until the status is derived from the evidence rather

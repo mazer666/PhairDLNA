@@ -5,6 +5,33 @@ All notable changes to PhairDLNA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.64] - 2026-12-01
+
+Owner-directed alpha publication completing the remaining technical, security,
+supply-chain, and documentation audit findings:
+
+### Changed & Improved
+
+- **Server-Selected Transcoding & DIDL/HTTP Consistency (#26, #27):**
+  Removed the untrusted client header as the remux trigger; live audio remuxing now requires
+  server configuration, a matching client profile, and an eligible Matroska video item.
+  DIDL `res@protocolInfo`, omitted `size`, and live-stream DLNA flags now match the actual
+  HTTP remux response (`remux_advertisement.rs`).
+- **Live Scan Progress & Cooperative Cancellation (#40):**
+  Added cooperative `AtomicBool` scan cancellation in `phairdlna-core/src/catalogue/`,
+  live `scanning` / `scanned_objects` reporting and `POST /api/catalogue/rescan/cancel` in
+  `phairdlna-admin` / `phairdlna-cli`, and Cancel Scan UI + busy-worker feedback in
+  `phairdlna-mac`.
+- **Supply Chain, MSRV & Workflow Integrity (#18, #37, #41, #43):**
+  Enforced `RUSTUP_TOOLCHAIN` verification and `--locked` builds in `ci-matrix.yml`,
+  activated strict `advisories` and unused-license checks in `deny.toml`, pinned SHA-256
+  digests for workflow helper downloads (with `runs-on: self-hosted`), and marked older
+  alpha GitHub releases as prereleases.
+- **Documentation & Traceability Reconciliation (#16, #19, #31, #32, #42, #45, #46):**
+  Synchronized `WHERE_TO_CHANGE.md`, `SECURITY-MODEL.md`, `INTEROPERABILITY-MATRIX.md`,
+  `DEPENDENCY-LICENSE-REVIEW.md`, `RELEASE-POLICY.md`, and `generate_requirement_views.py`
+  with verified symbol checks.
+
 ## [0.1.0-alpha.63] - 2026-12-01
 
 Owner-directed alpha hotfix correcting macOS window geometry and status notice clearing:

@@ -31,6 +31,8 @@ pub enum Command {
     Refresh,
     /// Read the library again.
     Rescan,
+    /// Ask the server to cancel its active library scan.
+    CancelRescan,
     /// Fetch the full diagnostics JSON report.
     ExportDiagnostics,
 }
@@ -42,6 +44,8 @@ pub enum Answer {
     State(Box<ServerSnapshot>),
     /// What the scan of the library found.
     Scanned(RescanReport),
+    /// Whether the server accepted the cancellation request.
+    CancelRequested(bool),
     /// The raw diagnostics JSON report.
     Diagnostics(String),
     /// The surface could not be reached.
@@ -164,6 +168,10 @@ fn answer_of<T: Transport>(client: &mut AdminClient<T>, command: Command) -> Ans
             Ok(report) => Answer::Scanned(report),
             Err(error) => Answer::Failed(error),
         },
+        Command::CancelRescan => match client.cancel_rescan() {
+            Ok(cancelled) => Answer::CancelRequested(cancelled),
+            Err(error) => Answer::Failed(error),
+        },
         Command::ExportDiagnostics => match client.raw_diagnostics() {
             Ok(json) => Answer::Diagnostics(json),
             Err(error) => Answer::Failed(error),
@@ -174,7 +182,11 @@ fn answer_of<T: Transport>(client: &mut AdminClient<T>, command: Command) -> Ans
 /// The state of the server, out of the answer of the surface.
 fn state_of<T: Transport>(status: &StatusSnapshot, client: &mut AdminClient<T>) -> ServerSnapshot {
     let mut snapshot = ServerSnapshot {
-        state: lifecycle_state(status.lifecycle_state.as_deref()),
+        state: if status.scanning {
+            ServerState::Scanning
+        } else {
+            lifecycle_state(status.lifecycle_state.as_deref())
+        },
         device_name: status.device_name.clone(),
         device_address: status.device_address.clone(),
         discovery_available: status.discovery_available,
@@ -186,6 +198,11 @@ fn state_of<T: Transport>(status: &StatusSnapshot, client: &mut AdminClient<T>) 
         effective_address: status.effective_address.clone(),
         listener_state: status.listener_state.clone(),
         last_recovery_event: status.last_recovery_event.clone(),
+        scan_progress: status.scanning.then(|| crate::model::ScanProgressInfo {
+            current_folder: None,
+            processed_items: (status.scanned_objects > 0).then_some(status.scanned_objects),
+            phase: Some("scanning".to_owned()),
+        }),
         ..ServerSnapshot::default()
     };
     if let Ok(diagnostics) = client.diagnostics() {

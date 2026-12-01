@@ -12,8 +12,8 @@
 
 use crate::catalogue::mime::HTTP_GET;
 use crate::didl::protocol_info::{
-    DlnaFlags, ProtocolInfo, DLNA_CONVERSION, DLNA_CONVERSION_NONE, DLNA_FLAGS, DLNA_OPERATION,
-    DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE,
+    DlnaFlags, ProtocolInfo, DLNA_CONVERSION, DLNA_CONVERSION_NONE, DLNA_CONVERSION_TRANSCODED,
+    DLNA_FLAGS, DLNA_OPERATION, DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE,
 };
 
 /// The signalling mode of the fourth field.
@@ -32,6 +32,7 @@ pub struct ProtocolPolicy {
     byte_range_seek: bool,
     flags: DlnaFlags,
     subtitles: bool,
+    live_remux: bool,
 }
 
 impl ProtocolPolicy {
@@ -42,6 +43,7 @@ impl ProtocolPolicy {
             byte_range_seek: false,
             flags: DlnaFlags::NONE,
             subtitles: true,
+            live_remux: false,
         }
     }
 
@@ -55,6 +57,7 @@ impl ProtocolPolicy {
             byte_range_seek,
             flags,
             subtitles: true,
+            live_remux: false,
         }
     }
 
@@ -75,6 +78,17 @@ impl ProtocolPolicy {
     /// Whether the server offers a subtitle as an additional resource.
     pub fn subtitles(&self) -> bool {
         self.subtitles
+    }
+
+    /// Marks eligible Matroska video as a non-seekable live remux.
+    pub fn with_live_remux(mut self, enabled: bool) -> Self {
+        self.live_remux = enabled;
+        self
+    }
+
+    /// Whether eligible Matroska video is advertised as a live remux.
+    pub fn live_remux(&self) -> bool {
+        self.live_remux
     }
 
     /// The mode of the policy.
@@ -112,10 +126,15 @@ impl ProtocolPolicy {
                 tokens.push(format!("{DLNA_PROFILE}={profile}"));
             }
         }
-        if self.byte_range_seek {
+        if self.live_remux {
+            tokens.push(format!("{DLNA_OPERATION}=00"));
+            tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_TRANSCODED}"));
+        } else if self.byte_range_seek {
             tokens.push(format!("{DLNA_OPERATION}={DLNA_OPERATION_BYTE_RANGE_SEEK}"));
+            tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_NONE}"));
+        } else {
+            tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_NONE}"));
         }
-        tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_NONE}"));
         tokens.push(format!("{DLNA_FLAGS}={}", self.flags.as_text()));
         tokens.join(";")
     }

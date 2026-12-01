@@ -177,6 +177,20 @@ fn a_scan_that_the_worker_cannot_take_ends_at_once() {
     );
 }
 
+/// A live scan is shown as activity even before the first item is counted.
+#[test]
+fn scan_progress_is_visible_without_an_item_count() {
+    let strings = texts();
+    let snapshot = ServerSnapshot {
+        state: ServerState::Scanning,
+        ..ServerSnapshot::default()
+    };
+
+    let content = phairdlna_mac::overview::overview_content(&strings, &snapshot);
+
+    assert!(content.activity.to_lowercase().contains("library"));
+}
+
 /// The scan of the library leaves a message that says what it found.
 #[test]
 fn a_scan_leaves_a_message() {

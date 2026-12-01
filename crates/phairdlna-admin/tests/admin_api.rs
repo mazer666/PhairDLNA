@@ -44,6 +44,10 @@ impl AdminBackend for EmptyFake {
         }
     }
 
+    fn cancel_rescan(&self) -> bool {
+        false
+    }
+
     fn diagnostics(&self) -> Diagnostics {
         Diagnostics::default()
     }

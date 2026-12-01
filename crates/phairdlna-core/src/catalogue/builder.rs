@@ -25,6 +25,7 @@
 use crate::config::{MediaRoot, SymlinkPolicy};
 use crate::platform::{FileId, FileSystem};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::identifier::object_id;
 use super::library::{Catalogue, CONTENT_DIRECTORY_OBJECT_ID};
@@ -36,6 +37,8 @@ use super::volumes::{VolumeRegistry, VolumeReport};
 use super::ContentItem;
 
 mod scan;
+#[cfg(test)]
+mod tests;
 
 /// A catalogue and what happened to the volumes of the roots while it was built.
 #[derive(Debug, Clone)]
@@ -44,6 +47,8 @@ pub struct BuildOutcome {
     pub catalogue: Catalogue,
     /// What happened to the volumes of the roots.
     pub report: VolumeReport,
+    /// Whether the caller requested cancellation before the build completed.
+    pub cancelled: bool,
 }
 
 /// Scans the roots and builds the catalogue.
@@ -72,6 +77,23 @@ pub fn build_with(
     filesystem: &dyn FileSystem,
     registry: &mut VolumeRegistry,
 ) -> BuildOutcome {
+    build_with_cancellation(
+        roots,
+        symlink_policy,
+        filesystem,
+        registry,
+        &AtomicBool::new(false),
+    )
+}
+
+/// Builds the catalogue while cooperatively observing a cancellation flag.
+pub fn build_with_cancellation(
+    roots: &[MediaRoot],
+    symlink_policy: SymlinkPolicy,
+    filesystem: &dyn FileSystem,
+    registry: &mut VolumeRegistry,
+    cancellation: &AtomicBool,
+) -> BuildOutcome {
     let mut builder = Builder {
         catalogue: Catalogue::default(),
         filesystem,
@@ -79,6 +101,7 @@ pub fn build_with(
         report: VolumeReport::default(),
         seen_files: HashMap::new(),
         seen_keys: HashMap::new(),
+        cancellation,
     };
     builder.add_roots(roots, symlink_policy);
     builder.finish()
@@ -102,6 +125,7 @@ struct Builder<'a> {
     /// The key is scoped by the volume, so the same file reached through two
     /// roots of one volume has one key (`FUN-020`).
     seen_keys: HashMap<String, String>,
+    cancellation: &'a AtomicBool,
 }
 
 impl Builder<'_> {
@@ -109,6 +133,9 @@ impl Builder<'_> {
     fn add_roots(&mut self, roots: &[MediaRoot], symlink_policy: SymlinkPolicy) {
         let mut root_items = Vec::new();
         for (index, root) in roots.iter().enumerate() {
+            if self.cancellation.load(Ordering::Acquire) {
+                break;
+            }
             root_items.push(self.add_root(root, index, symlink_policy, roots));
         }
         add_standard_containers(&mut self.catalogue, root_items);
@@ -126,8 +153,14 @@ impl Builder<'_> {
         let root_key = root.name.clone();
         let policy = root.symlink_policy.unwrap_or(symlink_policy);
         let excludes = excluded_roots(roots, index);
-        let (volume, path, outcome) =
-            scan::scan_root(self.filesystem, self.registry, root, policy, excludes);
+        let (volume, path, outcome) = scan::scan_root(
+            self.filesystem,
+            self.registry,
+            root,
+            policy,
+            excludes,
+            self.cancellation,
+        );
         let fingerprint = self.filesystem.volume_fingerprint(&path).ok();
         let change = self.registry.observe(
             &root.name,
@@ -219,6 +252,7 @@ impl Builder<'_> {
         BuildOutcome {
             catalogue: self.catalogue,
             report: self.report,
+            cancelled: self.cancellation.load(Ordering::Acquire),
         }
     }
 

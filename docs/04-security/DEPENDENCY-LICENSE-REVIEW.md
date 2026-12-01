@@ -36,7 +36,13 @@ Method: crates.io API (`https://crates.io/api/v1/crates/<name>`), retrieved 2026
 
 ## 2. Candidate and direct-dependency review
 
-The metadata below was researched on 2026-11-14. A candidate verdict is not evidence
+The metadata below was researched on 2026-11-14.
+
+### CI tool artifact integrity pins (2026-12-01)
+
+The manually dispatched self-hosted Linux workflow verifies the downloaded `cargo-deny` 0.20.2 archive before extraction. Its pinned SHA-256 is `9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f`. The workflow also runs a negative check using an all-zero digest and aborts if the incorrect digest is accepted. `cargo-audit` 0.23.0 is installed from locked crates.io sources (`cargo install --locked --version 0.23.0 cargo-audit`); no prebuilt archive digest is used for it. The exact action pins and runner labels are defined in `.github/workflows/ci.yml`.
+
+ A candidate verdict is not evidence
 that a crate is used. Direct and transitive membership is determined by the committed
 `Cargo.lock`; its current membership was checked on 2026-11-19. Rows marked **not
 adopted** are proposals only and are not part of the product's dependency graph.

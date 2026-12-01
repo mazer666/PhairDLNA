@@ -45,6 +45,9 @@ menu.accessibility.refused = Die App kann nicht auf den Server zugreifen
 
 # The messages after a scan of the library.
 notice.rescan_done = Medienbibliothek aktualisiert — {objects} Einträge gefunden
+notice.scan_cancelled = Der Scan wurde abgebrochen.
+notice.scan_cancel_idle = Es läuft gerade kein Scan.
+notice.scan_cancel_requested = Der Abbruch des Scans wurde angefordert.
 prefs.title = PhairDLNA Einstellungen
 prefs.tab_general = Allgemein
 prefs.tab_expert = Experten-Konfiguration
@@ -258,6 +261,7 @@ dialog.remove_folder.message = Möchtest du diesen Ordner wirklich aus der Freig
 dialog.remove_folder.confirm = Ordner entfernen
 dialog.remove_folder.cancel = Abbrechen
 overview.rescan = Neu einlesen
+overview.cancel_scan = Scan abbrechen
 overview.folder_item = {name}  —  {path}
 notice.folders_updated = Medienordner aktualisiert
 panel.select_folders = Medienordner auswählen

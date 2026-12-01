@@ -39,7 +39,7 @@ pub use model::{Container, DidlDocument, Item, ObjectClass, Resource};
 pub use policy::{ProtocolMode, ProtocolPolicy};
 pub use protocol_info::{
     DlnaFlags, ProtocolInfo, DLNA_CONVERSION, DLNA_CONVERSION_NONE, DLNA_FLAGS, DLNA_OPERATION,
-    DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE,
+    DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE, LIVE_REMUX_CONTENT_TYPE,
 };
 pub use serializer::{render, render_for_soap_result};
 pub use uri::{artwork_uri, media_uri, ARTWORK_PATH, MEDIA_PATH};

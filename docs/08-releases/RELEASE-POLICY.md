@@ -1,7 +1,7 @@
 # Release policy — PhairDLNA
 
-Status: **Approved v1.0 baseline; current release notes v1.3 (2026-11-29)** · Owner role: Lead / Release Manager
-Version/date: 1.3 / 2026-11-29
+Status: **Approved v1.0 baseline; current release notes v1.4 (2026-12-01)** · Owner role: Lead / Release Manager
+Version/date: 1.4 / 2026-12-01
 Blockers: `../07-project/RELEASE-BLOCKERS.md` · Gates: `../05-quality/QUALITY-GATES.md`
 
 ---
@@ -32,14 +32,16 @@ and must never carry a version tag.
 the owner-published prerelease
 [v0.1.0-alpha.1](https://github.com/mazer666/PhairDLNA/releases/tag/v0.1.0-alpha.1),
 which was created from commit `66e94c9`. Its notes describe the earlier Web Admin workflow.
-The old Git tag ref was removed on 2026-11-29. Before the alpha.60 publication,
-`v0.1.0-alpha.55` through `v0.1.0-alpha.59` were retained.
-`v0.1.0-alpha.56` through `v0.1.0-alpha.63` remain.
-The owner directed publication of `v0.1.0-alpha.63` on 2026-11-30, accepting the overhauled
-expert settings layout with AppKit dropdowns and atomic configuration saves during active operation.
-a non-notarized macOS alpha despite the open evidence checklist. After credentials became
-available, the GitHub app assets were replaced with notarized builds. The open technical
-acceptance checklist remains; notarization does not close those other release criteria.
+The old Git tag ref was removed on 2026-11-29. **Current local tag inventory (observed with `git tag -l`, 2026-12-01):**
+`v0.1.0-alpha.54`, `.55`, `.56`, `.57`, `.58`, `.59`, `.60`, `.61`, `.62` and `.63`.
+This inventory describes local Git refs observed on that date; it is not a claim that every
+tag has a corresponding published release or complete changelog. The owner directed
+publication of `v0.1.0-alpha.64` on 2026-11-30, accepting the overhauled expert settings
+layout with AppKit dropdowns and atomic configuration saves during active operation. The
+initial alpha.63 build was non-notarized despite the open evidence checklist. After
+credentials became available, the GitHub app assets were replaced with notarized builds.
+The open technical acceptance checklist remains; notarization does not close those other
+release criteria.
 
 Under **DEC-083**, macOS releases use Developer ID signing and notarization. As of
 2026-11-29, the Mac has a valid Developer ID Application identity and the `PhairDLNA`
@@ -133,3 +135,4 @@ requirement, not a hope.
 | 1.1 / 2026-11-29 | Records the removed historical tag ref, publication authorization, DEC-083 signing direction and current credential limitation. |
 | 1.2 / 2026-11-29 | Records alpha.58 publication and the five-tag retention window. |
 | 1.3 / 2026-11-29 | Records the accepted notarization and replacement of alpha.58 macOS release assets. |
+| 1.4 / 2026-12-01 | Replaces conflicting retained-tag windows with the observed local `git tag -l` inventory dated 2026-12-01 and repairs the alpha.63 release-history sentence. |

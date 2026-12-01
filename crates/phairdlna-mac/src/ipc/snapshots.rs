@@ -41,6 +41,10 @@ pub struct StatusSnapshot {
     pub active_streams: u64,
     /// How many objects the catalogue holds.
     pub catalogue_objects: u64,
+    /// Whether a scan is active.
+    pub scanning: bool,
+    /// Number of objects visited by the active scan.
+    pub scanned_objects: u64,
     /// The roots of the library.
     pub roots: Vec<RootSnapshot>,
     /// The effective interface (LIFE-009).

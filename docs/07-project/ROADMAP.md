@@ -106,7 +106,7 @@ registered or that those platform runs passed. M0.5 and M0.6 remain open.
 - A real client discovers the server and browses a folder (device test recorded in the
   interoperability matrix — **not** a claim).
 - A file plays from beginning to end, and a seek lands at the right position.
-- Every conformance check `PC-01` … `PC-26` is green.
+- Every required conformance check is green; current measured coverage and planned rows are listed in `../05-quality/INTEROPERABILITY-MATRIX.md` § 2. No blanket PC-01 … PC-26 pass is claimed.
 - The threat-model negative tests exist for M1.10.
 - Idle memory and warm start are measured against `PERF-001` and `PERF-002` on the
   reference hardware.

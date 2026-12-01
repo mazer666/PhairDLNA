@@ -45,6 +45,9 @@ menu.accessibility.refused = L’application ne peut pas accéder au serveur
 
 # The messages after a scan of the library.
 notice.rescan_done = Bibliothèque mise à jour — {objects} éléments trouvés
+notice.scan_cancelled = L’analyse a été annulée.
+notice.scan_cancel_idle = Aucune analyse n’est en cours.
+notice.scan_cancel_requested = L’annulation de l’analyse a été demandée.
 prefs.title = Préférences PhairDLNA
 prefs.tab_general = Général
 prefs.tab_expert = Configuration expert
@@ -258,6 +261,7 @@ dialog.remove_folder.message = Voulez-vous vraiment retirer ce dossier de la bib
 dialog.remove_folder.confirm = Supprimer le dossier
 dialog.remove_folder.cancel = Annuler
 overview.rescan = Réanalyser la bibliothèque
+overview.cancel_scan = Annuler l’analyse
 overview.folder_item = {name}  —  {path}
 notice.folders_updated = Dossiers multimédias mis à jour
 panel.select_folders = Sélectionner des dossiers multimédias

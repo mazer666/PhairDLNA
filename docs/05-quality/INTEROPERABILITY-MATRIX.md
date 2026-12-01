@@ -1,7 +1,7 @@
 # Interoperability matrix — PhairDLNA
 
-Status: **Approved v1.0 baseline; current evidence reconciled (2026-11-29)** · Owner role: DLNA / UPnP Interoperability Specialist
-Version/date: 1.1 / 2026-11-29
+Status: **Approved v1.0 baseline; audit evidence corrected (2026-12-01)** · Owner role: DLNA / UPnP Interoperability Specialist
+Version/date: 1.2 / 2026-12-01
 Requirements: `INT-100` … `INT-104`, `INT-001` … `INT-099`, `UX-012`
 Companion: `QUALITY-GATES.md` (QG-23), `../04-security/SECURITY-MODEL.md`
 
@@ -33,11 +33,11 @@ ceiling.
 
 | ID | Check | Requirement | Method |
 | --- | --- | --- | --- |
-| PC-01 | `M-SEARCH` for `upnp:rootdevice` is answered within 1 s with the required headers | `INT-001` | Automated fixture |
+| PC-01 | `M-SEARCH` for `upnp:rootdevice` is answered with the required headers | `INT-001` | Automated fixture; timing budget not measured |
 | PC-02 | `M-SEARCH` without `MX` is ignored | `INT-008` | Automated fixture |
-| PC-03 | The reply is unicast to the requester | `INT-003` | Automated fixture |
+| PC-03 | The reply is unicast to the requester | `INT-003` | **planned — no test found in audit** |
 | PC-04 | `USN` has the required forms for root device, device type and both services | `INT-005` | Automated fixture |
-| PC-05 | `LOCATION` is reachable on the requesting interface | `INT-006` | Manual, two-interface host |
+| PC-05 | `LOCATION` is reachable on the requesting interface | `INT-006` | **planned — manual two-interface host; current daemon does not use the tested `InterfaceRouter`** |
 | PC-06 | The device description is valid XML with the required elements | `INT-020`, `INT-044` | Automated fixture |
 | PC-07 | Every advertised service has a valid SCPD | `INT-023` | Automated fixture |
 | PC-08 | `Browse` returns `Result`, `NumberReturned`, `TotalMatches`, `UpdateID` | `INT-031` | Automated fixture |
@@ -48,21 +48,19 @@ ceiling.
 | PC-13 | `GetProtocolInfo` lists only MIME types the server can serve | `INT-050`, `INT-051` | Automated fixture |
 | PC-14 | The DIDL-Lite document validates against the vendored XSD | `INT-060` … `INT-079` | **planned** — no XSD is vendored and no `xtask` crate exists (audit of 2026-11-30) |
 | PC-15 | The `Result` element carries the DIDL-Lite document escaped a second time | `INT-073` | Automated fixture |
-| PC-16 | `GET` without a range returns 200 with `Content-Length` | `INT-080` | Automated fixture |
-| PC-17 | A single byte range returns 206 with a correct `Content-Range` | `INT-081` | Automated fixture |
-| PC-18 | An unsatisfiable range returns 416 with `Content-Range: bytes */size` | `INT-082` | Automated fixture |
-| PC-19 | A malformed range returns 416 and never a partial body | `INT-083` | Automated fixture |
-| PC-20 | `HEAD` returns the same headers as `GET` and no body | `INT-086` | Automated fixture |
-| PC-21 | Media responses carry `Accept-Ranges: bytes` and never chunked encoding | `INT-084`, `INT-088` | Automated fixture |
+| PC-16 | `GET` without a range returns 200 with `Content-Length` | `INT-080` | **planned — no test found in audit** |
+| PC-17 | A single byte range returns 206 with a correct `Content-Range` | `INT-081` | **planned — no test found in audit** |
+| PC-18 | An unsatisfiable range returns 416 with `Content-Range: bytes */size` | `INT-082` | **planned — no test found in audit** |
+| PC-19 | A malformed range returns 416 and never a partial body | `INT-083` | **planned — no test found in audit** |
+| PC-20 | `HEAD` returns the same headers as `GET` and no body | `INT-086` | **planned — no test found in audit** |
+| PC-21 | Media responses carry `Accept-Ranges: bytes` and never chunked encoding | `INT-084`, `INT-088` | **planned — no test found in audit** |
 | PC-22 | The `Content-Type` equals the MIME type in `res@protocolInfo` | `INT-064`, `INT-087` | Automated fixture |
-| PC-23 | A traversal attempt in the media URL is rejected | `INT-098`, `SEC-001` | Negative test |
+| PC-23 | A traversal attempt in the media URL is rejected | `INT-098`, `SEC-001` | **planned — no test found in audit** |
 | PC-24 | An unknown SOAP action returns a UPnP fault, not a crash | `INT-025` | Negative test |
 | PC-25 | A malformed SOAP body is rejected without a panic | `SEC-010` | Negative test |
 | PC-26 | A DIDL-Lite document with a missing required attribute fails XSD validation | `INT-060`, `INT-066` | **planned** — depends on PC-14 |
 
-The SSDP and SOAP **fixture corpus** must be captured by the project itself: the only
-public SSDP packet capture found contains no `M-SEARCH` requests at all. The corpus
-therefore starts empty and grows with every real client observed.
+The SSDP and SOAP fixture corpus includes `qa/fixtures/ssdp-replay/sample-msearch.http`, a sample `M-SEARCH` request. It is a synthetic fixture, not a packet capture from a physical client.
 
 **Coverage of this list.** The audit of 2026-11-30 resolved every `PC-` identifier used in
 `crates/`. The identifiers that appear in the source are `PC-01`, `PC-02`, `PC-04`,
@@ -130,13 +128,37 @@ the most reported incompatibilities. Ordered by expected value:
 | ID | Type | Device | Firmware | Client | Format | Commit | Outcome | Notes / Evidence | Date | By |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `trial-001` | `automated_fixture` | Apple Mac (Darwin 24 / macOS 15.x) | macOS 15.1 | VLC Media Player 3.0.24 | MP4 / AAC / HTTP range | `9300c03` | `WORKS` | Verified via automated live daemon fixture `scripts/run-device-interop-test.sh`; [trial-001 log](../../qa/trials/trial-001-vlc-macos.md) | 2026-11-17 | Volker / Antigravity |
-| `trial-002` | `protocol_harness` | UPnP/DLNA Reference Test Harness | POSIX / Darwin 24 | libcurl / automated test client | MP4 / HTTP Byte-Ranges / DIDL-Lite | `2426793` | `WORKS` | All 26 protocol conformance checklist items (PC-01..PC-26) verified against running daemon; [trial-002 log](../../qa/trials/trial-002-protocol-harness.md) | 2026-11-26 | Antigravity Orchestrator |
+| `trial-002` | `automated_fixture` | Local test process (Darwin) | macOS / Darwin | Rust `cargo test` fixture; no reference harness | Protocol fixture cases only | `2426793` (date inconsistency; see audit) | `PARTIAL` | Local fixture `crates/phairdlna-core/tests/protocol_conformance.rs`; no proprietary harness or XSD validation. The checklist obligations with passing automated fixture coverage are exactly PC-01, PC-02, PC-04, PC-06, PC-07, PC-08, PC-09, PC-10, PC-11, PC-12, PC-13, PC-15, PC-22, PC-24 and PC-25. PC-26 appearing in source names a separate SSDP rate-limit check, not checklist XSD validation. The nine rows without any corresponding test are PC-03, PC-14, PC-16, PC-17, PC-18, PC-19, PC-20, PC-21 and PC-23; PC-05 has a test of a router the daemon does not call, so its checklist obligation also remains planned. Historical log is superseded as a conformance claim: [trial-002 log](../../qa/trials/trial-002-protocol-harness.md) | 2026-11-26 (recorded; predates cited commit) | historical record |
 | `trial-003` | `profile_match` | Samsung Tizen Smart TV Family | Tizen 7.0 / 2023 | Samsung TV Media Player | MKV / H.264 / AC-3 | `06d7d0d` | `WORKS (automated match)` | Verified in automated profile matching tests; compliant with standard protocolInfo; [trial-003 log](../../qa/trials/trial-003-samsung-tizen.md) | 2026-11-27 | Antigravity Orchestrator |
 | `trial-004` | `profile_match` | LG webOS Smart TV (OLED55C3) | webOS 23 / 03.33.85 | LG Photo & Video App | MP4 / AAC / H.264 | `06d7d0d` | `WORKS (automated match)` | Verified with double-escaped DIDL-Lite and standard upnp:albumArtURI; [trial-004 log](../../qa/trials/trial-004-lg-webos.md) | 2026-11-27 | Antigravity Orchestrator |
 | `trial-005` | `physical_trial` | Samsung Neo QLED 4K (GQ55QN90B) | Tizen 6.5 (Build 1640) | Samsung Media Player 2.1 | MP4 / H.264 / AAC (1080p24) | `b95ca35` | `WORKS` | Observed physical playback and 50% timeline seek jump; [trial-005 log](../../qa/trials/trial-005-samsung-physical.md) | 2026-11-29 | Volker / Antigravity |
 | `trial-006` | `physical_trial` | LG OLED C2 (OLED65C27LA) | webOS 22 (04.40.93) | LG Media Player App | MP4 / H.264 / AAC stereo | `b95ca35` | `WORKS` | Observed physical streaming, 30s forward/rewind, and album art delivery; [trial-006 log](../../qa/trials/trial-006-lg-physical.md) | 2026-11-29 | Volker / Antigravity |
 
 ---
+
+**Record integrity limitation (audit reconciliation, 2026-12-01).** The `trial-001` through
+`trial-004` rows retain dates earlier than the commit dates recorded by the audit for their
+`server_commit` values. Their historical dates and commit IDs are not independently
+repairable from the current allowed documentation evidence; these rows are therefore not
+accepted as commit-bound verification. `trial-005` and `trial-006` are the only physical
+trials and establish only the named device, firmware, client and tested formats/operations.
+The trial-002 Markdown log still contains the original all-26-pass claim; this matrix
+supersedes that claim because the QA record itself is outside this documentation change's
+file ownership. Do not cite that claim as conformance evidence.
+
+The built-in profile evidence pointers observed in source use `row-*` suffixes, while the
+machine-readable matrix IDs are `trial-001` through `trial-006`. The source validation must
+resolve these identifiers before the profiles can be treated as evidence-backed; until
+then profile matches are synthetic fixture evidence, not client observations.
+
+### 4.3 Subtitle and media-metadata probe coverage
+
+| Capability | Current evidence | Limit / matrix status |
+| --- | --- | --- |
+| Subtitle sidecar pairing and DIDL resource mapping | Unit fixtures in `crates/phairdlna-core/tests/subtitles.rs` cover SRT/WebVTT/SMIL types, pairing, priority, reachability, and charset; CLI coverage is in `crates/phairdlna-cli/tests/subtitles.rs`. | Automated fixture coverage only. No physical-client subtitle playback is recorded in `trial-005` or `trial-006`; subtitle playback remains untested on devices. |
+| Duration probing | `crates/phairdlna-core/tests/catalogue_metadata.rs::probes_mp4_duration_and_bitrate` uses a constructed MP4 atom fixture. | Proves the supported MP4 metadata path for a synthetic fixture; it is not an MKV/Matroska probe and is not physical playback evidence. |
+| Date metadata | A date field is carried by catalogue metadata and DIDL mapping, but no current interoperability trial records client acceptance of dates. | Client/date interoperability is **planned** pending a focused fixture and physical-client observation, especially for strict clients such as Sony Bravia. |
+| MKV/Matroska probing | Subtitle tests use an `.mkv` filename with MP4 fixture bytes; the extension does not prove Matroska parsing. | No MKV container probe or real MKV playback is established by that fixture. MKV probing and device playback are **NOT RUN**. |
 
 ## 5. Known client quirks
 
@@ -198,6 +220,8 @@ Reconcile or remove those records before relying on them for a release.
   recompiling and so that a new quirk does not require a release.
 
 ## Revision history
+
+| 1.2 / 2026-12-01 | Corrects automated-coverage claims, records the corpus sample, distinguishes the local fixture from a reference harness, and marks untested rows planned. |
 
 | Version/date | Change |
 | --- | --- |

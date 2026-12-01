@@ -122,6 +122,7 @@ impl MainWindow {
             crate::overview::server_toggle(snapshot.state),
             &self._target,
         );
+        self.set_scan_action(strings, snapshot.state);
         self.views.controls.set_roots(strings, &settings.roots);
         self.views.reflow();
     }
@@ -144,6 +145,33 @@ impl MainWindow {
             ServerState::Refused => objc2_app_kit::NSColor::systemRedColor(),
         };
         self.views.status.setTextColor(Some(&color));
+    }
+
+    /// Shows the rescan or cancel control for the current server state.
+    fn set_scan_action(&self, strings: &Strings, state: ServerState) {
+        let scanning = state == ServerState::Scanning;
+        let action = if scanning {
+            crate::actions::MenuAction::CancelScan
+        } else {
+            crate::actions::MenuAction::RescanLibrary
+        };
+        let key = if scanning {
+            "overview.cancel_scan"
+        } else {
+            "overview.rescan"
+        };
+        self.views
+            .rescan_button
+            .setTitle(&NSString::from_str(strings.text(key)));
+        let image = crate::platform::icon::action_image_of(&action);
+        self._target
+            .configure_push_button(&self.views.rescan_button, image.as_deref());
+        self._target
+            .button_action(&self.views.rescan_button, action);
+        self.views.rescan_button.setEnabled(matches!(
+            state,
+            ServerState::Running | ServerState::Scanning
+        ));
     }
 
     /// Shows and activates the window.

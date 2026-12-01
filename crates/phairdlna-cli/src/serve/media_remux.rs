@@ -10,6 +10,7 @@ use axum::http::StatusCode;
 use axum::http::{header, HeaderValue};
 use axum::response::Response;
 use phairdlna_core::config::TranscodeSection;
+use phairdlna_core::didl::LIVE_REMUX_CONTENT_TYPE;
 
 use super::resources::StreamToken;
 use super::transcode_stream;
@@ -41,7 +42,11 @@ pub(super) async fn response(
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(
         header::CONTENT_TYPE,
-        HeaderValue::from_static("video/x-matroska"),
+        HeaderValue::from_static(LIVE_REMUX_CONTENT_TYPE),
+    );
+    response.headers_mut().insert(
+        axum::http::HeaderName::from_static("contentfeatures.dlna.org"),
+        HeaderValue::from_static("DLNA.ORG_OP=00;DLNA.ORG_CI=1"),
     );
     response.headers_mut().remove(header::CONTENT_LENGTH);
     response.headers_mut().remove(header::ACCEPT_RANGES);

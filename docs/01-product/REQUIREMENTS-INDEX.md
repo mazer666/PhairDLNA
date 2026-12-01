@@ -98,16 +98,16 @@ Requirement method, ID rules and the traceability chain are defined in
 
 | ID | Requirement | Priority | Feature | Milestone | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `INT-001` | Answer `M-SEARCH` requests on UDP 1900 within at most 1 second and shall answer with `HTTP/1.1… | MUST | `F-01` | M1 | Protocol conformance + device test | Verified |
+| `INT-001` | Answer `M-SEARCH` requests on UDP 1900 within at most 1 second and shall answer with `HTTP/1.1… | MUST | `F-01` | M1 | Protocol conformance + device test | Implemented |
 | `INT-002` | Match `ST` against `ssdp:all`, `upnp:rootdevice`, the advertised MediaServer device type and… | MUST | `F-01` | M1 | Protocol conformance test | Verified |
 | `INT-003` | Send its SSDP response unicast to the address and port of the requester. | MUST | `F-01` | M1 | Protocol conformance test | Verified |
-| `INT-004` | Send periodic `NOTIFY` advertisements with `NT: upnp:rootdevice` and `NTS: ssdp:alive` | MUST | `F-01` | M1 | Protocol conformance + device test | Verified |
+| `INT-004` | Send periodic `NOTIFY` advertisements with `NT: upnp:rootdevice` and `NTS: ssdp:alive` | MUST | `F-01` | M1 | Protocol conformance + device test | Implemented |
 | `INT-005` | The `USN` header shall have the form `uuid:<UDN>::<target>` where `<target>` is… | MUST | `F-01` | M1 | Protocol conformance test | Verified |
-| `INT-006` | The `LOCATION` header shall contain an absolute HTTP URL of the device description document… | MUST | `F-01` | M1 | Protocol conformance + device test | Verified |
+| `INT-006` | The `LOCATION` header shall contain an absolute HTTP URL of the device description document… | MUST | `F-01` | M1 | Protocol conformance + device test | Implemented |
 | `INT-007` | Bind SSDP to the IPv4 multicast group `239.255.255.250:1900` and shall support the IPv6… | MUST | `F-01` | M1 | Protocol conformance test | Verified |
 | `INT-008` | Honour the `MX` header of an `M-SEARCH` by choosing a uniformly random delay inside `[0 | MUST | `F-01` | M1 | Protocol conformance test | Verified |
 | `INT-009` | Select the sending interface by the route of the incoming request and shall never answer a… | MUST | `F-01` | M1 | Protocol conformance test | Verified |
-| `INT-010` | Ignore malformed `M-SEARCH` datagrams without logging them at error level and without affecting… | MUST | `F-01` | M1 | Protocol conformance + device test | Verified |
+| `INT-010` | Ignore malformed `M-SEARCH` datagrams without logging them at error level and without affecting… | MUST | `F-01` | M1 | Protocol conformance + device test | Implemented |
 | `INT-011` | Rate-limit discovery responses per source address so that a single host cannot force an… | SHOULD | `F-01` | M1 | Protocol conformance test | Verified |
 | `INT-012` | Expose the configured `friendlyName`, `manufacturer`, `modelName` and `UDN` in the SSDP… | MUST | `F-01` | M1 | Protocol conformance test | Verified |
 | `INT-013` | Answer `M-SEARCH` only when the `MAN` header contains the quoted token `ssdp:discover` | SHOULD | `F-01` | M1 | Protocol conformance test | Verified |
@@ -197,10 +197,10 @@ Requirement method, ID rules and the traceability chain are defined in
 | `INT-097` | Answer a request carrying `getcontentFeatures.dlna.org: 1` with the `contentFeatures.dlna.org`… | SHOULD | `F-06` | M1 | Protocol conformance test | Verified |
 | `INT-098` | Serve the media URL only when it resolves inside one of the configured roots. | MUST | `F-06` | M1 | Protocol conformance test | Verified |
 | `INT-099` | Emit `realTimeInfo.dlna.org` with `DLNA.ORG_TLAG=*` on media responses. | COULD | `F-06` | M1 | Protocol conformance test | Verified |
-| `INT-100` | Maintain a declarative profile of known client quirks | MUST | `F-07` | M4 | Protocol conformance + device test | Verified |
+| `INT-100` | Maintain a declarative profile of known client quirks | MUST | `F-07` | M4 | Protocol conformance + device test | Implemented |
 | `INT-101` | A quirk workaround shall never violate a normative requirement of the UPnP or DLNA… | MUST | `F-07` | M4 | Protocol conformance test | Verified |
-| `INT-102` | Record every device-test result — device model | MUST | `F-07` | M4 | Protocol conformance + device test | Verified |
-| `INT-103` | Provide a diagnostics command that replays a stored `M-SEARCH` request and prints the response… | SHOULD | `F-07` | M4 | Protocol conformance + device test | Verified |
+| `INT-102` | Record every device-test result — device model | MUST | `F-07` | M4 | Protocol conformance + device test | Implemented |
+| `INT-103` | Provide a diagnostics command that replays a stored `M-SEARCH` request and prints the response… | SHOULD | `F-07` | M4 | Protocol conformance + device test | Implemented |
 | `INT-104` | Allow the user to disable a quirk workaround globally without editing source code. | SHOULD | `F-07` | M4 | Protocol conformance test | Verified |
 | `INT-105` | Give each additional resource of an item a `protocolInfo` that names its own MIME type | MUST | `F-11` | M2 | Protocol conformance test | Verified |
 
@@ -252,18 +252,18 @@ Requirement method, ID rules and the traceability chain are defined in
 | --- | --- | --- | --- | --- | --- | --- |
 | `PERF-001` | Keep its resident memory below 50 MB while idle with 10 000 indexed objects. | SHOULD | `F-18` | M1 | Benchmark | Verified |
 | `PERF-002` | Reach the "ready to answer discovery" state within 2 seconds of start-up on the reference… | SHOULD | `F-18` | M1 | Benchmark | Verified |
-| `PERF-003` | An incremental rescan of a tree with 10 000 unchanged files shall complete without re-reading… | MUST | `F-09` | M1 | Benchmark | Verified |
-| `PERF-004` | Index at least 200 media files per second on the reference hardware when metadata extraction is… | SHOULD | `F-09` | M1 | Benchmark | Verified |
+| `PERF-003` | An incremental rescan of a tree with 10 000 unchanged files shall complete without re-reading… | MUST | `F-09` | M1 | Benchmark | Implemented |
+| `PERF-004` | Index at least 200 media files per second on the reference hardware when metadata extraction is… | SHOULD | `F-09` | M1 | Benchmark | Implemented |
 | `PERF-005` | A `Browse` request over a container with 10 000 children shall return its first page within 100… | MUST | `F-09` | M1 | Benchmark | Verified |
 | `PERF-006` | Sustain 10 simultaneous direct-play streams without unbounded memory growth. | SHOULD | `F-18` | M1 | Benchmark | Verified |
-| `PERF-007` | Memory growth per active stream shall be bounded and documented. | MUST | `F-18` | M1 | Benchmark | Verified |
-| `PERF-008` | Not perform a full directory scan on a browse request. | MUST | `F-09` | M1 | Benchmark | Verified |
-| `PERF-009` | Support 100 000 objects with an index scan that stays within a documented budget. | SHOULD | `F-09` | M1 | Benchmark | Verified |
+| `PERF-007` | Memory growth per active stream shall be bounded and documented. | MUST | `F-18` | M1 | Benchmark | Implemented |
+| `PERF-008` | Not perform a full directory scan on a browse request. | MUST | `F-09` | M1 | Benchmark | Implemented |
+| `PERF-009` | Support 100 000 objects with an index scan that stays within a documented budget. | SHOULD | `F-09` | M1 | Benchmark | Implemented |
 | `PERF-010` | The reference hardware for all performance measurements shall be documented | MUST | `F-18` | M1 | Benchmark | Verified |
 | `PERF-011` | Every performance claim shall report the method | MUST | `F-18` | M1 | Benchmark | Verified |
-| `PERF-012` | Degrade gracefully when a catalogue is larger than the tested envelope: it shall remain… | MUST | `F-09` | M1 | Benchmark | Verified |
-| `PERF-013` | The CPU usage of an idle server shall be negligible (below 1 % averaged over one minute on the… | SHOULD | `F-18` | M1 | Benchmark | Verified |
-| `PERF-014` | Survive a scan of a root that contains a broken or slow network share without blocking browse… | MUST | `F-18` | M1 | Benchmark | Verified |
+| `PERF-012` | Degrade gracefully when a catalogue is larger than the tested envelope: it shall remain… | MUST | `F-09` | M1 | Benchmark | Implemented |
+| `PERF-013` | The CPU usage of an idle server shall be negligible (below 1 % averaged over one minute on the… | SHOULD | `F-18` | M1 | Benchmark | Implemented |
+| `PERF-014` | Survive a scan of a root that contains a broken or slow network share without blocking browse… | MUST | `F-18` | M1 | Benchmark | Implemented |
 | `PERF-015` | A client shall discover the server within 10 seconds at the 95th percentile over 30 trials on a… | SHOULD | `F-18` | M1 | Benchmark | Verified |
 
 ## UX — Usability and accessibility
@@ -407,7 +407,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `REL-001` | An abrupt termination of the server shall never modify a media original; after a restart the… | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
 | `REL-002` | A media root that is offline shall be reported as unavailable and shall not be silently removed… | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
 | `REL-003` | A network interface change, a sleep/wake cycle and a client disconnect shall not leak sockets… | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
-| `REL-004` | Survive a seven-day soak on a defined mixed workload without a crash | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
+| `REL-004` | Survive a seven-day soak on a defined mixed workload without a crash | MUST | `F-18` | M4 | Fault-injection and soak test | Implemented |
 | `REL-005` | A configuration change shall be validated, applied atomically and recoverable; an invalid… | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
 | `REL-006` | Active transfers shall survive a change of the presentation mode in the user interface | MUST | `F-18` | M4 | Fault-injection and soak test | Verified |
 
@@ -436,7 +436,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | `LIFE-005` | Detect the loss and the return of a network or removable volume | MUST | `F-13` | M2 | Lifecycle and recovery test | Verified |
 | `LIFE-006` | A transfer interrupted by a real sleep or a real network loss shall end in a way that is… | MUST | `F-13` | M2 | Lifecycle and recovery test | Verified |
 | `LIFE-007` | Retry discovery and rebinding with a bounded backoff and jitter | MUST | `F-13` | M2 | Lifecycle and recovery test | Scheduled |
-| `LIFE-008` | Recover from an abnormal termination with an atomic state and either a consistent catalogue or… | MUST | `F-13` | M2 | Lifecycle and recovery test | Verified |
+| `LIFE-008` | Recover from an abnormal termination with an atomic state and either a consistent catalogue or… | MUST | `F-13` | M2 | Lifecycle and recovery test | Implemented |
 | `LIFE-009` | The administration surface and the user interface shall reflect the effective interface | MUST | `F-13` | M2 | Lifecycle and recovery test | Verified |
 | `LIFE-010` | The installation of the login-item service and the permissions it needs shall be explicit and… | MUST | `F-15` | M2 | Lifecycle and recovery test | Verified |
 | `LIFE-011` | Keep a local, redacted timeline of network changes and recovery events that the user may export… | SHOULD | `F-13` | M2 | Lifecycle and recovery test | Implemented |
@@ -447,7 +447,7 @@ Requirement method, ID rules and the traceability chain are defined in
 | --- | --- | --- | --- | --- | --- | --- |
 | `MB-001` | Be able to run headless independently of the user interface; the interface shall reconnect and… | MUST | `F-15` | M2 | Manual macOS usability protocol | Verified |
 | `MB-002` | Acknowledge every action visibly, report progress and explain errors, and shall never block its… | MUST | `F-15` | M2 | Manual macOS usability protocol | Implemented |
-| `MB-003` | Support keyboard navigation, assistive-technology labels, scalable text, sufficient contrast… | MUST | `F-15` | M2 | Manual macOS usability protocol | Verified |
+| `MB-003` | Support keyboard navigation, assistive-technology labels, scalable text, sufficient contrast… | MUST | `F-15` | M2 | Manual macOS usability protocol | Implemented |
 | `MB-004` | Open no popover or settings view that starts an index or a network scan it does not need. | MUST | `F-15` | M2 | Manual macOS usability protocol | Verified |
 | `MB-005` | Communicate with the server only over the local administration surface by default | MUST | `F-15` | M2 | Manual macOS usability protocol | Verified |
 | `MB-006` | Remain legible in light and dark appearance, on a small display and when the menu bar is… | SHOULD | `F-15` | M2 | Manual macOS usability protocol | Implemented |

@@ -54,6 +54,11 @@ fn status_core_fields(status: &Status) -> Vec<(String, Json)> {
             "catalogue_objects".to_owned(),
             Json::uint(status.catalogue_objects as u64),
         ),
+        ("scanning".to_owned(), Json::flag(status.scanning)),
+        (
+            "scanned_objects".to_owned(),
+            Json::uint(status.scanned_objects as u64),
+        ),
         (
             "resident_bytes".to_owned(),
             Json::maybe_uint(status.resident_bytes),
