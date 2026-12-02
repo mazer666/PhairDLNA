@@ -210,6 +210,14 @@ impl Library {
         self.index.warnings()
     }
 
+    /// Whether any Matroska video item in the catalogue lacks an `audio_codec`.
+    ///
+    /// Indexes written before audio-codec probing was introduced store `NULL`
+    /// for `audio_codec`; a single background refresh heals them automatically.
+    pub fn needs_audio_codec_backfill(&self) -> bool {
+        self.with_catalogue(|catalogue| catalogue.needs_audio_codec_backfill())
+    }
+
     /// Writes the catalogue of the server into the index.
     fn write_to_the_index(&self) {
         let mut catalogue = self.write_catalogue();

@@ -21,6 +21,29 @@ impl App {
         self.scanning
     }
 
+    /// Marks the server as starting immediately after a service start request.
+    pub fn note_service_starting(&mut self) {
+        self.snapshot.state = ServerState::Starting;
+        self.notice = Some(self.strings.text("notice.server_started").to_owned());
+    }
+
+    /// Marks the server as stopped immediately after a service stop request.
+    pub fn note_service_stopped(&mut self) {
+        self.scanning = false;
+        self.scanning_since = None;
+        self.snapshot.state = ServerState::Stopped;
+        self.notice = Some(self.strings.text("notice.server_stopped").to_owned());
+    }
+
+    /// Clears optimistic scanning state when the daemon reports no active scan.
+    pub fn clear_stale_scan(&mut self) {
+        self.scanning = false;
+        self.scanning_since = None;
+        if self.snapshot.state == ServerState::Scanning {
+            self.snapshot.state = ServerState::Running;
+        }
+    }
+
     /// Ends a scan that nobody answered for.
     pub fn end_of_a_silent_scan(&mut self) -> bool {
         let Some(since) = self.scanning_since else {
@@ -47,7 +70,15 @@ impl App {
             }
         }
         if self.scanning {
-            snapshot.state = ServerState::Scanning;
+            if matches!(
+                snapshot.state,
+                ServerState::Running | ServerState::Scanning
+            ) {
+                snapshot.state = ServerState::Scanning;
+            } else {
+                self.scanning = false;
+                self.scanning_since = None;
+            }
         }
         self.snapshot = snapshot;
         if matches!(

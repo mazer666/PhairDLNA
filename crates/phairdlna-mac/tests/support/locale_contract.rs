@@ -131,6 +131,8 @@ const BASE_KEYS: &[&str] = &[
     "prefs.general.enabled",
     "prefs.general.disabled",
     "prefs.general.not_configured",
+    "prefs.general.ffmpeg_bundled",
+    "prefs.general.ffmpeg_system",
     "prefs.general.root_entry",
     "prefs.about_desc",
     "prefs.about_license",

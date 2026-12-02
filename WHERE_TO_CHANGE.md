@@ -215,6 +215,7 @@ findings are filed as GitHub issues with the `audit` label.
 | `qa/evidence/macos-27.2.1-overview-offline-before-fix.png` | Isolated preview screenshot documenting the offline overview issues observed before their source correction | F-15 |
 | `qa/macos-service-access-protocol.md` | Real-Mac experiment for service identity, selected-folder scope, revocation and Local Network behavior | OD-15, F-22 AC-14 |
 | `scripts/` | Repository gates and the requirement-view generator | F-19 |
+| `scripts/build-lgpl-ffmpeg.sh` | Builds the slim universal LGPL-2.1+ FFmpeg binary for bundled live audio remuxing | F-07, F-19 |
 | `scripts/package-macos-app.sh` | Builds the macOS app bundle, validates its PkgInfo marker and architecture slices, applies the selected code signature and verifies the bundle | F-15, F-19 |
 | `scripts/release-macos-app.sh` | Requires Developer ID and a stored notarytool profile, then signs, notarizes, staples and checksums the macOS app | F-19 |
 | `scripts/package-linux-deb.sh` | Packages standard unconfined Debian archive (`.deb`) with systemd service unit (PLT-016, M3.3) | F-13, F-20 |

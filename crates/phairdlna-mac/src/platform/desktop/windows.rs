@@ -134,8 +134,8 @@ impl Desktop {
                 NSAlertStyle::Warning,
             );
         } else {
-            self.app
-                .set_notice(self.app.localized_text("notice.server_started"));
+            self.app.note_service_starting();
+            let _ = self.worker.ask(crate::worker::Command::Refresh);
             self.write();
         }
     }
@@ -151,8 +151,8 @@ impl Desktop {
                 NSAlertStyle::Warning,
             );
         } else {
-            self.app
-                .set_notice(self.app.localized_text("notice.server_stopped"));
+            self.app.note_service_stopped();
+            let _ = self.worker.ask(crate::worker::Command::Refresh);
             self.write();
         }
     }

@@ -13,7 +13,7 @@ use std::time::Duration;
 use axum::body::{Body, Bytes};
 use futures_core::Stream;
 use phairdlna_core::config::TranscodeSection;
-use phairdlna_core::transcode::build_audio_remux_args;
+use phairdlna_core::transcode::{build_audio_remux_args, resolve_ffmpeg_command};
 use tokio::io::AsyncReadExt;
 use tokio::process::Command;
 use tokio::sync::mpsc;
@@ -34,10 +34,8 @@ pub(super) async fn start(
     if !settings.enabled {
         return Err("transcoding is disabled".to_owned());
     }
-    let command = settings
-        .command
-        .as_deref()
-        .ok_or("no transcoder command is configured")?;
+    let command = resolve_ffmpeg_command(settings.command.as_deref())
+        .ok_or("no transcoder command is configured or bundled")?;
     let args = build_audio_remux_args(
         path,
         None,

@@ -39,6 +39,14 @@ else
 fi
 chmod +x "${MACOS}/phairdlna-mac"
 
+# Bundle slim LGPL FFmpeg so live audio remuxing works out of the box (no Homebrew needed).
+FFMPEG_BIN="${PHAIRDLNA_FFMPEG_BIN:-${REPO_DIR}/target/ffmpeg-lgpl/ffmpeg}"
+if [[ ! -x "${FFMPEG_BIN}" ]]; then
+    BUILD_UNIVERSAL="${BUILD_UNIVERSAL}" bash "${REPO_DIR}/scripts/build-lgpl-ffmpeg.sh" "${FFMPEG_BIN}"
+fi
+cp "${FFMPEG_BIN}" "${MACOS}/ffmpeg"
+chmod +x "${MACOS}/ffmpeg"
+
 # Copy bundle resources
 cp "${REPO_DIR}/crates/phairdlna-mac/resources/Info.plist" "${CONTENTS}/Info.plist"
 if [[ -f "${REPO_DIR}/crates/phairdlna-mac/resources/PrivacyInfo.xcprivacy" ]]; then
@@ -82,9 +90,11 @@ if [[ -f "${REPO_DIR}/crates/phairdlna-mac/resources/PhairDLNA.entitlements" ]];
 fi
 
 if [[ "${SIGN_IDENTITY}" == "-" ]]; then
+    codesign --force --sign - "${MACOS}/ffmpeg"
     codesign --force --deep "${ENTITLEMENTS_FLAG[@]}" --sign - "${APP_PATH}"
 else
     # Hardened runtime is recommended / required for notarization and modern macOS
+    codesign --force --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${MACOS}/ffmpeg"
     codesign --force --deep "${ENTITLEMENTS_FLAG[@]}" --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}"
 fi
 codesign --verify --deep --strict --verbose=2 "${APP_PATH}"

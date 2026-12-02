@@ -132,6 +132,13 @@ impl Catalogue {
         super::builder::build_with(roots, symlink_policy, filesystem, registry)
     }
 
+    /// Whether any Matroska video item in the catalogue lacks an `audio_codec`.
+    pub fn needs_audio_codec_backfill(&self) -> bool {
+        self.items.values().any(|item| {
+            crate::didl::remuxable_item(item) && item.metadata.audio_codec.is_none()
+        })
+    }
+
     /// Applies an event of the platform and reads the catalogue again.
     ///
     /// The event is a first-class thing (`PLT-011`): the platform says that a

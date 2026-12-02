@@ -16,7 +16,7 @@
 //! lives in the worker and not in the application, because the client opens a
 //! socket and a socket belongs to the thread that waits for it.
 
-use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TryRecvError, TrySendError};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender, TryRecvError, TrySendError};
 use std::thread::JoinHandle;
 
 use crate::ipc::client::{AdminClient, ClientError};
@@ -59,59 +59,105 @@ pub struct WorkerError {
     pub reason: String,
 }
 
-/// The thread that talks to the administration surface.
+/// The background workers that talk to the administration surface without blocking each other.
 #[derive(Debug)]
 pub struct Worker {
-    /// The way the application asks for something.
-    commands: Option<SyncSender<Command>>,
-    /// The way the worker answers.
+    /// Coalesced channel for periodic/immediate status refreshes.
+    refresh_tx: Option<SyncSender<()>>,
+    /// Channel for long-running actions (rescan, diagnostics export).
+    action_tx: Option<Sender<Command>>,
+    /// Dedicated non-blocking channel for scan cancellation.
+    cancel_tx: Option<SyncSender<()>>,
+    /// The answers from the workers.
     answers: Option<Receiver<Answer>>,
-    /// The thread itself, so that it is joined when the worker is dropped.
-    thread: Option<JoinHandle<()>>,
+    /// The worker threads, joined on drop.
+    threads: Vec<JoinHandle<()>>,
 }
 
 impl Worker {
-    /// Starts the worker and asks it for the state of the server.
+    /// Starts the workers and asks for the initial state of the server.
     ///
-    /// The answer is an error when the system refuses to start the thread;
-    /// the application then says so and does not draw a menu of nothing.
-    pub fn spawn<T: Transport + Send + 'static>(
+    /// Status polling, long-running scans, and scan cancellation run on
+    /// separate threads so a running scan never blocks status updates or
+    /// `CancelRescan` (`MB-002`).
+    pub fn spawn<T: Transport + Clone + Send + 'static>(
         client: AdminClient<T>,
     ) -> Result<Self, WorkerError> {
-        let (sender, receiver) = sync_channel(1);
-        let (answers_out, answers) = sync_channel(1);
-        sender.send(Command::Refresh).map_err(|error| WorkerError {
+        let (refresh_tx, refresh_rx) = sync_channel(1);
+        let (action_tx, action_rx) = channel();
+        let (cancel_tx, cancel_rx) = sync_channel(1);
+        let (answers_out, answers) = channel();
+        refresh_tx.send(()).map_err(|error| WorkerError {
             reason: error.to_string(),
         })?;
-        let thread = std::thread::Builder::new()
-            .name("phairdlna-admin".to_owned())
-            .spawn(move || {
-                let mut client = client;
-                run(&mut client, receiver, answers_out);
-            })
-            .map_err(|error| WorkerError {
-                reason: error.to_string(),
-            })?;
+        let mut status_client = client.clone();
+        let status_answers = answers_out.clone();
+        let status_thread = spawn_worker("phairdlna-admin-status", move || {
+            while refresh_rx.recv().is_ok() {
+                let answer = answer_of(&mut status_client, Command::Refresh);
+                if status_answers.send(answer).is_err() {
+                    break;
+                }
+            }
+        })?;
+        let mut action_client = client.clone();
+        let action_answers = answers_out.clone();
+        let action_thread = spawn_worker("phairdlna-admin-action", move || {
+            while let Ok(command) = action_rx.recv() {
+                let answer = answer_of(&mut action_client, command);
+                if action_answers.send(answer).is_err() {
+                    break;
+                }
+            }
+        })?;
+        let mut cancel_client = client;
+        let cancel_thread = spawn_worker("phairdlna-admin-cancel", move || {
+            while cancel_rx.recv().is_ok() {
+                let answer = answer_of(&mut cancel_client, Command::CancelRescan);
+                if answers_out.send(answer).is_err() {
+                    break;
+                }
+            }
+        })?;
         Ok(Self {
-            commands: Some(sender),
+            refresh_tx: Some(refresh_tx),
+            action_tx: Some(action_tx),
+            cancel_tx: Some(cancel_tx),
             answers: Some(answers),
-            thread: Some(thread),
+            threads: vec![status_thread, action_thread, cancel_thread],
         })
     }
 
-    /// Asks the worker for something.
+    /// Asks the appropriate worker lane for something.
     ///
-    /// The answer is `false` when the worker is busy: the request is dropped
-    /// and not queued, so that the application never holds more than one
-    /// request in flight.
+    /// `Refresh` and `CancelRescan` coalesce duplicates; `Rescan` and
+    /// `ExportDiagnostics` never block on `Refresh`.
     pub fn ask(&self, command: Command) -> bool {
-        let Some(commands) = &self.commands else {
-            return false;
-        };
-        match commands.try_send(command) {
-            Ok(()) => true,
-            Err(TrySendError::Full(_)) => false,
-            Err(TrySendError::Disconnected(_)) => false,
+        match command {
+            Command::Refresh => {
+                let Some(tx) = &self.refresh_tx else {
+                    return false;
+                };
+                !matches!(
+                    tx.try_send(()),
+                    Err(TrySendError::Full(_) | TrySendError::Disconnected(_))
+                )
+            }
+            Command::CancelRescan => {
+                let Some(tx) = &self.cancel_tx else {
+                    return false;
+                };
+                !matches!(
+                    tx.try_send(()),
+                    Err(TrySendError::Full(_) | TrySendError::Disconnected(_))
+                )
+            }
+            Command::Rescan | Command::ExportDiagnostics => {
+                let Some(tx) = &self.action_tx else {
+                    return false;
+                };
+                tx.send(command).is_ok()
+            }
         }
     }
 
@@ -120,41 +166,34 @@ impl Worker {
         let answers = self.answers.as_ref()?;
         match answers.try_recv() {
             Ok(answer) => Some(answer),
-            Err(TryRecvError::Empty) => None,
-            Err(TryRecvError::Disconnected) => None,
+            Err(TryRecvError::Empty | TryRecvError::Disconnected) => None,
         }
     }
 }
 
 impl Drop for Worker {
-    /// Stops the thread when the worker is dropped.
-    ///
-    /// The channel of the commands is closed first, so that the loop of the
-    /// thread ends. The channel of the answers is closed as well: a thread
-    /// that waits for room in that channel would never end, and the join
-    /// would wait for it forever. The join then waits for the thread, and
-    /// the process does not end while a request is in flight.
+    /// Stops all worker threads when the worker is dropped.
     fn drop(&mut self) {
-        self.commands = None;
+        self.refresh_tx = None;
+        self.action_tx = None;
+        self.cancel_tx = None;
         self.answers = None;
-        if let Some(thread) = self.thread.take() {
+        for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
     }
 }
 
-/// The loop of the thread.
-fn run<T: Transport>(
-    client: &mut AdminClient<T>,
-    commands: Receiver<Command>,
-    answers: SyncSender<Answer>,
-) {
-    while let Ok(command) = commands.recv() {
-        let answer = answer_of(client, command);
-        if answers.send(answer).is_err() {
-            break;
-        }
-    }
+fn spawn_worker(
+    name: &str,
+    f: impl FnOnce() + Send + 'static,
+) -> Result<JoinHandle<()>, WorkerError> {
+    std::thread::Builder::new()
+        .name(name.to_owned())
+        .spawn(f)
+        .map_err(|error| WorkerError {
+            reason: error.to_string(),
+        })
 }
 
 /// The answer of one command.

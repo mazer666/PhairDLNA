@@ -191,11 +191,21 @@ fn audio_rows(
         .as_deref()
         .unwrap_or("ac3")
         .to_owned();
-    let command = config
-        .transcode
-        .command
-        .clone()
-        .unwrap_or_else(|| strings.text("prefs.general.not_configured").to_owned());
+    let command = match phairdlna_core::transcode::detect_ffmpeg(config.transcode.command.as_deref()) {
+        phairdlna_core::transcode::FfmpegSource::Configured(path) => {
+            path.to_string_lossy().into_owned()
+        }
+        phairdlna_core::transcode::FfmpegSource::Bundled(_) => {
+            strings.text("prefs.general.ffmpeg_bundled").to_owned()
+        }
+        phairdlna_core::transcode::FfmpegSource::System(path) => {
+            let path_text = path.to_string_lossy();
+            strings.format("prefs.general.ffmpeg_system", &[("path", &path_text)])
+        }
+        phairdlna_core::transcode::FfmpegSource::Missing => {
+            strings.text("prefs.general.not_configured").to_owned()
+        }
+    };
     let seconds = config.transcode.max_process_duration_seconds.to_string();
     let duration = strings.format("prefs.general.duration_value", &[("seconds", &seconds)]);
     [

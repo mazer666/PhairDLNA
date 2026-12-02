@@ -317,6 +317,8 @@ prefs.expert_confirm_cancel = Abbrechen
 prefs.expert_confirm_save = Speichern
 prefs.general.duration_value = {seconds} s
 prefs.general.not_configured = Nicht konfiguriert
+prefs.general.ffmpeg_bundled = Integrierter LGPL-Transcoder bereit
+prefs.general.ffmpeg_system = System-FFmpeg ({path})
 prefs.general.root_entry = {name}: {path}
 
 notice.folders_restart_required = Die freigegebenen Ordner wurden geändert. Starte den Server neu, um die Änderungen anzuwenden.

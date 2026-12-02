@@ -228,7 +228,7 @@ async fn remux_response(
         .library
         .with_catalogue(|catalogue| catalogue.item_of(id))
         .is_some_and(|item| should_remux_item(transcode_enabled, &item, profile_matches));
-    if matches!(&answer.body, CoreBody::Slice { .. }) && selected {
+    if remux_range_rejected(&answer.body, selected) {
         return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
     }
     let selected =
@@ -264,6 +264,14 @@ async fn remux_response(
             Some(StatusCode::SERVICE_UNAVAILABLE.into_response())
         }
     }
+}
+
+/// Rejects non-zero byte-range requests when live audio remuxing is selected.
+///
+/// Many DLNA televisions send `Range: bytes=0-` on initial playback start;
+/// treating offset `0` as a full-stream start avoids spurious `416` failures.
+fn remux_range_rejected(body: &CoreBody, selected: bool) -> bool {
+    selected && matches!(body, CoreBody::Slice { offset, .. } if *offset > 0)
 }
 
 /// Builds a response body from the core's delivery decision.
@@ -333,6 +341,7 @@ async fn file_body(
 
 #[cfg(test)]
 mod tests {
+    use super::remux_range_rejected;
     use phairdlna_core::catalogue::{ContentItem, MediaKind};
     use phairdlna_core::didl::should_remux_item;
 
@@ -356,5 +365,32 @@ mod tests {
     fn a_client_hint_cannot_override_disabled_or_disallowed_policy() {
         assert!(!should_remux_item(false, &film(Some("dts")), true));
         assert!(!should_remux_item(true, &film(Some("aac")), true));
+    }
+
+    #[test]
+    fn zero_offset_range_is_allowed_for_remux_but_nonzero_is_rejected() {
+        use phairdlna_core::http::response::Body;
+        assert!(!remux_range_rejected(&Body::Whole, true));
+        assert!(!remux_range_rejected(
+            &Body::Slice {
+                offset: 0,
+                length: 100
+            },
+            true
+        ));
+        assert!(remux_range_rejected(
+            &Body::Slice {
+                offset: 1,
+                length: 100
+            },
+            true
+        ));
+        assert!(!remux_range_rejected(
+            &Body::Slice {
+                offset: 512,
+                length: 100
+            },
+            false
+        ));
     }
 }

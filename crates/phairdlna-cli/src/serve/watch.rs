@@ -104,6 +104,7 @@ pub fn spawn_scheduled(
 ) -> (tokio::sync::watch::Sender<bool>, JoinHandle<()>) {
     let fs_watcher = build_fs_watcher(&library, &logger);
     let (stop, mut stopped) = tokio::sync::watch::channel(false);
+    let mut needs_backfill = library.needs_audio_codec_backfill();
     let task = tokio::spawn(async move {
         let mut ticker = tokio::time::interval(interval);
         loop {
@@ -112,13 +113,14 @@ pub fn spawn_scheduled(
                     if *stopped.borrow() {
                         break;
                     }
+                    let backfill_now = std::mem::take(&mut needs_backfill);
                     let library = library.clone();
                     let logger = logger.clone();
                     let resources = resources.clone();
                     let lifecycle = lifecycle.clone();
                     let fs_watcher = fs_watcher.clone();
                     if let Err(error) = resources.submit_background(move || {
-                        watch_once(&library, &logger, &lifecycle, fs_watcher.as_deref(), auto_rescan);
+                        watch_once(&library, &logger, &lifecycle, fs_watcher.as_deref(), auto_rescan, backfill_now);
                     }) {
                         resources.explain(&error);
                     }
@@ -137,6 +139,7 @@ fn watch_once(
     lifecycle: &LifecycleController,
     fs_watcher: Option<&FsChangeWatcher>,
     auto_rescan: bool,
+    backfill_metadata: bool,
 ) {
     let roots_changed = library.changed(&LocalFileSystem);
     let fs_changed = fs_watcher
@@ -144,8 +147,11 @@ fn watch_once(
         .map(|changes| !changes.is_empty())
         .unwrap_or(false);
 
-    if !roots_changed && (!auto_rescan || !fs_changed) {
+    if !backfill_metadata && !roots_changed && (!auto_rescan || !fs_changed) {
         return;
+    }
+    if backfill_metadata {
+        logger.info("backfilling missing audio codec metadata in catalogue", &[]);
     }
     if fs_changed {
         logger.info("filesystem change detected, refreshing catalogue", &[]);

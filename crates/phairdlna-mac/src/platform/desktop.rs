@@ -182,6 +182,7 @@ impl Desktop {
                 let key = if cancelled {
                     "notice.scan_cancel_requested"
                 } else {
+                    self.app.clear_stale_scan();
                     "notice.scan_cancel_idle"
                 };
                 self.app.set_notice(self.app.localized_text(key));

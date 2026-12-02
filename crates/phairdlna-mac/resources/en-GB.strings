@@ -328,6 +328,8 @@ prefs.expert_confirm_cancel = Cancel
 prefs.expert_confirm_save = Save
 prefs.general.duration_value = {seconds} s
 prefs.general.not_configured = Not configured
+prefs.general.ffmpeg_bundled = Built-in LGPL transcoder ready
+prefs.general.ffmpeg_system = System FFmpeg ({path})
 prefs.general.root_entry = {name}: {path}
 
 notice.folders_restart_required = Shared folders changed. Restart the server to apply the new roots.

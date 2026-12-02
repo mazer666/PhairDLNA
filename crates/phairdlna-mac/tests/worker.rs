@@ -10,6 +10,7 @@
 //!          ticks.
 
 use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use phairdlna_mac::ipc::client::AdminClient;
@@ -18,27 +19,32 @@ use phairdlna_mac::model::ServerState;
 use phairdlna_mac::worker::{Answer, Command, Worker};
 
 /// A transport that answers with recorded answers.
+#[derive(Clone)]
 struct Recorded {
     /// The answers the transport gives, in order.
-    answers: VecDeque<Result<HttpResponse, TransportError>>,
+    answers: Arc<Mutex<VecDeque<Result<HttpResponse, TransportError>>>>,
 }
 
 impl Recorded {
     /// A transport that gives the answers in order.
     fn with(answers: Vec<Result<HttpResponse, TransportError>>) -> Self {
         Self {
-            answers: answers.into(),
+            answers: Arc::new(Mutex::new(answers.into())),
         }
     }
 }
 
 impl Transport for Recorded {
     fn send(&mut self, _request: &HttpRequest) -> Result<HttpResponse, TransportError> {
-        self.answers.pop_front().unwrap_or_else(|| {
-            Err(TransportError::Malformed {
-                reason: "no recorded answer".to_owned(),
+        self.answers
+            .lock()
+            .expect("lock recorded answers")
+            .pop_front()
+            .unwrap_or_else(|| {
+                Err(TransportError::Malformed {
+                    reason: "no recorded answer".to_owned(),
+                })
             })
-        })
     }
 
     fn address(&self) -> String {

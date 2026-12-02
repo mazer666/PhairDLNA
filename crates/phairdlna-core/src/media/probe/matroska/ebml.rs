@@ -73,9 +73,10 @@ pub fn element_at(bytes: &[u8], offset: usize) -> Option<Element> {
     let (id, id_length) = vint(bytes, offset, true)?;
     let (length, size_length) = vint(bytes, offset.checked_add(id_length)?, false)?;
     let start = offset.checked_add(id_length)?.checked_add(size_length)?;
-    // An element whose size is unknown reaches to the end of the window: the
+    // An element whose size is all-ones reaches to the end of the window: the
     // writer did not know the size when it wrote the element.
-    let end = if length == u64::MAX {
+    let unknown_size = (1u64 << (7 * size_length)) - 1;
+    let end = if length == unknown_size {
         bytes.len()
     } else {
         start
@@ -104,7 +105,8 @@ pub fn vint(bytes: &[u8], offset: usize, keep_marker: bool) -> Option<(u64, usiz
     let mut value = if keep_marker {
         first as u64
     } else {
-        (first & (0xff >> width)) as u64
+        let mask = 0xffu8.checked_shr(width as u32).unwrap_or(0);
+        (first & mask) as u64
     };
     for byte in &bytes[offset + 1..offset + width] {
         value = (value << 8) | *byte as u64;
@@ -129,4 +131,21 @@ pub fn float_value(bytes: &[u8]) -> Option<f64> {
         _ => return None,
     };
     value.is_finite().then_some(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{element_at, vint};
+
+    #[test]
+    fn eight_byte_vint_clears_marker_without_overflow() {
+        let bytes = [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09];
+        assert_eq!(vint(&bytes, 0, false), Some((9, 8)));
+
+        let void_elem = [0xec, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09];
+        let elem = element_at(&void_elem, 0).expect("valid 8-byte VINT Void element");
+        assert_eq!(elem.id, 0xec);
+        assert_eq!(elem.start, 9);
+        assert_eq!(elem.end, 9);
+    }
 }

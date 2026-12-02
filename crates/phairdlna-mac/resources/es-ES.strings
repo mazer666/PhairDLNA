@@ -317,6 +317,8 @@ prefs.expert_confirm_cancel = Cancelar
 prefs.expert_confirm_save = Guardar
 prefs.general.duration_value = {seconds} s
 prefs.general.not_configured = No configurado
+prefs.general.ffmpeg_bundled = Transcodificador LGPL integrado listo
+prefs.general.ffmpeg_system = FFmpeg del sistema ({path})
 prefs.general.root_entry = {name}: {path}
 
 notice.folders_restart_required = Las carpetas compartidas han cambiado. Reinicia el servidor para aplicar los cambios.

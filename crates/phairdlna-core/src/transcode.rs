@@ -7,7 +7,7 @@
 //! Example: construct [`TranscodeRunner`] from `Config::transcode`, call
 //!      [`TranscodeRunner::spawn`] with `&["-i", input]`, then [`TranscodeChild::wait`].
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -63,6 +63,74 @@ impl std::fmt::Display for TranscodeError {
 }
 
 impl std::error::Error for TranscodeError {}
+
+/// Where the FFmpeg executable used for live audio remuxing comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FfmpegSource {
+    /// Explicitly configured in `transcode.command`.
+    Configured(PathBuf),
+    /// Bundled alongside the application executable or inside `PhairDLNA.app`.
+    Bundled(PathBuf),
+    /// Found in standard system locations or `PATH`.
+    System(PathBuf),
+    /// No FFmpeg executable was found.
+    Missing,
+}
+
+impl FfmpegSource {
+    /// Returns the resolved executable path, if any.
+    pub fn path(&self) -> Option<&Path> {
+        match self {
+            Self::Configured(path) | Self::Bundled(path) | Self::System(path) => Some(path),
+            Self::Missing => None,
+        }
+    }
+}
+
+/// Resolves the FFmpeg executable to run: explicit config first, then bundled, then system.
+pub fn resolve_ffmpeg_command(configured: Option<&str>) -> Option<PathBuf> {
+    detect_ffmpeg(configured).path().map(Path::to_path_buf)
+}
+
+/// Detects which FFmpeg binary is available for live audio remuxing.
+pub fn detect_ffmpeg(configured: Option<&str>) -> FfmpegSource {
+    if let Some(explicit) = configured.map(str::trim).filter(|value| !value.is_empty()) {
+        return FfmpegSource::Configured(PathBuf::from(explicit));
+    }
+    if let Some(bundled) = find_bundled_ffmpeg() {
+        return FfmpegSource::Bundled(bundled);
+    }
+    if let Some(system) = find_system_ffmpeg() {
+        return FfmpegSource::System(system);
+    }
+    FfmpegSource::Missing
+}
+
+fn find_bundled_ffmpeg() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let candidates = [
+        dir.join("ffmpeg"),
+        dir.join("../Resources/ffmpeg"),
+        PathBuf::from("/Applications/PhairDLNA.app/Contents/MacOS/ffmpeg"),
+    ];
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+fn find_system_ffmpeg() -> Option<PathBuf> {
+    let fixed = [
+        "/opt/homebrew/bin/ffmpeg",
+        "/usr/local/bin/ffmpeg",
+        "/usr/bin/ffmpeg",
+    ];
+    if let Some(found) = fixed.into_iter().map(PathBuf::from).find(|p| p.is_file()) {
+        return Some(found);
+    }
+    let path_var = std::env::var_os("PATH")?;
+    std::env::split_paths(&path_var)
+        .map(|dir| dir.join("ffmpeg"))
+        .find(|candidate| candidate.is_file())
+}
 
 /// Builds the ffmpeg argument vector for a live audio remux.
 ///
