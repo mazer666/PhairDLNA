@@ -24,7 +24,7 @@ struct Input {
 }
 
 /// The controls held by the expert tab.
-pub(super) struct ExpertForm {
+pub(crate) struct ExpertForm {
     inputs: Vec<Input>,
     save: Retained<NSButton>,
     status: Retained<NSTextField>,
@@ -32,7 +32,7 @@ pub(super) struct ExpertForm {
 }
 
 impl ExpertForm {
-    pub(super) fn values(&self) -> Result<ExpertConfigDraft, crate::app::SettingsError> {
+    pub(crate) fn values(&self) -> Result<ExpertConfigDraft, crate::app::SettingsError> {
         let baseline = self.draft.fields();
         let mut draft = self.draft.clone();
         for input in &self.inputs {
@@ -67,18 +67,18 @@ impl ExpertForm {
             .ok_or(crate::app::SettingsError::InvalidField)
     }
 
-    pub(super) fn record_saved(&mut self, config: phairdlna_core::config::Config) {
+    pub(crate) fn record_saved(&mut self, config: phairdlna_core::config::Config) {
         self.draft = ExpertConfigDraft::new(config);
     }
 
-    pub(super) fn update_state(&self, strings: &Strings) {
+    pub(crate) fn update_state(&self, strings: &Strings) {
         self.save.setEnabled(true);
         self.save.setToolTip(Some(&NSString::from_str(
             strings.text("prefs.expert_save_help"),
         )));
     }
 
-    pub(super) fn set_status(&self, text: &str) {
+    pub(crate) fn set_status(&self, text: &str) {
         self.status.setStringValue(&NSString::from_str(text));
         self.status
             .setAccessibilityLabel(Some(&NSString::from_str(text)));
@@ -93,4 +93,4 @@ fn draft_value_changed(fields: &[crate::app::ExpertField], key: &str, value: &st
 }
 
 mod build;
-pub(super) use build::build_expert_tab;
+pub(crate) use build::build_expert_tab;

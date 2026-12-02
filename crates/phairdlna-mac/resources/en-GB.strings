@@ -114,6 +114,7 @@ prefs.about_desc = Privacy-first DLNA/UPnP media streaming server for macOS and 
 prefs.about_repo = GitHub Repository: {url}
 
 overview.title = PhairDLNA
+overview.tab_overview = Overview
 overview.heading = Your media server
 overview.accessibility.status = Server status
 overview.accessibility.library = Library contents

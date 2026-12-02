@@ -103,6 +103,7 @@ prefs.about_desc = Privatsphäre-orientierter DLNA/UPnP Medienserver für macOS 
 prefs.about_repo = GitHub Repository: {url}
 
 overview.title = PhairDLNA
+overview.tab_overview = Übersicht
 overview.heading = Dein Medienserver
 overview.accessibility.status = Serverstatus
 overview.accessibility.library = Inhalt der Mediathek

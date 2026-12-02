@@ -103,6 +103,7 @@ prefs.about_desc = Servidor multimedia DLNA/UPnP centrado en la privacidad para 
 prefs.about_repo = Repositorio en GitHub: {url}
 
 overview.title = PhairDLNA
+overview.tab_overview = Resumen
 overview.heading = Tu servidor multimedia
 overview.accessibility.status = Estado del servidor
 overview.accessibility.library = Contenido de la biblioteca

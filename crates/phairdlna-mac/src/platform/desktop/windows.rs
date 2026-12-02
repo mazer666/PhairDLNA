@@ -47,21 +47,13 @@ impl Desktop {
         }
     }
 
-    /// Shows the native preferences and configuration window.
+    /// Shows the integrated preferences tab inside the main window.
     pub(super) fn show_preferences(&mut self) {
-        if let Some(ref window) = self.prefs_window {
+        self.show_main_window();
+        if let Some(ref window) = self.main_window {
             window.refresh_expert_save_controls(self.app.strings());
-            window.show(self.marker);
-            return;
+            window.select_preferences_tab();
         }
-        let window = crate::platform::preferences_window::PreferencesWindow::new(
-            self.marker,
-            self.app.config_path(),
-            self.app.strings(),
-            &self.item.menu_target(),
-        );
-        window.show(self.marker);
-        self.prefs_window = Some(window);
     }
 
     /// Opens the overview and refreshes it from the current server snapshot.
@@ -80,6 +72,7 @@ impl Desktop {
         }
         let window = crate::platform::main_window::MainWindow::new(
             self.marker,
+            self.app.config_path(),
             self.app.strings(),
             self.app.snapshot(),
             self.item.menu_target(),

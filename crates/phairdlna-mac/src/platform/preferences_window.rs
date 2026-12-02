@@ -11,9 +11,9 @@ use objc2::MainThreadMarker;
 use objc2_app_kit::{NSAutoresizingMaskOptions, NSFont, NSPanel, NSTabView, NSWindowStyleMask};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
-mod expert;
-mod general;
-mod tabs;
+pub(crate) mod expert;
+pub(crate) mod general;
+pub(crate) mod tabs;
 use crate::platform::bridge::MenuTarget;
 use tabs::build_tabs;
 

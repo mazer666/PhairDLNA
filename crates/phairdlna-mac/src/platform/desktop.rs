@@ -57,8 +57,6 @@ pub struct Desktop {
     /// The entries that the menu shows now, so that the menu is built again
     /// only when they change.
     written: Vec<crate::menu::MenuEntry>,
-    /// The preferences window when open.
-    prefs_window: Option<super::preferences_window::PreferencesWindow>,
     /// The native server overview when it has been opened.
     main_window: Option<super::main_window::MainWindow>,
 }
@@ -81,7 +79,6 @@ impl Desktop {
             item,
             _timer: timer,
             written: Vec::new(),
-            prefs_window: None,
             main_window: None,
         };
         desktop
@@ -240,8 +237,6 @@ impl Desktop {
                 can_edit_settings,
                 &settings,
             );
-        }
-        if let Some(ref window) = self.prefs_window {
             window.refresh_expert_save_controls(self.app.strings());
         }
         if entries == self.written {

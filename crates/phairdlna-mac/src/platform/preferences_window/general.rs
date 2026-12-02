@@ -12,11 +12,11 @@ use objc2::MainThreadMarker;
 use objc2_app_kit::NSTabViewItem;
 use phairdlna_core::config::Config;
 
-pub(super) struct GeneralTab {
-    pub(super) tab: Retained<NSTabViewItem>,
+pub(crate) struct GeneralTab {
+    pub(crate) tab: Retained<NSTabViewItem>,
 }
 
-pub(super) fn build_general_tab(
+pub(crate) fn build_general_tab(
     marker: MainThreadMarker,
     config: &Config,
     available: bool,

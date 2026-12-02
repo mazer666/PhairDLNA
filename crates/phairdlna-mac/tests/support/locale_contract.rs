@@ -214,6 +214,7 @@ const BASE_KEYS: &[&str] = &[
     "overview.state.scanning",
     "overview.state.stopped",
     "overview.title",
+    "overview.tab_overview",
 ];
 
 /// The literals that are not texts of the user interface.

@@ -10,7 +10,7 @@ use crate::model::ServerState;
 impl Desktop {
     /// Validates and saves the complete expert configuration draft.
     pub(super) fn save_expert_settings(&mut self) {
-        let Some(ref window) = self.prefs_window else {
+        let Some(ref window) = self.main_window else {
             return;
         };
         let draft = match window.expert_values() {
@@ -22,7 +22,7 @@ impl Desktop {
         };
         if draft.changed_fields().is_empty() {
             let message = self.app.localized_text("prefs.expert_no_changes");
-            if let Some(window) = &self.prefs_window {
+            if let Some(window) = &self.main_window {
                 window.set_expert_status(&message);
             }
             return;
@@ -46,7 +46,7 @@ impl Desktop {
 
     fn report_expert_error(&mut self, key: &str) {
         let message = self.app.localized_text(key);
-        if let Some(window) = &self.prefs_window {
+        if let Some(window) = &self.main_window {
             window.set_expert_status(&message);
         }
         self.app.set_notice(message);
@@ -54,7 +54,7 @@ impl Desktop {
     }
 
     fn report_expert_saved(&mut self, config: phairdlna_core::config::Config) {
-        if let Some(window) = self.prefs_window.as_mut() {
+        if let Some(window) = self.main_window.as_mut() {
             window.expert_saved(config);
         }
         let notice_key = if self.app.snapshot().state == ServerState::Stopped {
@@ -63,7 +63,7 @@ impl Desktop {
             "prefs.expert_restart_notice"
         };
         let message = self.app.localized_text(notice_key);
-        if let Some(window) = &self.prefs_window {
+        if let Some(window) = &self.main_window {
             window.set_expert_status(&message);
         }
         self.app.set_notice(message);

@@ -4,15 +4,18 @@
 //! Why: ordinary users need a clear home for setup and status without a browser.
 //! Example: launching the app opens this standard window; the menu bar remains a quick route back.
 
+use std::path::Path;
+
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
 use objc2_app_kit::{
-    NSApplication, NSAutoresizingMaskOptions, NSScrollView, NSViewController, NSWindow,
-    NSWindowStyleMask,
+    NSApplication, NSAutoresizingMaskOptions, NSFont, NSScrollView, NSTabView, NSTabViewItem,
+    NSView, NSViewController, NSWindow, NSWindowStyleMask,
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 use super::bridge::MenuTarget;
+use super::preferences_window::expert::ExpertForm;
 use crate::app::ServerSettings;
 use crate::model::{ServerSnapshot, ServerState};
 use crate::text::Strings;
@@ -20,18 +23,21 @@ use crate::text::Strings;
 mod layout;
 use layout::OverviewViews;
 
-/// The overview window and its responsive, scrollable controls.
+/// The overview window and its responsive, scrollable tabs.
 pub struct MainWindow {
     window: Retained<NSWindow>,
     views: OverviewViews,
+    tab_view: Retained<NSTabView>,
+    expert_form: ExpertForm,
     /// Keeps the AppKit target alive for as long as its button exists.
     _target: MenuTarget,
 }
 
 impl MainWindow {
-    /// Creates the overview using system window and text styles.
+    /// Creates the main window with integrated Overview, General, Expert, and About tabs.
     pub fn new(
         mtm: MainThreadMarker,
+        config_path: &Path,
         strings: &Strings,
         snapshot: &ServerSnapshot,
         target: MenuTarget,
@@ -43,7 +49,7 @@ impl MainWindow {
         let scroll = NSScrollView::new(mtm);
         scroll.setFrame(NSRect::new(
             NSPoint::new(0.0, 0.0),
-            NSSize::new(840.0, 620.0),
+            NSSize::new(840.0, 600.0),
         ));
         scroll.setAutoresizingMask(
             NSAutoresizingMaskOptions::ViewWidthSizable
@@ -52,17 +58,41 @@ impl MainWindow {
         scroll.setHasVerticalScroller(true);
         scroll.setHasHorizontalScroller(false);
         scroll.setDocumentView(Some(&views.document));
+
+        let tabs = super::preferences_window::tabs::build_tabs(mtm, config_path, strings, &target);
+        let overview_item = NSTabViewItem::new();
+        overview_item.setLabel(&NSString::from_str(strings.text("overview.tab_overview")));
+        overview_item.setView(Some(&scroll));
+        tabs.tab_view.insertTabViewItem_atIndex(&overview_item, 0);
+        tabs.tab_view.selectTabViewItemAtIndex(0);
+        tabs.tab_view.setFont(&NSFont::systemFontOfSize(13.0));
+        tabs.tab_view.setFrame(NSRect::new(
+            NSPoint::new(12.0, 12.0),
+            NSSize::new(876.0, 636.0),
+        ));
+        tabs.tab_view.setAutoresizingMask(
+            NSAutoresizingMaskOptions::ViewWidthSizable
+                | NSAutoresizingMaskOptions::ViewHeightSizable,
+        );
+
+        let container = NSView::new(mtm);
+        container.setFrame(NSRect::new(
+            NSPoint::new(0.0, 0.0),
+            NSSize::new(900.0, 660.0),
+        ));
+        container.addSubview(&tabs.tab_view);
+
         let controller = NSViewController::new(mtm);
-        controller.setView(&scroll);
+        controller.setView(&container);
         let window = NSWindow::windowWithContentViewController(&controller);
-        window.setContentSize(NSSize::new(840.0, 620.0));
+        window.setContentSize(NSSize::new(900.0, 660.0));
         window.setStyleMask(
             NSWindowStyleMask::Titled
                 | NSWindowStyleMask::Closable
                 | NSWindowStyleMask::Miniaturizable
                 | NSWindowStyleMask::Resizable,
         );
-        window.setContentMinSize(NSSize::new(680.0, 520.0));
+        window.setContentMinSize(NSSize::new(720.0, 540.0));
         window.setTitle(&NSString::from_str(strings.text("overview.title")));
         window.center();
         target.attach_window_delegate(&window);
@@ -70,6 +100,8 @@ impl MainWindow {
         let result = Self {
             window,
             views,
+            tab_view: tabs.tab_view,
+            expert_form: tabs.expert_form,
             _target: target,
         };
         result.update(strings, snapshot, notice, folder_action_available, settings);
@@ -180,6 +212,33 @@ impl MainWindow {
         let _ = app.setActivationPolicy(objc2_app_kit::NSApplicationActivationPolicy::Regular);
         self.window.makeKeyAndOrderFront(None);
         app.activate();
+    }
+
+    /// Switches to the General Settings tab inside the main window.
+    pub fn select_preferences_tab(&self) {
+        self.tab_view.selectTabViewItemAtIndex(1);
+    }
+
+    /// Reads the draft controls before an expert save.
+    pub fn expert_values(
+        &self,
+    ) -> Result<crate::app::ExpertConfigDraft, crate::app::SettingsError> {
+        self.expert_form.values()
+    }
+
+    /// Updates the save control from the direct port-availability check.
+    pub fn refresh_expert_save_controls(&self, strings: &Strings) {
+        self.expert_form.update_state(strings);
+    }
+
+    /// Marks the currently displayed draft as the saved baseline.
+    pub fn expert_saved(&mut self, config: phairdlna_core::config::Config) {
+        self.expert_form.record_saved(config);
+    }
+
+    /// Shows save, validation or recovery feedback in the expert tab itself.
+    pub fn set_expert_status(&self, text: &str) {
+        self.expert_form.set_status(text);
     }
 }
 

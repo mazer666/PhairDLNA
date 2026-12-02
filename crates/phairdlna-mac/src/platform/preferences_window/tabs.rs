@@ -20,12 +20,12 @@ use crate::platform::bridge::MenuTarget;
 pub(super) const TAB_WIDTH: f64 = 828.0;
 pub(super) const TAB_HEIGHT: f64 = 608.0;
 
-pub(super) struct PreferenceTabs {
-    pub(super) tab_view: Retained<NSTabView>,
-    pub(super) expert_form: ExpertForm,
+pub(crate) struct PreferenceTabs {
+    pub(crate) tab_view: Retained<NSTabView>,
+    pub(crate) expert_form: ExpertForm,
 }
 
-pub(super) fn build_tabs(
+pub(crate) fn build_tabs(
     mtm: MainThreadMarker,
     config_path: &Path,
     strings: &crate::text::Strings,
