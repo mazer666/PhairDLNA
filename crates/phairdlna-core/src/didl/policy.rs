@@ -14,7 +14,8 @@ use crate::catalogue::mime::HTTP_GET;
 use crate::catalogue::ContentItem;
 use crate::didl::protocol_info::{
     DlnaFlags, ProtocolInfo, DLNA_CONVERSION, DLNA_CONVERSION_NONE, DLNA_CONVERSION_TRANSCODED,
-    DLNA_FLAGS, DLNA_OPERATION, DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_PROFILE,
+    DLNA_FLAGS, DLNA_OPERATION, DLNA_OPERATION_BYTE_RANGE_SEEK, DLNA_OPERATION_TIME_SEEK,
+    DLNA_PROFILE, LIVE_REMUX_CONTENT_TYPE,
 };
 use crate::didl::remux::should_remux_item;
 
@@ -136,7 +137,14 @@ impl ProtocolPolicy {
         content_format: &str,
         profile: Option<&str>,
     ) -> Option<ProtocolInfo> {
-        self.entry(content_format, profile, self.remuxes(item))
+        let remux = self.remuxes(item);
+        let format = if remux {
+            LIVE_REMUX_CONTENT_TYPE
+        } else {
+            content_format
+        };
+        let profile = if remux { None } else { profile };
+        self.entry(format, profile, remux)
     }
 
     /// Builds the entry of a resource.
@@ -164,7 +172,7 @@ impl ProtocolPolicy {
             }
         }
         if live_remux {
-            tokens.push(format!("{DLNA_OPERATION}=00"));
+            tokens.push(format!("{DLNA_OPERATION}={DLNA_OPERATION_TIME_SEEK}"));
             tokens.push(format!("{DLNA_CONVERSION}={DLNA_CONVERSION_TRANSCODED}"));
         } else if self.byte_range_seek {
             tokens.push(format!("{DLNA_OPERATION}={DLNA_OPERATION_BYTE_RANGE_SEEK}"));

@@ -9,7 +9,7 @@ fn defaults_and_empty_configuration_keep_transcoding_off() {
     assert!(!config.transcode.enabled);
     assert_eq!(config.transcode.command, None);
     assert_eq!(config.transcode.target_audio_codec.as_deref(), Some("ac3"));
-    assert_eq!(config.transcode.max_process_duration_seconds, 30);
+    assert_eq!(config.transcode.max_process_duration_seconds, 18000);
 
     let parsed = Config::parse("").expect("empty config has safe defaults");
     assert_eq!(parsed.transcode, config.transcode);
@@ -25,12 +25,21 @@ fn audio_remux_arguments_keep_each_value_as_an_argv_entry() {
             "file",
             "-i",
             "/media/a b.mkv",
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0",
+            "-sn",
             "-c:v",
             "copy",
             "-c:a",
             "ac3",
+            "-ar",
+            "48000",
+            "-af",
+            "aformat=channel_layouts=mono|stereo|3.0|4.0|5.0|5.1",
             "-f",
-            "matroska",
+            "mpegts",
             "-"
         ]
     );

@@ -50,7 +50,8 @@ COMMON_FLAGS=(
     --disable-autodetect
     --enable-protocol=file,pipe
     --enable-demuxer=matroska,mov,mpegts,avi
-    --enable-muxer=matroska
+    --enable-muxer=matroska,mpegts
+    --enable-bsf=hevc_mp4toannexb,h264_mp4toannexb,aac_adtstoasc,pgs_frame_merge,vp9_superframe
     --enable-parser=aac,ac3,dca,hevc,h264,mlp,mpegaudio,flac,opus,vorbis
     --enable-decoder=dca,truehd,mlp,eac3,ac3,aac,mp3,flac,opus,vorbis,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le
     --enable-encoder=ac3,aac

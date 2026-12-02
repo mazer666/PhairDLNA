@@ -12,8 +12,11 @@
 
 use crate::catalogue::mime::HTTP_GET;
 
-/// The media type emitted by the configured live Matroska remux.
-pub const LIVE_REMUX_CONTENT_TYPE: &str = "video/x-matroska";
+/// The source media type eligible for live audio remuxing.
+pub const REMUX_SOURCE_CONTENT_TYPE: &str = "video/x-matroska";
+
+/// The media type emitted by the configured live MPEG-TS remux.
+pub const LIVE_REMUX_CONTENT_TYPE: &str = "video/mpeg";
 
 /// The token of the DLNA media format profile.
 pub const DLNA_PROFILE: &str = "DLNA.ORG_PN";
@@ -29,6 +32,9 @@ pub const DLNA_FLAGS: &str = "DLNA.ORG_FLAGS";
 
 /// The operation that says that the server can seek by byte range.
 pub const DLNA_OPERATION_BYTE_RANGE_SEEK: &str = "01";
+
+/// The operation that says that the server can seek by time (`TimeSeekRange.dlna.org`).
+pub const DLNA_OPERATION_TIME_SEEK: &str = "10";
 
 /// The conversion that says that the content is not transcoded.
 pub const DLNA_CONVERSION_NONE: &str = "0";

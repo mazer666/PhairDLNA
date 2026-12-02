@@ -26,6 +26,7 @@ use tokio::sync::OwnedSemaphorePermit;
 pub(super) async fn start(
     path: &Path,
     settings: &TranscodeSection,
+    start_seconds: Option<f64>,
     transfer: TransferHandle,
     permit: OwnedSemaphorePermit,
     process_permit: OwnedSemaphorePermit,
@@ -38,7 +39,7 @@ pub(super) async fn start(
         .ok_or("no transcoder command is configured or bundled")?;
     let args = build_audio_remux_args(
         path,
-        None,
+        start_seconds,
         settings.target_audio_codec.as_deref().unwrap_or("ac3"),
     );
     let mut child = Command::new(command)
@@ -53,7 +54,7 @@ pub(super) async fn start(
         .stdout
         .take()
         .ok_or("transcoder stdout is unavailable")?;
-    let (sender, receiver) = mpsc::channel(4);
+    let (sender, receiver) = mpsc::channel(16);
     let timeout = Duration::from_secs(settings.max_process_duration_seconds);
     tokio::spawn(async move {
         let _guards = (transfer, permit, process_permit, token);
@@ -87,7 +88,7 @@ async fn forward_child(
     stdout: &mut tokio::process::ChildStdout,
     sender: &mpsc::Sender<Result<Bytes, std::io::Error>>,
 ) -> Result<(), std::io::Error> {
-    let mut buffer = vec![0_u8; 16 * 1024];
+    let mut buffer = vec![0_u8; 64 * 1024];
     loop {
         let read = stdout.read(&mut buffer).await?;
         if read == 0 {

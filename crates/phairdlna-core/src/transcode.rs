@@ -135,7 +135,8 @@ fn find_system_ffmpeg() -> Option<PathBuf> {
 /// Builds the ffmpeg argument vector for a live audio remux.
 ///
 /// Video packets are copied unchanged while audio is encoded to `audio_codec`;
-/// Matroska is written to stdout so the daemon can stream it to the client.
+/// MPEG-TS is written to stdout so B-frame timestamps stay monotonic and the
+/// daemon can stream cleanly to DLNA renderers.
 /// The returned values are individual argv entries and must never be joined
 /// into a shell command.
 pub fn build_audio_remux_args(
@@ -143,7 +144,7 @@ pub fn build_audio_remux_args(
     start_seconds: Option<f64>,
     audio_codec: &str,
 ) -> Vec<String> {
-    let mut args = Vec::with_capacity(14);
+    let mut args = Vec::with_capacity(22);
     args.extend(["-protocol_whitelist".to_owned(), "file".to_owned()]);
     if let Some(seconds) = start_seconds.filter(|seconds| seconds.is_finite() && *seconds >= 0.0) {
         args.extend(["-ss".to_owned(), seconds.to_string()]);
@@ -151,12 +152,21 @@ pub fn build_audio_remux_args(
     args.extend([
         "-i".to_owned(),
         input_path.to_string_lossy().into_owned(),
+        "-map".to_owned(),
+        "0:v:0".to_owned(),
+        "-map".to_owned(),
+        "0:a:0".to_owned(),
+        "-sn".to_owned(),
         "-c:v".to_owned(),
         "copy".to_owned(),
         "-c:a".to_owned(),
         audio_codec.to_owned(),
+        "-ar".to_owned(),
+        "48000".to_owned(),
+        "-af".to_owned(),
+        "aformat=channel_layouts=mono|stereo|3.0|4.0|5.0|5.1".to_owned(),
         "-f".to_owned(),
-        "matroska".to_owned(),
+        "mpegts".to_owned(),
         "-".to_owned(),
     ]);
     args

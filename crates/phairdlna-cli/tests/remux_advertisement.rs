@@ -30,8 +30,8 @@ fn remux_browse_matches_live_http_response_and_rejects_ranges() {
         )),
     );
     let protocol_info = protocol_info(&browse.text());
-    assert_eq!(protocol_info.split(':').nth(2), Some("video/x-matroska"));
-    assert!(protocol_info.contains("DLNA.ORG_OP=00"));
+    assert_eq!(protocol_info.split(':').nth(2), Some("video/mpeg"));
+    assert!(protocol_info.contains("DLNA.ORG_OP=10"));
     assert!(protocol_info.contains("DLNA.ORG_CI=1"));
     assert!(
         !resource_tag(&browse.text()).contains(" size=\""),
@@ -89,7 +89,7 @@ fn a_file_with_dts_is_remuxed_for_the_television_of_lg() {
     );
     let protocol_info = protocol_info(&browse.text());
     assert!(
-        protocol_info.contains("DLNA.ORG_OP=00"),
+        protocol_info.contains("DLNA.ORG_OP=10"),
         "a file with DTS is remuxed: {protocol_info}"
     );
     assert!(protocol_info.contains("DLNA.ORG_CI=1"));
@@ -159,7 +159,7 @@ fn a_trusted_client_gets_the_transcoder() {
     );
     let protocol_info = protocol_info(&browse.text());
     assert!(
-        protocol_info.contains("DLNA.ORG_OP=00"),
+        protocol_info.contains("DLNA.ORG_OP=10"),
         "a trusted client is served by the transcoder: {protocol_info}"
     );
 
@@ -249,7 +249,7 @@ fn assert_matches(protocol_info: &str, response: &Answer, seekable: bool) {
         assert_eq!(response.header("connection"), Some("close"));
         assert!(response
             .header("contentfeatures.dlna.org")
-            .is_some_and(|value| value.contains("DLNA.ORG_OP=00;DLNA.ORG_CI=1")));
+            .is_some_and(|value| value.contains("DLNA.ORG_OP=10;DLNA.ORG_CI=1")));
     }
 }
 

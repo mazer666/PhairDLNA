@@ -20,7 +20,7 @@
 //! path.
 
 use crate::catalogue::{ContentItem, MediaKind};
-use crate::didl::protocol_info::LIVE_REMUX_CONTENT_TYPE;
+use crate::didl::protocol_info::REMUX_SOURCE_CONTENT_TYPE;
 use crate::media::{AUDIO_AAC, AUDIO_AC3, AUDIO_DTS, AUDIO_EAC3, AUDIO_MP3, AUDIO_TRUEHD};
 
 /// The audio codecs that a television plays without a remux.
@@ -42,7 +42,7 @@ const REMUX_AUDIO_CODECS: [&str; 2] = [AUDIO_DTS, AUDIO_TRUEHD];
 /// a video file, and a playlist, a picture or a song is not one (`FUN-012`).
 pub fn remuxable_item(item: &ContentItem) -> bool {
     matches!(item.kind, MediaKind::Movie | MediaKind::VideoBroadcast)
-        && item.metadata.mime_type.as_deref() == Some(LIVE_REMUX_CONTENT_TYPE)
+        && item.metadata.mime_type.as_deref() == Some(REMUX_SOURCE_CONTENT_TYPE)
 }
 
 /// Whether the file of the item is handed to the transcoder.

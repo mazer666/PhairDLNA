@@ -75,6 +75,10 @@ pub(super) async fn media(
     // own `User-Agent` (`S-01`).
     let transcode_enabled =
         context.transcode.enabled && context.trusts(peer_address(connect.as_ref()));
+    let time_seek_seconds = headers
+        .get("timeseekrange.dlna.org")
+        .and_then(|value| value.to_str().ok())
+        .and_then(parse_time_seek_range);
     let response = media_answer(
         &answer,
         &context,
@@ -82,6 +86,7 @@ pub(super) async fn media(
         is_head,
         profile_matches,
         transcode_enabled,
+        time_seek_seconds,
         ResponseResources {
             permit,
             transfer,
@@ -151,10 +156,12 @@ struct RemuxRequest<'a> {
     is_head: bool,
     profile_matches: bool,
     transcode_enabled: bool,
+    time_seek_seconds: Option<f64>,
     response: Response,
 }
 
 /// Turns the core's delivery decision into an HTTP answer.
+#[allow(clippy::too_many_arguments)]
 async fn media_answer(
     answer: &phairdlna_core::http::response::MediaResponse,
     context: &ServerContext,
@@ -162,6 +169,7 @@ async fn media_answer(
     is_head: bool,
     profile_matches: bool,
     transcode_enabled: bool,
+    time_seek_seconds: Option<f64>,
     resources: ResponseResources,
 ) -> Response {
     let response = response_headers(answer);
@@ -176,6 +184,7 @@ async fn media_answer(
             is_head,
             profile_matches,
             transcode_enabled,
+            time_seek_seconds,
             response,
         },
         &mut resources,
@@ -219,15 +228,19 @@ async fn remux_response(
         is_head,
         profile_matches,
         transcode_enabled,
+        time_seek_seconds,
         response,
     } = request;
     // The rule is the one of the core, so that the document and the delivery
     // cannot drift apart: a client that reads the `res` element gets what the
     // element promised (`INT-078`).
-    let selected = context
+    let item = context
         .library
-        .with_catalogue(|catalogue| catalogue.item_of(id))
-        .is_some_and(|item| should_remux_item(transcode_enabled, &item, profile_matches));
+        .with_catalogue(|catalogue| catalogue.item_of(id));
+    let selected = item
+        .as_ref()
+        .is_some_and(|item| should_remux_item(transcode_enabled, item, profile_matches));
+    let duration = item.and_then(|item| item.metadata.duration);
     if remux_range_rejected(&answer.body, selected) {
         return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
     }
@@ -249,6 +262,8 @@ async fn remux_response(
         response,
         path,
         &context.transcode,
+        time_seek_seconds,
+        duration,
         resources.transfer,
         permit,
         &context.transcode_slots,
@@ -272,6 +287,28 @@ async fn remux_response(
 /// treating offset `0` as a full-stream start avoids spurious `416` failures.
 fn remux_range_rejected(body: &CoreBody, selected: bool) -> bool {
     selected && matches!(body, CoreBody::Slice { offset, .. } if *offset > 0)
+}
+
+/// Parses a DLNA `TimeSeekRange.dlna.org` header (e.g. `npt=120.5-` or `npt=01:02:03.5-`).
+fn parse_time_seek_range(value: &str) -> Option<f64> {
+    let npt = value.trim().strip_prefix("npt=")?;
+    let start = npt.split('-').next()?.trim();
+    if start.is_empty() {
+        return None;
+    }
+    let seconds = if start.contains(':') {
+        let mut parts = start.split(':').rev();
+        let secs: f64 = parts.next()?.parse().ok()?;
+        let mins: f64 = parts.next()?.parse().ok()?;
+        let hours: f64 = parts.next().unwrap_or("0").parse().ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
+        hours * 3600.0 + mins * 60.0 + secs
+    } else {
+        start.parse().ok()?
+    };
+    (seconds.is_finite() && seconds >= 0.0).then_some(seconds)
 }
 
 /// Builds a response body from the core's delivery decision.
@@ -392,5 +429,15 @@ mod tests {
             },
             false
         ));
+    }
+
+    #[test]
+    fn time_seek_range_parses_seconds_and_hms() {
+        use super::parse_time_seek_range;
+        assert_eq!(parse_time_seek_range("npt=0-"), Some(0.0));
+        assert_eq!(parse_time_seek_range("npt=125.5-"), Some(125.5));
+        assert_eq!(parse_time_seek_range("npt=01:02:03.5-3600"), Some(3723.5));
+        assert_eq!(parse_time_seek_range("npt=-10"), None);
+        assert_eq!(parse_time_seek_range("bytes=0-"), None);
     }
 }

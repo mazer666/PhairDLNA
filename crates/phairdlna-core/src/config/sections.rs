@@ -245,7 +245,7 @@ impl Default for TranscodeSection {
             enabled: false,
             command: None,
             target_audio_codec: Some("ac3".to_owned()),
-            max_process_duration_seconds: 30,
+            max_process_duration_seconds: 18000,
         }
     }
 }
