@@ -244,10 +244,14 @@ async fn remux_response(
     if remux_range_rejected(&answer.body, selected) {
         return Some(StatusCode::RANGE_NOT_SATISFIABLE.into_response());
     }
-    let selected =
-        selected && !is_head && matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. });
-    if !selected {
+    let remux_eligible = selected && matches!(&answer.body, CoreBody::Whole | CoreBody::Slice { .. } | CoreBody::None);
+    if !remux_eligible {
         return None;
+    }
+    if is_head {
+        let mut head_response = response;
+        super::media_remux::apply_headers(&mut head_response, time_seek_seconds, duration);
+        return Some(head_response);
     }
     if !resources
         .as_ref()

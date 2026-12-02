@@ -45,6 +45,16 @@ pub(super) async fn response(
         token,
     )
     .await?;
+    apply_headers(&mut response, start_seconds, duration);
+    Ok(response)
+}
+
+/// Applies live-remux HTTP headers to both `HEAD` and `GET` responses.
+pub(super) fn apply_headers(
+    response: &mut Response,
+    start_seconds: Option<f64>,
+    duration: Option<Duration>,
+) {
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(
         header::CONTENT_TYPE,
@@ -75,5 +85,4 @@ pub(super) async fn response(
     response
         .headers_mut()
         .insert(header::CONNECTION, HeaderValue::from_static("close"));
-    Ok(response)
 }
