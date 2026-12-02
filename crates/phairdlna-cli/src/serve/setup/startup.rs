@@ -346,6 +346,7 @@ fn build_server_context(
         transcode: config.transcode.clone(),
         trusted,
         transcode_slots: Arc::new(tokio::sync::Semaphore::new(2)),
+        remux_clients: Arc::default(),
     });
     Ok((context, limits))
 }

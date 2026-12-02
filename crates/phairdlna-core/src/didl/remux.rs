@@ -47,36 +47,25 @@ pub fn remuxable_item(item: &ContentItem) -> bool {
 
 /// Whether the file of the item is handed to the transcoder.
 ///
-/// The three answers are the three gates:
+/// The four answers are the four gates:
 ///
 /// 1. The user asked for a transcoder. A server without a transcoder never
 ///    starts one (`FUN-012`).
-/// 2. The item is a Matroska video — see [`remuxable_item`].
-/// 3. The sound of the file is one the client cannot play on its own.
-///
-/// A file whose sound the server knows to be harmless is never remuxed, so
-/// that the client keeps its seeking. A file whose sound the server does not
-/// know is remuxed only for a client whose profile the server knows: such a
-/// client is known to have trouble with the sound, and the careful path is
-/// the one that plays.
-///
-/// The two codecs that no television decodes on its own — DTS and TrueHD — are
-/// remuxed for every client. The picture of such a file arrives everywhere,
-/// and only the sound is missing; the price of the sound is the seeking of
-/// the file.
+/// 2. The client belongs to a television profile whose quirks require audio
+///    remuxing (`profile_matches`). Capable players like Kodi or VLC decode
+///    DTS/TrueHD natively and keep direct play with byte-range seeking.
+/// 3. The item is a Matroska video — see [`remuxable_item`].
+/// 4. The sound of the file is not already directly playable by the television.
 pub fn should_remux_item(
     transcode_enabled: bool,
     item: &ContentItem,
     profile_matches: bool,
 ) -> bool {
-    if !transcode_enabled || !remuxable_item(item) {
+    if !transcode_enabled || !profile_matches || !remuxable_item(item) {
         return false;
     }
     let codec = item.metadata.audio_codec.as_deref();
-    if is_remux_codec(codec) {
-        return true;
-    }
-    profile_matches && !is_direct_play_codec(codec)
+    !is_direct_play_codec(codec)
 }
 
 /// Whether the codec is one that a television cannot decode on its own.

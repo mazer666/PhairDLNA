@@ -69,12 +69,13 @@ pub(super) async fn media(
     let user_agent = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|value| value.to_str().ok());
-    let profile_matches = context.profiles.match_client(user_agent).is_some();
+    let peer_ip = peer_address(connect.as_ref());
+    let profile_matches = context.profiles.match_client(user_agent).is_some()
+        || peer_ip.is_some_and(|ip| context.is_remux_client(ip));
     // Only a client that is trusted with the transcoder may start one: the
     // transcoder is a child process, and a client on the network writes its
     // own `User-Agent` (`S-01`).
-    let transcode_enabled =
-        context.transcode.enabled && context.trusts(peer_address(connect.as_ref()));
+    let transcode_enabled = context.transcode.enabled && context.trusts(peer_ip);
     let time_seek_seconds = headers
         .get("timeseekrange.dlna.org")
         .and_then(|value| value.to_str().ok())
@@ -94,6 +95,34 @@ pub(super) async fn media(
         },
     )
     .await;
+    let status_text = response.status().as_u16().to_string();
+    let content_type = response
+        .headers()
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("-")
+        .to_owned();
+    let content_length = response
+        .headers()
+        .get(axum::http::header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("-")
+        .to_owned();
+    let range_text = headers
+        .get(axum::http::header::RANGE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("-");
+    context.logger.info(
+        "media request served",
+        &[
+            ("method", method.as_str()),
+            ("status", &status_text),
+            ("content_type", &content_type),
+            ("content_length", &content_length),
+            ("range", range_text),
+            ("profile_match", if profile_matches { "true" } else { "false" }),
+        ],
+    );
     // The time the server needed to prepare the answer is a hint about the
     // machine: the scheduler uses it to decide whether the background work
     // has to yield (`RES-003`).

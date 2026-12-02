@@ -16,7 +16,7 @@ use crate::catalogue::mime::HTTP_GET;
 pub const REMUX_SOURCE_CONTENT_TYPE: &str = "video/x-matroska";
 
 /// The media type emitted by the configured live MPEG-TS remux.
-pub const LIVE_REMUX_CONTENT_TYPE: &str = "video/mpeg";
+pub const LIVE_REMUX_CONTENT_TYPE: &str = "video/mp2t";
 
 /// The token of the DLNA media format profile.
 pub const DLNA_PROFILE: &str = "DLNA.ORG_PN";

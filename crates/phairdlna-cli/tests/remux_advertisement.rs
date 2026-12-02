@@ -30,7 +30,7 @@ fn remux_browse_matches_live_http_response_and_rejects_ranges() {
         )),
     );
     let protocol_info = protocol_info(&browse.text());
-    assert_eq!(protocol_info.split(':').nth(2), Some("video/mpeg"));
+    assert_eq!(protocol_info.split(':').nth(2), Some("video/mp2t"));
     assert!(protocol_info.contains("DLNA.ORG_OP=10"));
     assert!(protocol_info.contains("DLNA.ORG_CI=1"));
     assert!(

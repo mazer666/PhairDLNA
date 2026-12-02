@@ -67,6 +67,8 @@ pub struct ServerContext {
     pub trusted: TrustedClients,
     /// Per-daemon transcode process concurrency slots.
     pub transcode_slots: Arc<tokio::sync::Semaphore>,
+    /// Client IPs recently seen with a TV profile requiring lossless-audio remuxing.
+    pub remux_clients: Arc<std::sync::RwLock<std::collections::HashSet<IpAddr>>>,
 }
 
 impl ServerContext {
@@ -77,6 +79,24 @@ impl ServerContext {
     /// only those clients start a transcoder (`S-01`).
     pub fn trusts(&self, address: Option<IpAddr>) -> bool {
         self.trusted.admits(address.as_ref())
+    }
+
+    /// Remembers whether a client IP identified itself as a remux-needing TV.
+    pub fn set_remux_client(&self, ip: IpAddr, remux: bool) {
+        if let Ok(mut clients) = self.remux_clients.write() {
+            if remux {
+                clients.insert(ip);
+            } else {
+                clients.remove(&ip);
+            }
+        }
+    }
+
+    /// Whether a client IP was previously seen with a remux-needing TV profile.
+    pub fn is_remux_client(&self, ip: IpAddr) -> bool {
+        self.remux_clients
+            .read()
+            .is_ok_and(|clients| clients.contains(&ip))
     }
 }
 
@@ -296,6 +316,9 @@ fn protocol_policy(
     address: Option<IpAddr>,
 ) -> phairdlna_core::didl::ProtocolPolicy {
     let profile_matches = context.profiles.match_client(user_agent).is_some();
+    if let Some(ip) = address {
+        context.set_remux_client(ip, profile_matches);
+    }
     let transcode_enabled = context.transcode.enabled && context.trusts(address);
     context
         .profiles
