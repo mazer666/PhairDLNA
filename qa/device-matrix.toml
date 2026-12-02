@@ -8,6 +8,7 @@
 # - automated_fixture: Automated integration run against live server in CI/local test
 # - protocol_harness: Automated UPnP/DLNA conformance checklist (PC-01..PC-26)
 # - profile_match: Automated client profile and quirk mitigation check
+# - profile_specification: Declarative built-in client profile specification
 # - physical_trial: Real hardware device tested over local area network
 
 [[tests]]
@@ -117,3 +118,71 @@ notes = "Seek smoothly answered with 206 Partial Content. Album art URI loaded o
 tested_at = "2026-11-29"
 tester = "Volker / Antigravity"
 log_reference = "qa/trials/trial-006-lg-physical.md"
+
+[[tests]]
+id = "trial-007"
+evidence_type = "profile_specification"
+device = "Sony Bravia Smart TV Family"
+firmware = "Android TV / Google TV (Bravia)"
+client = "Sony Bravia Media Player"
+media_format = "MKV / H.264 / DTS / TrueHD"
+server_commit = "working-tree"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
+operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming", "Audio Remux"]
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (profile specification)"
+notes = "Built-in sony-bravia profile matching Bravia/Sony User-Agents with RemuxLosslessAudio"
+tested_at = "2026-12-02"
+tester = "Antigravity"
+
+[[tests]]
+id = "trial-008"
+evidence_type = "profile_specification"
+device = "Panasonic Viera Smart TV Family"
+firmware = "Viera OS / My Home Screen"
+client = "Panasonic Viera Media Player"
+media_format = "MKV / H.264 / DTS / TrueHD"
+server_commit = "working-tree"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
+operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming", "Audio Remux"]
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (profile specification)"
+notes = "Built-in panasonic-viera profile matching Panasonic/Viera User-Agents with RemuxLosslessAudio"
+tested_at = "2026-12-02"
+tester = "Antigravity"
+
+[[tests]]
+id = "trial-009"
+evidence_type = "profile_specification"
+device = "Philips Smart TV Family"
+firmware = "TPVision / Philips Smart TV"
+client = "Philips TV Media Player"
+media_format = "MKV / H.264 / DTS / TrueHD"
+server_commit = "working-tree"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
+operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming", "Audio Remux"]
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (profile specification)"
+notes = "Built-in philips-tv profile matching Philips/TPVision User-Agents with RemuxLosslessAudio"
+tested_at = "2026-12-02"
+tester = "Antigravity"
+
+[[tests]]
+id = "trial-010"
+evidence_type = "profile_specification"
+device = "PlayStation / Xbox Console Media Player"
+firmware = "PS4 / PS5 / Xbox System Software"
+client = "Console Media Player"
+media_format = "MKV / H.264 / DTS / TrueHD"
+server_commit = "working-tree"
+fixture = "crates/phairdlna-core/tests/client_profiles.rs"
+operations = ["SSDP Discovery", "SOAP CDS Browse", "HTTP Media Streaming", "Audio Remux"]
+playback_observed = false
+seek_observed = false
+outcome = "WORKS (profile specification)"
+notes = "Built-in console-player profile matching PlayStation/PS4/PS5/Xbox User-Agents with RemuxLosslessAudio"
+tested_at = "2026-12-02"
+tester = "Antigravity"

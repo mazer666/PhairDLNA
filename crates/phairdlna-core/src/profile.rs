@@ -115,7 +115,46 @@ pub const KNOWN_PROFILE_IDS: &[&str] = &[
     "sample-tv",
     "lg-webos",
     "samsung-tizen",
+    "sony-bravia",
+    "panasonic-viera",
+    "philips-tv",
+    "console-player",
 ];
+
+/// Software players that decode audio natively and must never match TV remux profiles.
+const DIRECT_PLAY_ALLOWLIST: &[&str] = &[
+    "kodi", "xbmc", "vlc", "infuse", "mpv", "nova", "jellyfin", "plex",
+];
+
+/// Returns `true` if `user_agent` identifies a software player in the Direct-Play allowlist.
+fn is_direct_play_client(user_agent: Option<&str>) -> bool {
+    let Some(ua) = user_agent else {
+        return false;
+    };
+    let ua = ua.to_ascii_lowercase();
+    DIRECT_PLAY_ALLOWLIST
+        .iter()
+        .any(|player| ua.contains(player))
+}
+
+/// Returns `true` if a profile is enabled under the given transcode configuration.
+fn is_remux_profile_enabled(
+    profile: &ClientProfile,
+    transcode: &crate::config::TranscodeSection,
+) -> bool {
+    if profile.adjustment != QuirkAdjustment::RemuxLosslessAudio {
+        return true;
+    }
+    match profile.id.as_str() {
+        "lg-webos" => transcode.remux_lg_webos,
+        "samsung-tizen" => transcode.remux_samsung_tizen,
+        "sony-bravia" => transcode.remux_sony_bravia,
+        "panasonic-viera" => transcode.remux_panasonic_viera,
+        "philips-tv" => transcode.remux_philips_tv,
+        "console-player" => transcode.remux_console_player,
+        _ => true,
+    }
+}
 
 /// Returns true if the profile id is a known built-in device profile.
 pub fn is_known_profile(id: &str) -> bool {
@@ -173,8 +212,11 @@ impl ProfileStore {
     }
 
     /// Finds the active matching profile for a request's User-Agent.
-    /// Disabled profiles are skipped (INT-104).
+    /// Disabled profiles and Direct-Play software players are skipped (INT-104).
     pub fn match_client(&self, user_agent: Option<&str>) -> Option<&ClientProfile> {
+        if is_direct_play_client(user_agent) {
+            return None;
+        }
         for profile in &self.profiles {
             if self.disabled.contains(&profile.id) {
                 continue;
@@ -184,6 +226,15 @@ impl ProfileStore {
             }
         }
         None
+    }
+
+    /// Returns a copy of the store without `RemuxLosslessAudio` profiles disabled in `transcode`.
+    pub fn with_transcode_clients(&self, transcode: &crate::config::TranscodeSection) -> Self {
+        let mut filtered = self.clone();
+        filtered
+            .profiles
+            .retain(|profile| is_remux_profile_enabled(profile, transcode));
+        filtered
     }
 
     /// Returns all registered profiles.

@@ -326,7 +326,8 @@ fn build_server_context(
         access,
         Arc::clone(&prepared.redactor),
     ));
-    let profiles = phairdlna_core::profile::ProfileStore::with_builtins();
+    let profiles = phairdlna_core::profile::ProfileStore::with_builtins()
+        .with_transcode_clients(&config.transcode);
     // The clients that may start a transcoder are the ones of the
     // configuration; a list that cannot be read stops the server before a
     // socket is opened (`CFG-002`, `S-01`).

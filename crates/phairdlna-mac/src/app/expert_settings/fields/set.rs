@@ -39,6 +39,18 @@ fn set_transcode_field(config: &mut Config, key: &str, value: &str) -> Result<()
         "transcode_max_process_duration_seconds" => {
             config.transcode.max_process_duration_seconds = parse_number(value)?
         }
+        "transcode_remux_lg_webos" => config.transcode.remux_lg_webos = parse_bool(value)?,
+        "transcode_remux_samsung_tizen" => {
+            config.transcode.remux_samsung_tizen = parse_bool(value)?
+        }
+        "transcode_remux_sony_bravia" => config.transcode.remux_sony_bravia = parse_bool(value)?,
+        "transcode_remux_panasonic_viera" => {
+            config.transcode.remux_panasonic_viera = parse_bool(value)?
+        }
+        "transcode_remux_philips_tv" => config.transcode.remux_philips_tv = parse_bool(value)?,
+        "transcode_remux_console_player" => {
+            config.transcode.remux_console_player = parse_bool(value)?
+        }
         _ => return Err(()),
     }
     Ok(())

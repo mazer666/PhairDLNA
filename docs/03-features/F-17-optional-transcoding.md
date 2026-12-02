@@ -4,21 +4,30 @@ Status: Approved M5 implementation scope · **Prerelease** (DEC-086)
 
 Owner role: Product/Requirements
 
-Version/date: 0.2 / 2026-11-30
+Version/date: 0.3 / 2026-12-02
 
 Requirements: FUN-047, FUN-048, FUN-049
 Claim tags: `[SPEC]` from a specification · `[OBSERVED]` documented real-world behaviour · `[DESIGN]` our own decision · `[OPEN]` unresolved (see `docs/09-research/`).
 Research sources: `docs/09-research/` - a citation such as `standards §8.3 C12` points at that file and section.
 
-**Implementation status (2026-11-30):** DEC-086 promotes explicit live audio remuxing
-to M5/prerelease. A request carrying `X-PhairDLNA-Transcode: audio-remux` is streamed
-as Matroska when `[transcode] enabled = true` and a user-supplied executable is
-configured. Video is copied, audio uses `target_audio_codec` (default `ac3`), argv is
-passed directly, a wall-clock timeout is enforced, and dropping the response kills the
-child. When disabled, the existing direct file and byte-range delivery remains active.
-Automatic compatibility selection, cached output, CPU/memory ceilings, a bounded
-transcode admission queue, and device interoperability remain unimplemented and are
-not claimed complete.
+**Implementation status (2026-12-02):** DEC-086 promotes live audio remuxing to
+M5/prerelease. When `[transcode] enabled = true`, incompatible audio streams for
+matching TV/console client profiles (or explicit `X-PhairDLNA-Transcode: audio-remux`
+requests) are streamed as `video/mp2t` (`-f mpegts`) with `DLNA.ORG_OP=10` and
+`TimeSeekRange.dlna.org` time-based seeking (`-ss`). Video is copied, audio uses
+`target_audio_codec` (default `ac3`), argv is passed directly without a shell, a
+wall-clock timeout (`max_process_duration_seconds`, default `18000` seconds) is
+enforced, and dropping the response kills the child. When `command` is unset, the
+runner auto-detects the bundled slim LGPL-2.1+ FFmpeg
+(`PhairDLNA.app/Contents/MacOS/ffmpeg`) or a system FFmpeg binary. Per-client remux
+toggles (`remux_lg_webos`, `remux_samsung_tizen`, `remux_sony_bravia`,
+`remux_panasonic_viera`, `remux_philips_tv`, `remux_console_player`, all defaulting
+to `true`) control profile-based remuxing, while software players on the Direct-Play
+allowlist (`kodi`, `xbmc`, `vlc`, `infuse`, `mpv`, `nova`, `jellyfin`, `plex`)
+always receive direct play. When disabled, the existing direct file and byte-range
+delivery remains active. Cached output, CPU/memory ceilings, a bounded transcode
+admission queue, and full device interoperability remain unimplemented and are not
+claimed complete.
 
 ## 1. Purpose and user story
 
@@ -93,28 +102,51 @@ shown below, so an empty file keeps direct playback and starts no transcoder:
 ```toml
 [transcode]
 enabled = false
-command = "/opt/homebrew/bin/ffmpeg" # optional path to a user-installed executable
-target_audio_codec = "ac3"           # optional override; the default is "ac3"
-max_process_duration_seconds = 30
+# command = "/opt/homebrew/bin/ffmpeg" # optional override; unset auto-detects bundled or system FFmpeg
+target_audio_codec = "ac3"             # optional override; the default is "ac3"
+max_process_duration_seconds = 18000   # 5 hours; wall-clock limit per child process
+remux_lg_webos = true
+remux_samsung_tizen = true
+remux_sony_bravia = true
+remux_panasonic_viera = true
+remux_philips_tv = true
+remux_console_player = true
 ```
 
-`command` defaults to `None`. `target_audio_codec` defaults to `"ac3"`. `enabled`
-defaults to `false`, and `max_process_duration_seconds` defaults to `30`. The section denies unknown fields and
-participates in ordinary typed configuration serialization and deserialization. The
-runner in `crates/phairdlna-core/src/transcode.rs` starts the configured executable
-directly using a `&[&str]` argument list, never a shell. It checks cancellation and the
-wall-clock limit while waiting, and kills and reaps the child on either condition.
-Attempting a run while disabled or without a configured command returns a distinct,
-readable error; it does not start a child. A configured but unavailable executable also
-returns a spawn error. For the M5 audio-remux path, `build_audio_remux_args` creates the
-separate FFmpeg-style argv entries and the daemon pipes the process stdout into the HTTP
-body. The request header is `X-PhairDLNA-Transcode: audio-remux`; byte-range headers are
-ignored for that explicitly selected remux response, which returns status 200 without
-range or content-length claims.
+`enabled` defaults to `false`, `command` defaults to `None`, `target_audio_codec`
+defaults to `"ac3"`, and `max_process_duration_seconds` defaults to `18000` seconds
+(5 hours). The six per-client remux toggles (`remux_lg_webos`,
+`remux_samsung_tizen`, `remux_sony_bravia`, `remux_panasonic_viera`,
+`remux_philips_tv`, `remux_console_player`) all default to `true`. The section denies
+unknown fields and participates in ordinary typed configuration serialization and
+deserialization.
 
-- **No shipped transcoder.** The project ships **no FFmpeg** and links no GPL code (DEPENDENCY-LICENSE-REVIEW §1 rule 7; security-landscape §9.3). The
-  only acceptable shape is: *a user-supplied external binary, invoked out of process with an argument array, never a shell.* The server does not
-  download it, does not install it, does not verify its licence and does not ship it in a release artefact.
+When `command` is unset (`None`), `crates/phairdlna-core/src/transcode.rs`
+auto-detects an FFmpeg executable in precedence order: first a bundled slim
+LGPL-2.1+ FFmpeg binary (`PhairDLNA.app/Contents/MacOS/ffmpeg`, an executable-adjacent
+`ffmpeg`, or `../Resources/ffmpeg`), and second a system FFmpeg binary
+(`/opt/homebrew/bin/ffmpeg`, `/usr/local/bin/ffmpeg`, `/usr/bin/ffmpeg`, or `PATH`).
+The runner starts the resolved executable directly using a `&[&str]` argument list,
+never a shell. It checks cancellation and the wall-clock limit while waiting, and
+kills and reaps the child on either condition. Attempting a run while disabled or
+when no FFmpeg binary is found returns a distinct, readable error; it does not start
+a child. A configured but unavailable executable also returns a spawn error.
+
+For the M5 audio-remux path, `build_audio_remux_args` creates the separate FFmpeg
+argv entries using `-f mpegts` so the daemon pipes a `video/mp2t` MPEG-TS stream into
+the HTTP response body. Remuxed resources advertise `DLNA.ORG_OP=10` (time-based
+seeking) and support `TimeSeekRange.dlna.org` via FFmpeg `-ss` start-offset seeking;
+byte-range headers (`DLNA.ORG_OP=01`) are not advertised or served on the piped
+remux response, which returns status 200 without content-length claims. Software
+players matching the Direct-Play allowlist (`kodi`, `xbmc`, `vlc`, `infuse`, `mpv`,
+`nova`, `jellyfin`, `plex`) never match TV remux profiles and always receive direct
+play.
+
+- **Bundled slim LGPL-2.1+ FFmpeg and external override.** Release bundles may ship a
+  self-built, slim LGPL-2.1+ FFmpeg binary (`PhairDLNA.app/Contents/MacOS/ffmpeg`)
+  with GPL components disabled so out-of-the-box audio remuxing works without
+  external installation, while users can still override `command` or rely on a
+  system FFmpeg binary. No GPL code is linked into the Rust binaries.
 - **Invocation.** The configuration names the executable path. The audio-remux argument
   vector carries input path and codec as separate argv entries; no shell is started.
 - **Output.** [DESIGN] Two output shapes are possible and the choice matters for seeking: a **pipe** (the transcoder writes to the HTTP response as it
@@ -214,8 +246,8 @@ FUN-047, FUN-049, FUN-040 · Verification: automated test · Planned location: `
 *then* the daemon uses `ac3` as the output codec. Requirements: FUN-047 · Verification: automated test · Planned location:
 `crates/phairdlna-core/src/transcode/tests.rs`
 
-**AC-03** — *Given* transcoding enabled and an external command configured, *when* a media request carries
-`X-PhairDLNA-Transcode: audio-remux`, *then* the daemon streams Matroska output from the child with copied video and the configured audio codec.
+**AC-03** — *Given* transcoding enabled and an available FFmpeg binary (explicit, bundled, or system), *when* a media request triggers audio remuxing,
+*then* the daemon streams `video/mp2t` (`-f mpegts`) output from the child with copied video, the configured audio codec, and `DLNA.ORG_OP=10` (`TimeSeekRange.dlna.org`) time-seek support.
 Requirements: FUN-047, FUN-048 · Verification: automated test with a stub program · Planned location:
 `crates/phairdlna-cli/src/serve/transcode_stream.rs`
 
@@ -282,8 +314,9 @@ and the release-artefact check), and the scheduler of RES-001.
    **command-template mechanism** and leaves the choice of program to the user, with a note in the documentation that the user is responsible for the
    licence of the program they run. *Closes when:* the owner decides whether a "known-good programs" page is acceptable.
 2. **[CLOSED by DEC-086] Pipe or cached output.** The M5 audio-remux path uses a live
-   pipe. The response is not seekable, carries no content length, and does not advertise
-   byte-range support.
+   `video/mp2t` (`-f mpegts`) pipe. The response carries no content length and does
+   not advertise byte-range support (`DLNA.ORG_OP=01`), but supports time-based
+   seeking (`DLNA.ORG_OP=10` / `TimeSeekRange.dlna.org`) via FFmpeg `-ss`.
 3. **[OPEN] How a "user-written rule" selects a file.** `FUN-049` forbids a silent fallback but permits an explicit rule; the baseline does not say
    what a rule matches on. *Proposed reading, used here:* a rule names a source container/codec, a target format and an optional client profile; a
    file that matches no rule is reported as incompatible. *Closes when:* the owner fixes the rule shape in the configuration reference.

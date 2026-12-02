@@ -116,3 +116,93 @@ fn every_built_in_profile_points_at_a_trial_of_the_matrix() {
         );
     }
 }
+
+/// Direct-Play software players running on Smart TVs never match a TV remux profile.
+#[test]
+fn direct_play_allowlist_skips_tv_profiles() {
+    let store = ProfileStore::with_builtins();
+    for agent in [
+        "Kodi/20.2 (Linux; Android 11; BRAVIA 4K VH2)",
+        "Kodi/21.0 (WebOS TV; LGE)",
+        "XBMC/13.2 (Sony Bravia)",
+        "VLC/3.0.20 (LG webOS)",
+        "Infuse/7.6 (AppleTV; Samsung)",
+        "mpv/0.36.0 (Philips TV)",
+        "Nova Video Player/6.2 (BRAVIA)",
+        "Jellyfin-AndroidTV/0.16 (Sony)",
+        "Plex/9.30 (LG webOS)",
+    ] {
+        assert!(
+            store.match_client(Some(agent)).is_none(),
+            "allowlisted player must not match any profile: {agent}"
+        );
+    }
+}
+
+/// New out-of-the-box TV and console profiles match their expected User-Agents.
+#[test]
+fn new_builtin_profiles_match_expected_user_agents() {
+    let store = ProfileStore::with_builtins();
+    for (agent, expected_id) in [
+        ("BRAVIA 4K VH2", "sony-bravia"),
+        ("Sony/DLNA-1.0", "sony-bravia"),
+        ("Panasonic-Viera/1.0", "panasonic-viera"),
+        ("Viera/2022", "panasonic-viera"),
+        ("Philips-TV/1.0", "philips-tv"),
+        ("TPVision/MT5889", "philips-tv"),
+        ("PlayStation 5/1.0", "console-player"),
+        ("PS4/10.50", "console-player"),
+        ("Xbox-Series-X/1.0", "console-player"),
+    ] {
+        assert!(is_known_profile(expected_id), "{expected_id} must be known");
+        let matched = store.match_client(Some(agent));
+        assert_eq!(
+            matched.map(|profile| profile.id.as_str()),
+            Some(expected_id),
+            "{agent}"
+        );
+    }
+}
+
+/// `with_transcode_clients` filters out only the disabled `RemuxLosslessAudio` profiles.
+#[test]
+fn with_transcode_clients_filters_disabled_remux_profiles() {
+    let base = ProfileStore::with_builtins();
+    let mut transcode = crate::config::TranscodeSection::default();
+    transcode.remux_lg_webos = false;
+    transcode.remux_sony_bravia = false;
+
+    let filtered = base.with_transcode_clients(&transcode);
+    assert!(filtered.match_client(Some("WebOS TV; LGE")).is_none());
+    assert!(filtered.match_client(Some("BRAVIA 4K VH2")).is_none());
+    assert_eq!(
+        filtered
+            .match_client(Some("SEC_HHP_TV-2023"))
+            .map(|p| p.id.as_str()),
+        Some("samsung-tizen")
+    );
+    assert_eq!(
+        filtered
+            .match_client(Some("Panasonic-Viera/1.0"))
+            .map(|p| p.id.as_str()),
+        Some("panasonic-viera")
+    );
+    assert_eq!(
+        filtered
+            .match_client(Some("Philips-TV/1.0"))
+            .map(|p| p.id.as_str()),
+        Some("philips-tv")
+    );
+    assert_eq!(
+        filtered
+            .match_client(Some("PlayStation 5/1.0"))
+            .map(|p| p.id.as_str()),
+        Some("console-player")
+    );
+    assert_eq!(
+        filtered
+            .match_client(Some("SmartTV-2018"))
+            .map(|p| p.id.as_str()),
+        Some("smart-tv-2018")
+    );
+}

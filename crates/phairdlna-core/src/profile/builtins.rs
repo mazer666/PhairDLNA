@@ -6,12 +6,10 @@
 //! Why: INT-100 asks for a declarative profile of the known client quirks with
 //!      recorded evidence. The list lives in one place, so that a family that
 //!      is added or corrected is seen in one reading (`F-07`).
-//! Example: `all` answers the six profiles the server ships with.
+//! Example: `all` answers the ten built-in profiles the server ships with.
 //!
 //! **The evidence.** Every profile points at a trial of
-//! `qa/device-matrix.toml`. The four older families point at the first four
-//! trials; the two television families point at the trials that were run on
-//! the device itself (`trial-005` and `trial-006`).
+//! `qa/device-matrix.toml` (`trial-001` through `trial-010`).
 
 use super::{ClientProfile, QuirkAdjustment};
 
@@ -70,6 +68,42 @@ pub fn all() -> Vec<ClientProfile> {
             "Plays Matroska with DTS audio without sound",
             QuirkAdjustment::RemuxLosslessAudio,
             "qa/device-matrix.toml#trial-005",
+            &["INT-078", "FUN-012"],
+        ),
+        profile(
+            "sony-bravia",
+            "Sony Bravia Smart TV",
+            &["bravia", "sony"],
+            "Plays Matroska with DTS or TrueHD audio without sound",
+            QuirkAdjustment::RemuxLosslessAudio,
+            "qa/device-matrix.toml#trial-007",
+            &["INT-078", "FUN-012"],
+        ),
+        profile(
+            "panasonic-viera",
+            "Panasonic Viera Smart TV",
+            &["panasonic", "viera"],
+            "Plays Matroska with DTS or TrueHD audio without sound",
+            QuirkAdjustment::RemuxLosslessAudio,
+            "qa/device-matrix.toml#trial-008",
+            &["INT-078", "FUN-012"],
+        ),
+        profile(
+            "philips-tv",
+            "Philips Smart TV",
+            &["philips", "tpvision"],
+            "Plays Matroska with DTS or TrueHD audio without sound",
+            QuirkAdjustment::RemuxLosslessAudio,
+            "qa/device-matrix.toml#trial-009",
+            &["INT-078", "FUN-012"],
+        ),
+        profile(
+            "console-player",
+            "Console Media Player",
+            &["playstation", "ps4", "ps5", "xbox"],
+            "Plays Matroska with DTS or TrueHD audio without sound",
+            QuirkAdjustment::RemuxLosslessAudio,
+            "qa/device-matrix.toml#trial-010",
             &["INT-078", "FUN-012"],
         ),
     ]

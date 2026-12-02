@@ -40,6 +40,12 @@ fn transcode_value(config: &Config, key: &str) -> String {
         "transcode_max_process_duration_seconds" => {
             config.transcode.max_process_duration_seconds.to_string()
         }
+        "transcode_remux_lg_webos" => config.transcode.remux_lg_webos.to_string(),
+        "transcode_remux_samsung_tizen" => config.transcode.remux_samsung_tizen.to_string(),
+        "transcode_remux_sony_bravia" => config.transcode.remux_sony_bravia.to_string(),
+        "transcode_remux_panasonic_viera" => config.transcode.remux_panasonic_viera.to_string(),
+        "transcode_remux_philips_tv" => config.transcode.remux_philips_tv.to_string(),
+        "transcode_remux_console_player" => config.transcode.remux_console_player.to_string(),
         _ => String::new(),
     }
 }

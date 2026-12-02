@@ -13,7 +13,7 @@ static NEXT_CONFIG: AtomicUsize = AtomicUsize::new(0);
 #[test]
 fn draft_exposes_all_documented_controls_and_edits_typed_values() {
     let mut draft = ExpertConfigDraft::new(Config::default());
-    assert_eq!(draft.fields().len(), 35);
+    assert_eq!(draft.fields().len(), 41);
     draft.set("server_discovery_enabled", "false").unwrap();
     draft.set("network_interfaces", "en0, en1").unwrap();
     draft.set("logging_level", "warn").unwrap();

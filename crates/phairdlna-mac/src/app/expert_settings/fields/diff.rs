@@ -38,6 +38,22 @@ fn transcode_changed(a: &Config, b: &Config, key: &str) -> bool {
         "transcode_max_process_duration_seconds" => {
             a.transcode.max_process_duration_seconds != b.transcode.max_process_duration_seconds
         }
+        "transcode_remux_lg_webos" => a.transcode.remux_lg_webos != b.transcode.remux_lg_webos,
+        "transcode_remux_samsung_tizen" => {
+            a.transcode.remux_samsung_tizen != b.transcode.remux_samsung_tizen
+        }
+        "transcode_remux_sony_bravia" => {
+            a.transcode.remux_sony_bravia != b.transcode.remux_sony_bravia
+        }
+        "transcode_remux_panasonic_viera" => {
+            a.transcode.remux_panasonic_viera != b.transcode.remux_panasonic_viera
+        }
+        "transcode_remux_philips_tv" => {
+            a.transcode.remux_philips_tv != b.transcode.remux_philips_tv
+        }
+        "transcode_remux_console_player" => {
+            a.transcode.remux_console_player != b.transcode.remux_console_player
+        }
         _ => false,
     }
 }

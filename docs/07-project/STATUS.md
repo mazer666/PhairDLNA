@@ -1,7 +1,20 @@
 # Project status — PhairDLNA
 
-Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-12-01 · Beta candidate `0.1.0-beta.1` prepared (not released)
+Status: **Baseline approved (2026-11-15) · M1.11 implemented · M2.1 implemented · M2.2 implemented · M2.3 implemented · M2.4 implemented (partly) · M2.5 implemented (partly) · M2.6 implemented (partly) · M2.7 implemented (partly) · M2.9 implemented** · Compiled: 2026-12-02 · Beta candidate `0.1.0-beta.1` prepared (not released)
 Owner role: Lead / Project Manager
+
+**Out-of-the-box transcoding, client profiles, and integrated settings UI (2026-12-02).**
+The M5 live audio-remux path now streams `video/mp2t` (`-f mpegts`) with
+`DLNA.ORG_OP=10` and `TimeSeekRange.dlna.org` time-based seeking (`-ss`), defaults
+`max_process_duration_seconds` to `18000` seconds, and auto-detects a bundled slim
+LGPL-2.1+ FFmpeg (`PhairDLNA.app/Contents/MacOS/ffmpeg`) or a system FFmpeg when
+`[transcode] command` is unset. Built-in TV and console client profiles now cover
+`lg-webos`, `samsung-tizen`, `sony-bravia`, `panasonic-viera`, `philips-tv`, and
+`console-player` with per-client remux toggles (`remux_*`, all defaulting to `true`),
+while a Direct-Play allowlist (`kodi`, `xbmc`, `vlc`, `infuse`, `mpv`, `nova`,
+`jellyfin`, `plex`) ensures software players always receive direct play. On macOS,
+the settings interface is integrated into MainWindow tabs with Expert Settings
+checkboxes for the per-client remux toggles and transcoding options.
 
 **Prepared Beta candidate `0.1.0-beta.1` (2026-12-01, local HEAD `d2f6982`).** The current
 tree is prepared to become `0.1.0-beta.1`; the candidate is **not tagged, not published and not

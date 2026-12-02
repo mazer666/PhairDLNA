@@ -236,6 +236,24 @@ pub struct TranscodeSection {
     pub target_audio_codec: Option<String>,
     /// Maximum wall-clock duration of one child process, in seconds.
     pub max_process_duration_seconds: u64,
+    /// Whether lossless-audio remuxing is enabled for LG webOS Smart TVs.
+    #[serde(default = "default_true")]
+    pub remux_lg_webos: bool,
+    /// Whether lossless-audio remuxing is enabled for Samsung Tizen Smart TVs.
+    #[serde(default = "default_true")]
+    pub remux_samsung_tizen: bool,
+    /// Whether lossless-audio remuxing is enabled for Sony Bravia Smart TVs.
+    #[serde(default = "default_true")]
+    pub remux_sony_bravia: bool,
+    /// Whether lossless-audio remuxing is enabled for Panasonic Viera Smart TVs.
+    #[serde(default = "default_true")]
+    pub remux_panasonic_viera: bool,
+    /// Whether lossless-audio remuxing is enabled for Philips Smart TVs.
+    #[serde(default = "default_true")]
+    pub remux_philips_tv: bool,
+    /// Whether lossless-audio remuxing is enabled for PlayStation / Xbox consoles.
+    #[serde(default = "default_true")]
+    pub remux_console_player: bool,
 }
 
 impl Default for TranscodeSection {
@@ -246,8 +264,19 @@ impl Default for TranscodeSection {
             command: None,
             target_audio_codec: Some("ac3".to_owned()),
             max_process_duration_seconds: 18000,
+            remux_lg_webos: true,
+            remux_samsung_tizen: true,
+            remux_sony_bravia: true,
+            remux_panasonic_viera: true,
+            remux_philips_tv: true,
+            remux_console_player: true,
         }
     }
+}
+
+/// Returns `true` as the serde default for opt-out boolean settings.
+fn default_true() -> bool {
+    true
 }
 
 /// The severity of a log record.
