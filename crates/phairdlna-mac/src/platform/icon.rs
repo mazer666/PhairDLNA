@@ -47,6 +47,7 @@ fn action_symbol_of(action: &MenuAction) -> &'static str {
         MenuAction::AddMediaFolders => "folder.badge.plus",
         MenuAction::StartServer => "play.fill",
         MenuAction::StopServer => "stop.fill",
+        MenuAction::RestartServer => "arrow.clockwise",
         MenuAction::ExportDiagnostics => "square.and.arrow.up",
         MenuAction::TogglePresentation => "slider.horizontal.3",
         MenuAction::SaveSettings => "square.and.arrow.down",

@@ -38,6 +38,7 @@ impl App {
             }
             MenuAction::StartServer => ActionOutcome::Request(DesktopRequest::StartServer),
             MenuAction::StopServer => ActionOutcome::Request(DesktopRequest::StopServer),
+            MenuAction::RestartServer => ActionOutcome::Request(DesktopRequest::RestartServer),
             MenuAction::ExportDiagnostics => {
                 ActionOutcome::Request(DesktopRequest::ExportDiagnostics)
             }

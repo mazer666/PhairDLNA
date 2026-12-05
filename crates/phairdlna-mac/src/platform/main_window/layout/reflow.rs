@@ -37,7 +37,7 @@ impl OverviewViews {
         let heights = measure(self, &grid);
         let folder_height = 98.0 + heights.folders;
         let info_height = info_card_height(&heights);
-        let hero_height = 112.0
+        let hero_height = 116.0
             + if heights.notice > 0.0 {
                 heights.notice + 6.0
             } else {

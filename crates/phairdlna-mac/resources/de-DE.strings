@@ -271,10 +271,15 @@ menu.title.file = Ablage
 menu.title.window = Fenster
 menu.action.start_server = Server starten
 menu.action.stop_server = Server anhalten
+menu.action.restart_server = Server neu starten
 menu.tooltip.start_server = Startet den PhairDLNA-Medienserver
 menu.tooltip.stop_server = Hält den PhairDLNA-Medienserver an
+menu.tooltip.restart_server = Startet den PhairDLNA-Medienserver neu
 notice.server_started = Server wurde gestartet
 notice.server_stopped = Server wurde angehalten
+notice.server_restarted = Server wurde neu gestartet
+overview.restart_server = Server neu starten
+overview.tooltip.restart_server = Startet den PhairDLNA-Medienserver neu
 panel.server_error = Dienstfehler
 
 overview.remove_folder = Ordner entfernen

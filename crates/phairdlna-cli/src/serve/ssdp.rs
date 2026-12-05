@@ -21,7 +21,7 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant, SystemTime};
 
 use phairdlna_core::ssdp::{
     advertised_targets, build_advertisement, build_response, location_url, matching_targets,
@@ -38,12 +38,19 @@ use super::log::Logger;
 /// clients listen a little later, so the first advertisements are repeated.
 const START_ADVERTISEMENTS: usize = 3;
 
-/// The time between the first advertisements.
+/// The time between two advertisements.
 const START_ADVERTISEMENT_GAP: Duration = Duration::from_millis(500);
+
+/// Interval for checking system sleep/wake drift and multicast health.
+const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(30);
+
+/// Wall-clock vs monotonic-clock drift threshold indicating system sleep.
+const SLEEP_DRIFT_THRESHOLD: Duration = Duration::from_secs(15);
 
 /// The discovery socket of the server.
 pub struct SsdpSocket {
     socket: Arc<UdpSocket>,
+    host: Ipv4Addr,
     advertise_port: u16,
     /// The number of answers that may wait at the same time.
     answers: Arc<tokio::sync::Semaphore>,
@@ -77,13 +84,16 @@ impl SsdpSocket {
         socket
             .join_multicast_v4(MULTICAST_GROUP, Ipv4Addr::UNSPECIFIED)
             .map_err(|error| format!("the multicast group cannot be joined: {error}"))?;
+        if !host.is_unspecified() {
+            let _ = socket.join_multicast_v4(MULTICAST_GROUP, host);
+        }
         // The advertisements must not leave the local link (`INT-016`).
         socket
             .set_multicast_ttl_v4(u32::from(MULTICAST_TTL))
             .map_err(|error| format!("the multicast time to live cannot be set: {error}"))?;
-        let location = location_url(&host.to_string(), port);
-        Ok(Self {
+        let ssdp = Self {
             socket: Arc::new(socket),
+            host,
             advertise_port,
             answers: Arc::new(tokio::sync::Semaphore::new(MAX_WAITING_ANSWERS)),
             rate_limiter: Arc::new(Mutex::new(DiscoveryRateLimiter::new())),
@@ -91,9 +101,27 @@ impl SsdpSocket {
             identity: identity.clone(),
             targets: advertised_targets(identity),
             server,
-            location,
+            location: location_url(&host.to_string(), port),
             logger,
-        })
+        };
+        Ok(ssdp)
+    }
+
+    /// Renews IGMP multicast group membership on both the default interface and `self.host`.
+    ///
+    /// Why: sleep/wake cycles or IGMP querier timeouts can drop multicast
+    /// membership without closing the UDP socket.
+    fn refresh_multicast(&self) {
+        let _ = self
+            .socket
+            .leave_multicast_v4(MULTICAST_GROUP, Ipv4Addr::UNSPECIFIED);
+        let _ = self
+            .socket
+            .join_multicast_v4(MULTICAST_GROUP, Ipv4Addr::UNSPECIFIED);
+        if !self.host.is_unspecified() {
+            let _ = self.socket.leave_multicast_v4(MULTICAST_GROUP, self.host);
+            let _ = self.socket.join_multicast_v4(MULTICAST_GROUP, self.host);
+        }
     }
 
     /// The targets the server advertises.
@@ -155,38 +183,62 @@ impl SsdpSocket {
 
     /// Runs the discovery until the socket is closed.
     ///
-    /// Three things happen at the same time: the server advertises itself when
-    /// it comes up and then every `max-age/4` seconds (`INT-004`), it answers
-    /// the searches that arrive (`INT-001`), and it stops when the daemon says
-    /// so (`OPS-008`).
+    /// Four things happen concurrently: the server advertises itself on start
+    /// and every `max-age/4` seconds (`INT-004`), checks every 30s for system
+    /// sleep/wake drift, answers searches (`INT-001`), and stops on shutdown
+    /// (`OPS-008`).
     pub async fn run(&self, mut shutdown: tokio::sync::watch::Receiver<bool>) {
         if let Err(error) = self.advertise_alive().await {
             self.logger
                 .warn("the advertisement could not be sent", &[("reason", &error)]);
         }
         let mut ticker = tokio::time::interval(advertisement_interval());
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         ticker.tick().await;
+        let health_interval = HEALTH_CHECK_INTERVAL.min(advertisement_interval().min(Duration::from_secs(120)));
+        let mut health_ticker = tokio::time::interval(health_interval);
+        health_ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        health_ticker.tick().await;
+        let (mut last_wall, mut last_mono) = (SystemTime::now(), Instant::now());
         let mut buffer = vec![0u8; 2048];
         loop {
             tokio::select! {
                 received = self.socket.recv_from(&mut buffer) => {
                     match received {
                         Ok((read, from)) => self.answer_in_background(&buffer[..read], from),
-                        Err(error) => {
-                            self.logger.warn("a datagram could not be read", &[("reason", &error.to_string())]);
-                        }
+                        Err(error) => self.logger.warn("a datagram could not be read", &[("reason", &error.to_string())]),
                     }
                 }
                 _ = ticker.tick() => {
-                    // One round per cycle: the interval between two cycles is
-                    // a quarter of the lifetime of the advertisement, and the
-                    // advertisement is not repeated inside the cycle.
+                    // Refresh IGMP membership before each periodic advertisement.
+                    self.refresh_multicast();
                     if let Err(error) = self.advertise_rounds(1).await {
                         self.logger.warn("the advertisement could not be sent", &[("reason", &error)]);
                     }
                 }
+                _ = health_ticker.tick() => self.handle_health_tick(&mut last_wall, &mut last_mono).await,
                 _ = shutdown.changed() => return,
             }
+        }
+    }
+
+    /// Checks whether the host slept since the previous tick; on wake, refreshes
+    /// multicast membership and immediately re-advertises `ssdp:alive`.
+    async fn handle_health_tick(&self, last_wall: &mut SystemTime, last_mono: &mut Instant) {
+        let now_wall = SystemTime::now();
+        let now_mono = Instant::now();
+        let woke = is_sleep_wake_drift(*last_wall, now_wall, *last_mono, now_mono);
+        *last_wall = now_wall;
+        *last_mono = now_mono;
+        if !woke {
+            return;
+        }
+        self.refresh_multicast();
+        if let Err(error) = self.advertise_alive().await {
+            self.logger
+                .warn("the advertisement could not be sent", &[("reason", &error)]);
+        } else {
+            self.logger.info("ssdp refreshed after sleep/wake", &[]);
         }
     }
 
@@ -312,4 +364,37 @@ const MAX_WAITING_ANSWERS: usize = 32;
 /// The time between two advertisements.
 pub fn advertisement_interval() -> Duration {
     Duration::from_secs(u64::from(ADVERTISEMENT_INTERVAL_SECONDS))
+}
+
+/// Returns `true` when wall-clock time advanced more than monotonic time by
+/// `SLEEP_DRIFT_THRESHOLD`, indicating the host slept and woke up.
+fn is_sleep_wake_drift(
+    last_wall: SystemTime,
+    now_wall: SystemTime,
+    last_mono: Instant,
+    now_mono: Instant,
+) -> bool {
+    let wall_elapsed = now_wall.duration_since(last_wall).unwrap_or(Duration::ZERO);
+    let mono_elapsed = now_mono.saturating_duration_since(last_mono);
+    wall_elapsed > mono_elapsed.saturating_add(SLEEP_DRIFT_THRESHOLD)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sleep_wake_drift_detects_sleep_and_ignores_normal_or_backward_clocks() {
+        let base_wall = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);
+        let base_mono = Instant::now();
+        let cases = [(30_i64, 30_u64, false), (45, 30, false), (46, 30, true), (-60, 30, false)];
+        for (wall_delta, mono_secs, expected) in cases {
+            let now_wall = if wall_delta >= 0 {
+                base_wall + Duration::from_secs(wall_delta as u64)
+            } else {
+                base_wall - Duration::from_secs(wall_delta.unsigned_abs())
+            };
+            assert_eq!(is_sleep_wake_drift(base_wall, now_wall, base_mono, base_mono + Duration::from_secs(mono_secs)), expected);
+        }
+    }
 }

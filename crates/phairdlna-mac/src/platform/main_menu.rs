@@ -81,6 +81,13 @@ fn build_file_menu(
         MenuAction::StopServer,
     );
     file_menu.addItem(&stop_server);
+
+    let restart_server = target.menu_item(
+        mtm,
+        strings.text("menu.action.restart_server"),
+        MenuAction::RestartServer,
+    );
+    file_menu.addItem(&restart_server);
     file_menu.addItem(&NSMenuItem::separatorItem(mtm));
 
     let add_folders = target.menu_item(

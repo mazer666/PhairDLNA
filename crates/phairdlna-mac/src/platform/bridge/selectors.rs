@@ -19,6 +19,7 @@ pub(super) fn selector_of(action: MenuAction) -> Sel {
         MenuAction::AddMediaFolders => sel!(phairAddFolders:),
         MenuAction::StartServer => sel!(phairStartServer:),
         MenuAction::StopServer => sel!(phairStopServer:),
+        MenuAction::RestartServer => sel!(phairRestartServer:),
         MenuAction::ExportDiagnostics => sel!(phairExportDiagnostics:),
         MenuAction::Quit => sel!(phairQuit:),
         MenuAction::TogglePresentation => sel!(phairTogglePresentation:),

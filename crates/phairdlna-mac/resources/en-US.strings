@@ -276,10 +276,15 @@ menu.title.file = File
 menu.title.window = Window
 menu.action.start_server = Start server
 menu.action.stop_server = Stop server
+menu.action.restart_server = Restart server
 menu.tooltip.start_server = Starts the PhairDLNA media server
 menu.tooltip.stop_server = Stops the PhairDLNA media server
+menu.tooltip.restart_server = Restarts the PhairDLNA media server
 notice.server_started = Server started
 notice.server_stopped = Server stopped
+notice.server_restarted = Server restarted
+overview.restart_server = Restart server
+overview.tooltip.restart_server = Restarts the PhairDLNA media server
 panel.server_error = Service Error
 
 overview.remove_folder = Remove folder

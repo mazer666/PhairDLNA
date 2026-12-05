@@ -44,6 +44,7 @@ pub(super) struct OverviewViews {
     pub(super) add_folders: Retained<NSButton>,
     pub(super) rescan_button: Retained<NSButton>,
     pub(super) settings_button: Retained<NSButton>,
+    pub(super) restart_button: Retained<NSButton>,
     pub(super) read_only: Retained<NSTextField>,
     /// The controls that change the server.
     pub(super) controls: ServerControls,
@@ -66,6 +67,7 @@ impl OverviewViews {
         let add_folders = folder_button(mtm, strings, target);
         let rescan_button = rescan_button(mtm, strings, target);
         let settings_button = settings_button(mtm, strings, target);
+        let restart_button = restart_button(mtm, strings, target);
         let controls = ServerControls::new(mtm, strings, target, settings);
 
         let dynamic_labels = [&status, &library, &folders, &connection, &activity, &notice];
@@ -85,7 +87,12 @@ impl OverviewViews {
             &notice,
             &read_only,
         ];
-        let buttons: [&NSButton; 3] = [&add_folders, &rescan_button, &settings_button];
+        let buttons: [&NSButton; 4] = [
+            &add_folders,
+            &rescan_button,
+            &settings_button,
+            &restart_button,
+        ];
         assemble_document(&document, &cards, &labels, &buttons, &controls);
 
         Self {
@@ -107,6 +114,7 @@ impl OverviewViews {
             add_folders,
             rescan_button,
             settings_button,
+            restart_button,
             read_only,
             controls,
         }
@@ -216,6 +224,26 @@ fn settings_button(
     let image = icon::action_image_of(&MenuAction::OpenPreferences);
     target.configure_push_button(&button, image.as_deref());
     target.button_action(&button, MenuAction::OpenPreferences);
+    button
+}
+
+/// Creates the server restart button.
+fn restart_button(
+    mtm: MainThreadMarker,
+    strings: &Strings,
+    target: &MenuTarget,
+) -> Retained<NSButton> {
+    let button = NSButton::new(mtm);
+    button.setTitle(&NSString::from_str(strings.text("overview.restart_server")));
+    button.setToolTip(Some(&NSString::from_str(
+        strings.text("overview.tooltip.restart_server"),
+    )));
+    button.setAccessibilityLabel(Some(&NSString::from_str(
+        strings.text("overview.restart_server"),
+    )));
+    let image = icon::action_image_of(&MenuAction::RestartServer);
+    target.configure_push_button(&button, image.as_deref());
+    target.button_action(&button, MenuAction::RestartServer);
     button
 }
 

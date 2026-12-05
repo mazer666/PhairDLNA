@@ -220,6 +220,7 @@ fn the_menu_holds_supported_actions_but_no_unapproved_service_controls() {
 
     let actions = [
         MenuAction::OpenMediaFolders,
+        MenuAction::RestartServer,
         MenuAction::RescanLibrary,
         MenuAction::OpenPreferences,
         MenuAction::ExportDiagnostics,
@@ -230,4 +231,14 @@ fn the_menu_holds_supported_actions_but_no_unapproved_service_controls() {
         let (title, _) = action_of(&running_menu, action).expect("the action is in the menu");
         assert!(!title.is_empty(), "the action must have a text");
     }
+
+    let checking_menu = entries(
+        &ServerSnapshot::checking(),
+        &texts(),
+        None,
+        PresentationMode::Simple,
+    );
+    let (_, enabled_when_checking) =
+        action_of(&checking_menu, MenuAction::RestartServer).expect("restart is in checking menu");
+    assert!(!enabled_when_checking, "restart is disabled while checking");
 }

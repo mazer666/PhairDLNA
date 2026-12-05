@@ -26,6 +26,8 @@ pub enum MenuAction {
     StartServer,
     /// Stop the server background service.
     StopServer,
+    /// Restart the server background service.
+    RestartServer,
     /// Export the diagnostics report for support.
     ExportDiagnostics,
     /// Switch between the short view and the detailed view.
@@ -68,6 +70,7 @@ impl MenuAction {
             Self::ToggleServerSettings => 14,
             Self::SaveExpertSettings => 15,
             Self::CancelScan => 16,
+            Self::RestartServer => 17,
         }
     }
 
@@ -94,6 +97,7 @@ impl MenuAction {
             14 => Some(Self::ToggleServerSettings),
             15 => Some(Self::SaveExpertSettings),
             16 => Some(Self::CancelScan),
+            17 => Some(Self::RestartServer),
             _ => None,
         }
     }
@@ -115,6 +119,7 @@ mod tests {
             MenuAction::AddMediaFolders,
             MenuAction::StartServer,
             MenuAction::StopServer,
+            MenuAction::RestartServer,
             MenuAction::SaveSettings,
             MenuAction::RemoveMediaFolder,
             MenuAction::RevealSelectedFolder,
@@ -138,6 +143,6 @@ mod tests {
     fn an_unknown_number_is_nothing() {
         assert_eq!(MenuAction::from_tag(0), None);
         assert_eq!(MenuAction::from_tag(99), None);
-        assert_eq!(MenuAction::from_tag(17), None);
+        assert_eq!(MenuAction::from_tag(18), None);
     }
 }

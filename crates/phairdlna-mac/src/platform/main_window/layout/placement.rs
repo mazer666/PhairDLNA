@@ -10,9 +10,9 @@ use super::grid::{GridLayout, BUTTON_HEIGHT, GAP, PAD, PICKER_HEIGHT, TIGHT_GAP}
 use super::reflow::{place, Heights};
 use super::OverviewViews;
 
-/// Places the full-width hero card and its three direct actions.
+/// Places the full-width hero card and its direct actions.
 pub(super) fn place_hero(views: &OverviewViews, h: &Heights, grid: &GridLayout, top: f64) -> f64 {
-    let height = 112.0
+    let height = 116.0
         + if h.notice > 0.0 {
             h.notice + TIGHT_GAP
         } else {
@@ -33,6 +33,12 @@ pub(super) fn place_hero(views: &OverviewViews, h: &Heights, grid: &GridLayout, 
         .controls
         .toggle
         .setFrame(frame(action_x, btn_y, toggle_w, BUTTON_HEIGHT));
+    views.restart_button.setFrame(frame(
+        action_x,
+        btn_y - BUTTON_HEIGHT - 8.0,
+        toggle_w,
+        BUTTON_HEIGHT,
+    ));
     views.rescan_button.setFrame(frame(
         action_x + toggle_w + button_gap,
         btn_y,

@@ -232,3 +232,31 @@ fn the_real_runner_reports_a_program_that_does_not_exist() {
 
     assert!(error.to_string().contains("cannot be run"), "{error}");
 }
+
+/// The positive case: restarting the job asks `launchctl` to stop then start it.
+#[test]
+fn the_restart_command_asks_launchctl_to_stop_then_start_the_job() {
+    let runner = RecordingRunner::answering(Answer::With(Outcome::success()));
+    let control = ServiceControl::new(runner.clone());
+
+    control.restart().expect("the job is restarted");
+
+    let calls = runner.calls();
+    assert_eq!(calls.len(), 2, "{calls:?}");
+    assert_eq!(calls[0].0, LAUNCHCTL);
+    assert_eq!(calls[0].1, vec!["stop".to_owned(), LABEL.to_owned()]);
+    assert_eq!(calls[1].0, LAUNCHCTL);
+    assert_eq!(calls[1].1, vec!["start".to_owned(), LABEL.to_owned()]);
+}
+
+/// The negative case: if starting fails during restart, the error is returned.
+#[test]
+fn a_restart_reports_an_error_when_start_fails() {
+    let runner = RecordingRunner::answering(Answer::With(Outcome::failure(3, "no such process")));
+    let control = ServiceControl::new(runner.clone());
+
+    let error = control.restart().expect_err("start failure is returned");
+
+    assert!(matches!(error, ServiceError::Failed { .. }), "{error:?}");
+    assert_eq!(runner.calls().len(), 2);
+}

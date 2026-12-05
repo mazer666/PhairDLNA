@@ -64,6 +64,8 @@ pub enum DesktopRequest {
     StartServer,
     /// Stop the background server.
     StopServer,
+    /// Restart the background server.
+    RestartServer,
     /// Leave the application; the server keeps running.
     Quit,
 }

@@ -271,10 +271,15 @@ menu.title.file = Fichier
 menu.title.window = Fenêtre
 menu.action.start_server = Démarrer le serveur
 menu.action.stop_server = Arrêter le serveur
+menu.action.restart_server = Redémarrer le serveur
 menu.tooltip.start_server = Démarre le serveur multimédia PhairDLNA
 menu.tooltip.stop_server = Arrête le serveur multimédia PhairDLNA
+menu.tooltip.restart_server = Redémarre le serveur multimédia PhairDLNA
 notice.server_started = Serveur démarré
 notice.server_stopped = Serveur arrêté
+notice.server_restarted = Serveur redémarré
+overview.restart_server = Redémarrer le serveur
+overview.tooltip.restart_server = Redémarre le serveur multimédia PhairDLNA
 panel.server_error = Erreur de service
 
 overview.remove_folder = Supprimer le dossier

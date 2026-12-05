@@ -217,6 +217,7 @@ impl Desktop {
             DesktopRequest::PickMediaFolders => self.pick_media_folders(),
             DesktopRequest::StartServer => self.start_server(),
             DesktopRequest::StopServer => self.stop_server(),
+            DesktopRequest::RestartServer => self.restart_server(),
             DesktopRequest::Quit => self.quit(),
         }
     }

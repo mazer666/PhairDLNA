@@ -152,6 +152,13 @@ define_class!(
             dispatch(MenuAction::StopServer.tag());
         }
 
+        /// The action "Restart Server".
+        #[unsafe(method(phairRestartServer:))]
+        fn phair_restart_server(&self, sender: &AnyObject) {
+            let _ = sender;
+            dispatch(MenuAction::RestartServer.tag());
+        }
+
         /// The action "Quit".
         #[unsafe(method(phairQuit:))]
         fn phair_quit(&self, sender: &AnyObject) {

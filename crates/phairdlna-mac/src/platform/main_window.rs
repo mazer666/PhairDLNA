@@ -154,6 +154,9 @@ impl MainWindow {
             crate::overview::server_toggle(snapshot.state),
             &self._target,
         );
+        self.views.restart_button.setEnabled(
+            snapshot.state != ServerState::Checking && snapshot.state != ServerState::Starting,
+        );
         self.set_scan_action(strings, snapshot.state);
         self.views.controls.set_roots(strings, &settings.roots);
         self.views.reflow();

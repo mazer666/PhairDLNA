@@ -203,6 +203,13 @@ impl<R: ServiceRunner> ServiceControl<R> {
         self.perform(Action::Stop)
     }
 
+    /// Restarts the job by stopping it if running, waiting briefly, then starting it.
+    pub fn restart(&self) -> Result<(), ServiceError> {
+        let _ = self.stop();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        self.start()
+    }
+
     /// Asks the service manager to do something.
     ///
     /// The command names the program by its absolute path and passes the label

@@ -83,6 +83,12 @@ pub(super) fn action_entries(
             true,
         ));
     }
+    actions.push(action(
+        strings,
+        "menu.action.restart_server",
+        MenuAction::RestartServer,
+        !matches!(snapshot.state, ServerState::Checking | ServerState::Starting),
+    ));
     actions.extend([
         action(
             strings,
@@ -138,6 +144,7 @@ fn action(strings: &Strings, key: &str, action: MenuAction, enabled: bool) -> Me
     let tooltip_key = match action {
         MenuAction::StartServer => Some("menu.tooltip.start_server"),
         MenuAction::StopServer => Some("menu.tooltip.stop_server"),
+        MenuAction::RestartServer => Some("menu.tooltip.restart_server"),
         MenuAction::OpenMediaFolders => Some("menu.tooltip.open_folders"),
         MenuAction::AddMediaFolders => Some("menu.tooltip.add_folders"),
         MenuAction::RescanLibrary => Some("menu.tooltip.rescan"),
